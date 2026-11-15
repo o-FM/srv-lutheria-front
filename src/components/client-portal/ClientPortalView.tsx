@@ -5,9 +5,10 @@ import { TextAreaField } from '../ui/Field';
 import { useConfirm } from '../ui/ConfirmDialog';
 import { WORKSHOP_WHATSAPP } from '../../config/workshop';
 import { formatBRL } from '../../utils/format';
-import { PHOTO_TAG_LABEL, STATUS_FLOW, STATUS_SHORT_LABEL } from '../../domain/orderStatus';
+import { STATUS_FLOW, STATUS_SHORT_LABEL } from '../../domain/orderStatus';
 import { StatusBadge } from '../ui/StatusBadge';
 import { useData } from '../../context/DataContext';
+import { PortalPhotos } from './PortalPhotos';
 import { triggerHaptic } from '../../utils/haptics';
 import { useAuth } from '../../context/AuthContext';
 import {
@@ -370,36 +371,7 @@ export const ClientPortalView: React.FC = () => {
         </form>
       </Modal>
 
-      {/* Photos Timeline for Client */}
-      {order.photos.length > 0 && (
-        <div className="space-y-3">
-          <span className="text-xs font-bold uppercase tracking-wider text-ink-muted block">
-            Fotos do seu Instrumento na Oficina ({order.photos.length})
-          </span>
-          <div className="grid grid-cols-2 gap-3">
-            {order.photos.map((ph) => (
-              <div
-                key={ph.id}
-                className="rounded-2xl overflow-hidden border border-line-subtle bg-surface space-y-1.5 shadow-md"
-              >
-                <div className="aspect-square relative overflow-hidden">
-                  <img
-                    src={ph.url}
-                    alt={ph.caption}
-                    className="w-full h-full object-cover"
-                  />
-                  <span className="absolute top-2 left-2 px-2 py-0.5 rounded-md bg-black/80 text-[10px] font-bold uppercase text-amber-300">
-                    {PHOTO_TAG_LABEL[ph.tag]}
-                  </span>
-                </div>
-                <div className="p-2.5">
-                  <p className="text-xs text-ink line-clamp-2">{ph.caption}</p>
-                </div>
-              </div>
-            ))}
-          </div>
-        </div>
-      )}
+      <PortalPhotos photos={order.photos} />
 
       {/* Direct Contact with Workshop */}
       <div className="p-4 rounded-2xl bg-surface border border-line-subtle flex items-center justify-between">

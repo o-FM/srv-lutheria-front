@@ -1,89 +1,23 @@
-import { IconButton } from '../ui/IconButton';
-import React, { useState, useEffect } from 'react';
+import React, { useState } from 'react';
 import { STATUS_LABEL } from '../../domain/orderStatus';
 import { StatusBadge } from '../ui/StatusBadge';
 import { useConfirm } from '../ui/ConfirmDialog';
 import { nextStatus } from '../../domain/orderRules';
 import { Modal } from '../ui/Modal';
-import { useToast } from '../../context/ToastContext';
 import { useCamera } from '../../context/CameraContext';
 import { useUi } from '../../context/UiContext';
 import { useData } from '../../context/DataContext';
+import { BenchTimer } from './BenchTimer';
 import { triggerHaptic } from '../../utils/haptics';
 import {
   X,
   Camera,
   CheckCircle2,
   ChevronRight,
-  Clock,
-  Play,
-  Pause,
-  RotateCcw,
 } from 'lucide-react';
 
 const WORKBENCH_TITLE_ID = 'workbench-title';
 
-const TIMER_PRESETS = [
-  { label: 'Titebond (30m)', seconds: 30 * 60 },
-  { label: 'Verniz (60m)', seconds: 60 * 60 },
-  { label: 'Cianoacrilato (10m)', seconds: 10 * 60 },
-] as const;
-
-const TIMER_DONE_VIBRATION = [200, 100, 200];
-const BEEP_HZ = 880;
-const BEEP_SECONDS = 0.6;
-
-/** Fim do timer: vibra e toca um bipe curto (a bancada costuma estar barulhenta). */
-function alertTimerDone(): void {
-  try {
-    navigator.vibrate?.(TIMER_DONE_VIBRATION);
-  } catch {
-    // sem vibração no aparelho
-  }
-  try {
-    const ctx = new AudioContext();
-    const osc = ctx.createOscillator();
-    const gain = ctx.createGain();
-    osc.frequency.value = BEEP_HZ;
-    gain.gain.setValueAtTime(0.3, ctx.currentTime);
-    gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + BEEP_SECONDS);
-    osc.connect(gain).connect(ctx.destination);
-    osc.start();
-    osc.stop(ctx.currentTime + BEEP_SECONDS);
-    osc.onended = () => void ctx.close();
-  } catch {
-    // sem áudio: o toast e a vibração bastam
-  }
-}
-
-/** Mantém a tela acesa enquanto `active` (o timer corre com o celular parado na bancada). */
-function useScreenWakeLock(active: boolean): void {
-  useEffect(() => {
-    if (!active || !('wakeLock' in navigator)) return;
-    let sentinel: WakeLockSentinel | null = null;
-    let cancelled = false;
-    const acquire = async () => {
-      try {
-        const lock = await navigator.wakeLock.request('screen');
-        if (cancelled) void lock.release();
-        else sentinel = lock;
-      } catch {
-        // negado (bateria fraca, aba em segundo plano): segue sem
-      }
-    };
-    // O lock cai quando a aba fica oculta; pede de novo ao voltar.
-    const onVisible = () => {
-      if (document.visibilityState === 'visible') void acquire();
-    };
-    void acquire();
-    document.addEventListener('visibilitychange', onVisible);
-    return () => {
-      cancelled = true;
-      document.removeEventListener('visibilitychange', onVisible);
-      void sentinel?.release();
-    };
-  }, [active]);
-}
 
 // Casca sempre montada (o <dialog> devolve o foco ao fechar). Os hooks ficam em
 // WorkbenchContent, que é montado a cada abertura (estado e timer começam do zero).
@@ -105,7 +39,6 @@ export const WorkbenchModeModal: React.FC = () => {
 };
 
 const WorkbenchContent: React.FC = () => {
-  const { showToast } = useToast();
   const { openCamera } = useCamera();
   const { setIsWorkbenchModeOpen } = useUi();
   const { orders, instruments, clients, advanceOrderStatus, toggleServiceDone, addOrderPhoto, instrumentById } = useData();
@@ -118,50 +51,12 @@ const WorkbenchContent: React.FC = () => {
   const [selectedOrderId, setSelectedOrderId] = useState<string>(benchOrders[0]?.id ?? '');
   const [confirm, confirmDialog] = useConfirm();
 
-  // Timer de prensa / secagem: o reset volta ao preset escolhido.
-  const [presetSeconds, setPresetSeconds] = useState(TIMER_PRESETS[0].seconds);
-  const [timerSeconds, setTimerSeconds] = useState(TIMER_PRESETS[0].seconds);
-  const [isTimerRunning, setIsTimerRunning] = useState(false);
-
-  useEffect(() => {
-    let interval: ReturnType<typeof setInterval> | undefined;
-    if (isTimerRunning && timerSeconds > 0) {
-      interval = setInterval(() => {
-        setTimerSeconds((prev) => prev - 1);
-      }, 1000);
-    } else if (timerSeconds === 0 && isTimerRunning) {
-      // oxlint-disable-next-line react/set-state-in-effect -- o fim do timer é detectado aqui; a 3.11 troca por timestamp-alvo.
-      setIsTimerRunning(false);
-      alertTimerDone();
-      showToast({
-        title: 'Tempo de prensa / secagem esgotado!',
-        description: 'Verifique a cola ou acabamento do instrumento na bancada.',
-        type: 'warning',
-        duration: 8000,
-      });
-    }
-    return () => clearInterval(interval);
-  }, [isTimerRunning, timerSeconds, showToast]);
-
-  useScreenWakeLock(isTimerRunning);
-
-  const selectPreset = (seconds: number) => {
-    triggerHaptic();
-    setIsTimerRunning(false);
-    setPresetSeconds(seconds);
-    setTimerSeconds(seconds);
-  };
 
   // A OS escolhida continua visível depois de avançar (sai da lista de bancada).
   const currentOrder = orders.find((o) => o.id === selectedOrderId) ?? benchOrders[0];
   const instrument = instruments.find((i) => i.id === currentOrder?.instrumentId);
   const client = clients.find((c) => c.id === currentOrder?.clientId);
 
-  const formatTimer = (total: number) => {
-    const mins = Math.floor(total / 60);
-    const secs = total % 60;
-    return `${mins.toString().padStart(2, '0')}:${secs.toString().padStart(2, '0')}`;
-  };
 
   const handleTakePhoto = () => {
     triggerHaptic();
@@ -335,70 +230,7 @@ const WorkbenchContent: React.FC = () => {
           </div>
         )}
 
-        {/* Bench Stopwatch / Clamp Timer */}
-        <div className="p-4 rounded-2xl bg-surface border border-line-subtle space-y-3">
-          <div className="flex items-center justify-between">
-            <div className="flex items-center gap-2 text-ink-soft">
-              <Clock className="w-4 h-4 text-amber-400" />
-              <span className="text-xs font-bold uppercase tracking-wider">
-                Timer de Prensa / Secagem
-              </span>
-            </div>
-            <span className="text-xl font-mono font-black text-amber-400">
-              {formatTimer(timerSeconds)}
-            </span>
-          </div>
-
-          <div className="flex items-center gap-2">
-            <button
-              type="button"
-              onClick={() => {
-                triggerHaptic();
-                setIsTimerRunning(!isTimerRunning);
-              }}
-              className={`flex-1 min-h-target-bench px-4 rounded-xl font-bold text-base flex items-center justify-center gap-2 transition-colors ${
-                isTimerRunning
-                  ? 'bg-amber-600 hover:bg-amber-500 text-stone-950'
-                  : 'bg-emerald-700 hover:bg-emerald-800 text-white'
-              }`}
-            >
-              {isTimerRunning ? (
-                <>
-                  <Pause className="w-4 h-4" /> Pausar
-                </>
-              ) : (
-                <>
-                  <Play className="w-4 h-4" /> Iniciar Cronômetro
-                </>
-              )}
-            </button>
-            <IconButton
-              tone="ghost"
-              size="bench"
-              icon={RotateCcw}
-              label="Reiniciar timer"
-              onClick={() => selectPreset(presetSeconds)}
-            />
-          </div>
-
-          <div className="flex gap-2">
-            {TIMER_PRESETS.map((p) => (
-              <button
-                key={p.seconds}
-                type="button"
-                aria-pressed={presetSeconds === p.seconds}
-                onClick={() => selectPreset(p.seconds)}
-                className={`flex-1 min-h-target-bench px-2 rounded-xl border text-xs font-semibold leading-tight ${
-                  presetSeconds === p.seconds
-                    ? 'bg-amber-950 border-amber-600 text-amber-200'
-                    : 'bg-canvas hover:bg-surface-2 border-line text-ink-soft'
-                }`}
-              >
-                {p.label}
-              </button>
-            ))}
-          </div>
-        </div>
+        <BenchTimer />
       </div>
 
       {/* Ações fixas no rodapé (zona do polegar), fora da rolagem. */}
