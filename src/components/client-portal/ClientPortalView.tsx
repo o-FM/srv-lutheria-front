@@ -1,6 +1,11 @@
 import React, { useState } from 'react';
+import { Modal } from '../ui/Modal';
+import { Button } from '../ui/Button';
+import { TextAreaField } from '../ui/Field';
+import { useConfirm } from '../ui/ConfirmDialog';
+import { WORKSHOP_WHATSAPP } from '../../config/workshop';
 import { formatBRL } from '../../utils/format';
-import { STATUS_FLOW, STATUS_SHORT_LABEL } from '../../domain/orderStatus';
+import { PHOTO_TAG_LABEL, STATUS_FLOW, STATUS_SHORT_LABEL } from '../../domain/orderStatus';
 import { StatusBadge } from '../ui/StatusBadge';
 import { useApp } from '../../context/AppContext';
 import { useAuth } from '../../context/AuthContext';
@@ -23,7 +28,6 @@ import { computeOrderTotals, servicePartsTotal } from '../../domain/totals';
 import { openWhatsApp } from '../../utils/whatsapp';
 
 // WhatsApp da oficina (sem o 55). Vai para src/config/workshop.ts na tarefa 2.x.
-const WORKSHOP_WHATSAPP = '11987654321';
 
 /** Descrição de cada etapa na linguagem do cliente. */
 const PORTAL_STEP_DESC: Record<OrderStatus, string> = {
@@ -62,6 +66,12 @@ export const ClientPortalView: React.FC = () => {
     clientOrders[0]?.id || ''
   );
 
+  // Recusa com motivo e confirmação da aprovação (hooks antes de qualquer retorno antecipado).
+  const [isRejectOpen, setIsRejectOpen] = useState(false);
+  const [rejectReason, setRejectReason] = useState('');
+  const [rejectError, setRejectError] = useState<string | null>(null);
+  const [confirm, confirmDialog] = useConfirm();
+
   const activeOrderId = clientOrders.some((o) => o.id === selectedOrderId)
     ? selectedOrderId
     : clientOrders[0]?.id;
@@ -97,12 +107,37 @@ export const ClientPortalView: React.FC = () => {
     desc: PORTAL_STEP_DESC[status],
   }));
 
+  // Ações só com orçamento pendente (depois de recusado, a oficina reabre a negociação).
+  const isQuotePending = canApproveQuote(order) && order.quote?.status === 'pendente';
+
   const currentStepIdx = steps.findIndex((s) => s.status === order.status);
   const quoteTotals = computeOrderTotals(order.services, order.quote?.discount ?? 0);
 
-  const handleApprove = () => {
+  const handleApprove = async () => {
     triggerHaptic();
-    approveQuote(order.id);
+    const ok = await confirm({
+      title: 'Aprovar o orçamento?',
+      description: `Total de ${formatBRL(quoteTotals.grandTotal)} para a OS #${order.orderNumber}. Os serviços começam na bancada após a aprovação.`,
+      confirmLabel: 'Aprovar',
+      tone: 'success',
+    });
+    if (ok) approveQuote(order.id);
+  };
+
+  const closeReject = () => {
+    setIsRejectOpen(false);
+    setRejectReason('');
+    setRejectError(null);
+  };
+
+  const handleReject = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!rejectReason.trim()) {
+      setRejectError('Conte o motivo para a oficina poder ajustar o orçamento.');
+      return;
+    }
+    rejectQuote(order.id, rejectReason.trim());
+    closeReject();
   };
 
   const handleContactWhatsApp = () => {
@@ -114,8 +149,10 @@ export const ClientPortalView: React.FC = () => {
   };
 
   return (
-    <div className="space-y-4 pb-24 max-w-xl mx-auto">
-      {/* Return to Admin Switcher Banner */}
+    <div className={`space-y-4 max-w-xl mx-auto ${isQuotePending ? 'pb-40' : 'pb-24'}`}>
+      {confirmDialog}
+      {/* Atalho de demonstração para voltar ao painel: só em desenvolvimento. */}
+      {import.meta.env.DEV && (
       <div className="p-3 rounded-2xl bg-amber-950/40 border border-amber-800/60 flex items-center justify-between text-xs text-amber-200">
         <span className="flex items-center gap-1.5 font-medium">
           <ShieldCheck className="w-4 h-4 text-amber-400 shrink-0" />
@@ -135,11 +172,12 @@ export const ClientPortalView: React.FC = () => {
               // Canceled by user
             }
           }}
-          className="px-2.5 py-1 rounded-lg bg-amber-800 hover:bg-amber-700 text-white font-bold text-[11px] shrink-0 active:scale-95 transition-all"
+          className="min-h-target px-3 rounded-lg bg-amber-800 hover:bg-amber-700 text-white font-bold text-[11px] shrink-0 active:scale-95 transition-all"
         >
           Voltar p/ Luthier
         </button>
       </div>
+      )}
 
       {/* Switch between client's own instruments if they have multiple */}
       {clientOrders.length > 1 && (
@@ -204,15 +242,22 @@ export const ClientPortalView: React.FC = () => {
 
         {/* Status Timeline */}
         <div className="space-y-2 pt-2">
-          <span className="text-[11px] font-bold text-stone-400 uppercase tracking-wider block">
+          <h3 id="portal-progress" className="text-[11px] font-bold text-stone-400 uppercase tracking-wider block">
             Progresso do Instrumento na Oficina
-          </span>
-          <div className="space-y-3 relative before:absolute before:left-3 before:top-2 before:bottom-2 before:w-0.5 before:bg-stone-800">
+          </h3>
+          <ol
+            aria-labelledby="portal-progress"
+            className="space-y-3 relative before:absolute before:left-3 before:top-2 before:bottom-2 before:w-0.5 before:bg-stone-800"
+          >
             {steps.map((st, idx) => {
               const isDone = idx < currentStepIdx;
               const isCurrent = idx === currentStepIdx;
               return (
-                <div key={st.status} className="flex items-start gap-3 relative">
+                <li
+                  key={st.status}
+                  aria-current={isCurrent ? 'step' : undefined}
+                  className="flex items-start gap-3 relative"
+                >
                   <div
                     className={`w-6 h-6 rounded-full border-2 flex items-center justify-center shrink-0 z-10 text-[10px] font-bold ${
                       isDone
@@ -231,18 +276,19 @@ export const ClientPortalView: React.FC = () => {
                       }`}
                     >
                       {st.label}
+                      {isDone && <span className="sr-only"> (concluído)</span>}
                     </p>
                     <p className="text-[11px] text-stone-400">{st.desc}</p>
                   </div>
-                </div>
+                </li>
               );
             })}
-          </div>
+          </ol>
         </div>
       </div>
 
-      {/* Quote Approval Box (Huge Thumb Action if Waiting Approval) */}
-      {canApproveQuote(order) && (
+      {/* Orçamento pendente: detalhamento aqui e ações fixas no rodapé da tela. */}
+      {isQuotePending && (
         <div className="p-5 rounded-3xl bg-gradient-to-br from-amber-950/80 via-stone-900 to-stone-950 border-2 border-amber-600 shadow-2xl space-y-4 animate-in fade-in">
           <div className="flex items-center gap-2">
             <Sparkles className="w-5 h-5 text-amber-400" />
@@ -278,17 +324,63 @@ export const ClientPortalView: React.FC = () => {
             </div>
           </div>
 
-          {/* 1-Touch Approve Button */}
-          <button
-            type="button"
-            onClick={handleApprove}
-            className="w-full py-4 px-4 rounded-2xl bg-emerald-700 hover:bg-emerald-800 text-white font-black text-sm flex items-center justify-center gap-2 shadow-xl shadow-emerald-950/80 active:scale-95 transition-all"
-          >
-            <ThumbsUp className="w-5 h-5" />
-            APROVAR ORÇAMENTO EM 1 TOQUE
-          </button>
+          {/* Aprovar/Recusar fixos no rodapé enquanto o bloco está na tela (zona do polegar). */}
+          <div className="fixed inset-x-0 bottom-0 z-30 pb-safe pt-3 px-4 bg-stone-950/95 backdrop-blur-sm border-t border-amber-800/60">
+          <div className="max-w-xl mx-auto flex gap-2">
+            <button
+              type="button"
+              onClick={() => setIsRejectOpen(true)}
+              className="min-h-14 px-4 rounded-2xl bg-stone-800 hover:bg-stone-700 text-stone-100 font-bold text-sm border border-stone-600"
+            >
+              Recusar
+            </button>
+            <button
+              type="button"
+              onClick={handleApprove}
+              className="flex-1 min-h-14 px-4 rounded-2xl bg-emerald-700 hover:bg-emerald-800 text-white font-black text-sm flex items-center justify-center gap-2 shadow-xl active:scale-95 transition-all"
+            >
+              <ThumbsUp className="w-5 h-5" aria-hidden="true" />
+              Aprovar {formatBRL(quoteTotals.grandTotal)}
+            </button>
+          </div>
+          </div>
         </div>
       )}
+
+      {order.status === 'aguardando_aprovacao' && order.quote?.status === 'rejeitado' && (
+        <div role="status" className="p-4 rounded-2xl bg-stone-900 border border-stone-700 text-sm text-stone-200">
+          Você recusou este orçamento. A oficina vai entrar em contato para ajustar os serviços.
+        </div>
+      )}
+
+      <Modal
+        open={isRejectOpen}
+        onClose={closeReject}
+        title="Recusar orçamento"
+        widthClassName="max-w-sm"
+        dismissible={false}
+      >
+        <form noValidate onSubmit={handleReject} className="p-4 space-y-3">
+          <TextAreaField
+            label="Motivo"
+            required
+            rows={3}
+            value={rejectReason}
+            onChange={(e) => setRejectReason(e.target.value)}
+            error={rejectError}
+            placeholder="Ex: Prefiro fazer só a regulagem por enquanto"
+            hint="A oficina recebe o motivo e pode ajustar o orçamento com você."
+          />
+          <div className="flex gap-2">
+            <Button tone="ghost" fullWidth onClick={closeReject}>
+              Voltar
+            </Button>
+            <Button tone="danger" type="submit" fullWidth>
+              Recusar orçamento
+            </Button>
+          </div>
+        </form>
+      </Modal>
 
       {/* Photos Timeline for Client */}
       {order.photos.length > 0 && (
@@ -309,7 +401,7 @@ export const ClientPortalView: React.FC = () => {
                     className="w-full h-full object-cover"
                   />
                   <span className="absolute top-2 left-2 px-2 py-0.5 rounded-md bg-black/80 text-[10px] font-bold uppercase text-amber-300">
-                    {ph.tag}
+                    {PHOTO_TAG_LABEL[ph.tag]}
                   </span>
                 </div>
                 <div className="p-2.5">
@@ -330,7 +422,7 @@ export const ClientPortalView: React.FC = () => {
         <button
           type="button"
           onClick={handleContactWhatsApp}
-          className="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold shadow-md"
+          className="flex items-center gap-1.5 min-h-target px-3 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold shadow-md"
         >
           <MessageCircle className="w-4 h-4" />
           WhatsApp da Oficina

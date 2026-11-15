@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { portalUrl } from '../../config/workshop';
 import { formatBRL, formatDateTime, shortMonth } from '../../utils/format';
 import { PAYMENT_METHOD_LABEL } from '../../domain/orderStatus';
 import { StatusBadge } from '../ui/StatusBadge';
@@ -66,11 +67,11 @@ export const MoreModule: React.FC = () => {
 
     switch (type) {
       case 'entrada':
-        return `Olá ${name}! Seu instrumento (${instName}) deu entrada na Oficina Luthier com a OS #${activeOrder.orderNumber}. Você pode acompanhar o andamento e fotos pelo link:\nhttps://luthieria.app/os/${token}`;
+        return `Olá ${name}! Seu instrumento (${instName}) deu entrada na Oficina Luthier com a OS #${activeOrder.orderNumber}. Você pode acompanhar o andamento e fotos pelo link:\n${portalUrl(token)}`;
       case 'orcamento':
         return `Olá ${name}! O orçamento técnico da OS #${activeOrder.orderNumber} (${instName}) está pronto para sua aprovação.${
           permissions.canViewFinancialTotals ? ` Total: ${formatBRL(activeOrder.totalAmount)}.` : ''
-        } Acesse para aprovar em 1 toque:\nhttps://luthieria.app/os/${token}`;
+        } Acesse para aprovar em 1 toque:\n${portalUrl(token)}`;
       case 'pronto':
         return `Boas notícias, ${name}! Seu ${instName} (OS #${activeOrder.orderNumber}) está pronto, regulado e higienizado para retirada na bancada! Aguardamos sua visita.`;
     }

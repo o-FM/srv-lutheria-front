@@ -1,5 +1,6 @@
 import { IconButton } from '../ui/IconButton';
 import React, { useState, useEffect } from 'react';
+import { portalUrl } from '../../config/workshop';
 import { formatBRL, formatDateTime } from '../../utils/format';
 import { STATUS_FLOW, STATUS_LABEL, STATUS_SHORT_LABEL, PAYMENT_METHOD_LABEL } from '../../domain/orderStatus';
 import { TextField } from '../ui/Field';
@@ -180,7 +181,7 @@ const OrderDetailContent: React.FC<{ order: Order }> = ({ order }) => {
   const handleShareWhatsApp = () => {
     triggerHaptic();
     // Texto puro: openWhatsApp codifica uma única vez.
-    const message = `Olá ${client?.name}! Aqui é da Oficina Luthier.\n\nAtualização sobre seu ${instrument?.brand} ${instrument?.model} (OS #${order.orderNumber}):\nStatus atual: *${STATUS_LABEL[order.status].toUpperCase()}*.\n\nAcompanhe fotos e detalhes pelo link do portal:\nhttps://luthieria.app/os/${order.clientTrackingToken}\n\nQualquer dúvida, estamos à disposição na bancada!`;
+    const message = `Olá ${client?.name}! Aqui é da Oficina Luthier.\n\nAtualização sobre seu ${instrument?.brand} ${instrument?.model} (OS #${order.orderNumber}):\nStatus atual: *${STATUS_LABEL[order.status].toUpperCase()}*.\n\nAcompanhe fotos e detalhes pelo link do portal:\n${portalUrl(order.clientTrackingToken)}\n\nQualquer dúvida, estamos à disposição na bancada!`;
     if (!openWhatsApp(client?.phone, message)) {
       showToast({ title: 'Cliente sem telefone cadastrado', type: 'warning' });
     }
