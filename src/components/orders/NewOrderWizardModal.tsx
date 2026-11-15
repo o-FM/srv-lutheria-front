@@ -220,6 +220,15 @@ const NewOrderWizardContent: React.FC = () => {
   const handleVoiceDictation = () => {
     triggerHaptic();
     if (!('webkitSpeechRecognition' in window || 'SpeechRecognition' in window)) {
+      // Sem reconhecimento de voz: em produção avisa; o texto simulado é só para DEV.
+      if (!import.meta.env.DEV) {
+        showToast({
+          title: 'Ditado por voz indisponível neste navegador',
+          description: 'Digite o texto no campo.',
+          type: 'warning',
+        });
+        return;
+      }
       setReportedIssue((prev) =>
         prev
           ? `${prev}. Trastejamento na 5ª corda e ruído no potenciômetro de volume.`

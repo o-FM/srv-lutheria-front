@@ -78,6 +78,7 @@ export const BarcodeScannerModal: React.FC = () => {
           </div>
 
           {/* Quick simulation buttons of existing stock items */}
+          {import.meta.env.DEV && (
           <div className="space-y-1.5">
             <p className="text-[11px] font-bold text-ink-muted uppercase tracking-wider">
               Simular Leitura Instantânea (1 toque):
@@ -98,6 +99,7 @@ export const BarcodeScannerModal: React.FC = () => {
               ))}
             </div>
           </div>
+          )}
 
           {/* Manual input fallback */}
           {/* <form>: Enter envia o código digitado. */}

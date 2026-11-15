@@ -5,6 +5,7 @@ import { StatusBadge } from '../ui/StatusBadge';
 import { useApp } from '../../context/AppContext';
 import {
   ClipboardList,
+  Guitar,
   AlertTriangle,
   Clock,
   CheckCircle2,
@@ -60,7 +61,11 @@ export const HomeModule: React.FC = () => {
         <div className="flex items-start justify-between">
           <div>
             <div className="flex items-center gap-2">
-              <span className="text-xl">{currentRole === 'luthier' ? '🪵' : '📋'}</span>
+              {currentRole === 'luthier' ? (
+                <Hammer className="w-5 h-5 text-amber-700 dark:text-amber-400" aria-hidden="true" />
+              ) : (
+                <ClipboardList className="w-5 h-5 text-amber-700 dark:text-amber-400" aria-hidden="true" />
+              )}
               <h1 className="text-base sm:text-lg font-black text-ink-strong tracking-tight">
                 {currentRole === 'luthier'
                   ? 'Bancada do Luthier & Gestão (Admin)'
@@ -157,7 +162,7 @@ export const HomeModule: React.FC = () => {
       {/* Thumb-Zone Quick Shortcuts Grid */}
       <div className="space-y-2">
         <span className="text-[11px] font-bold text-ink-muted uppercase tracking-wider block">
-          Ações Rápidas do Dia (Zona do Polegar)
+          Ações Rápidas do Dia
         </span>
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
           {/* Quick Order Button (Both Luthier and Atendente) */}
@@ -334,7 +339,7 @@ export const HomeModule: React.FC = () => {
                           className="w-full h-full object-cover"
                         />
                       ) : (
-                        <span className="text-lg">🎸</span>
+                        <Guitar className="w-5 h-5 text-ink-muted" aria-hidden="true" />
                       )}
                     </div>
                     <div className="min-w-0">

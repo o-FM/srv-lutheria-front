@@ -126,7 +126,7 @@ const CameraContent: React.FC = () => {
     } catch {
       showToast({
         title: 'Câmera nativa não disponível',
-        description: 'Você pode enviar uma foto da galeria ou usar os presets de oficina.',
+        description: 'Você pode enviar uma foto da galeria do aparelho.',
         type: 'info',
       });
     }
@@ -172,6 +172,15 @@ const CameraContent: React.FC = () => {
   const handleVoiceDictation = () => {
     triggerHaptic();
     if (!('webkitSpeechRecognition' in window || 'SpeechRecognition' in window)) {
+      // Sem reconhecimento de voz: em produção avisa; o texto simulado é só para DEV.
+      if (!import.meta.env.DEV) {
+        showToast({
+          title: 'Ditado por voz indisponível neste navegador',
+          description: 'Digite o texto no campo.',
+          type: 'warning',
+        });
+        return;
+      }
       setCaption((prev) => (prev ? `${prev}. Nivelamento conferido com régua entalhada.` : 'Nivelamento conferido com régua entalhada na bancada.'));
       showToast({
         title: 'Ditado simulado inserido',
@@ -243,7 +252,7 @@ const CameraContent: React.FC = () => {
                     Pronto para fotografar
                   </p>
                   <p className="text-xs text-ink-muted mt-1 max-w-xs mx-auto">
-                    Tire uma foto ao vivo, selecione do aparelho ou use um modelo de exemplo da oficina.
+                    Tire uma foto ao vivo ou selecione uma do aparelho.
                   </p>
                 </div>
               </div>
@@ -324,6 +333,7 @@ const CameraContent: React.FC = () => {
           </div>
 
           {/* Lutherie Quick Test Presets (Instant Desktop Simulation) */}
+          {import.meta.env.DEV && (
           <div className="space-y-2">
             <div className="flex items-center justify-between">
               <span className="text-[11px] font-bold text-ink-muted uppercase tracking-wider">
@@ -353,6 +363,7 @@ const CameraContent: React.FC = () => {
               ))}
             </div>
           </div>
+          )}
 
           {/* Tags & Caption (Only if photo is chosen) */}
           {selectedPhotoUrl && (

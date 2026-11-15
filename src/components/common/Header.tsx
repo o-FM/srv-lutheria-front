@@ -9,6 +9,9 @@ import {
   Sun,
   Moon,
   Hammer,
+  ClipboardList,
+  Guitar,
+  type LucideIcon,
   UserCheck,
   ChevronDown,
   RotateCcw,
@@ -49,23 +52,23 @@ export const Header: React.FC = () => {
     return () => document.removeEventListener('keydown', onKeyDown);
   }, [isRoleMenuOpen]);
 
-  const roleLabels: Record<UserRole, { title: string; subtitle: string; icon: string; badge: string }> = {
+  const roleLabels: Record<UserRole, { title: string; subtitle: string; icon: LucideIcon; badge: string }> = {
     luthier: {
       title: 'Armando (Dono)',
       subtitle: 'Admin · Visão Total',
-      icon: '🪵',
+      icon: Hammer,
       badge: 'ADMIN',
     },
     atendente: {
       title: 'Mariana (Recepção)',
       subtitle: 'Balcão · Entrada & Entrega',
-      icon: '📋',
+      icon: ClipboardList,
       badge: 'BALCÃO',
     },
     cliente: {
       title: 'Lucas Silveira',
       subtitle: 'Músico · Portal do Instrumento',
-      icon: '🎸',
+      icon: Guitar,
       badge: 'CLIENTE',
     },
   };
@@ -168,11 +171,12 @@ export const Header: React.FC = () => {
                 aria-haspopup="true"
                 aria-expanded={isRoleMenuOpen}
                 aria-controls="persona-menu"
+                aria-label={`Perfil: ${roleLabels[currentRole].title}. Abrir menu da conta`}
                 onClick={() => setIsRoleMenuOpen(!isRoleMenuOpen)}
                 className="flex items-center gap-1.5 min-h-target pl-2 pr-1.5 rounded-lg bg-surface-2 hover:bg-surface-3/80 border border-line/70 text-xs text-ink transition-colors"
                 title="Perfil ativo e troca com autenticação"
               >
-                <span className="text-sm leading-none">{roleLabels[currentRole].icon}</span>
+                {React.createElement(roleLabels[currentRole].icon, { className: 'w-4 h-4 text-amber-700 dark:text-amber-400', 'aria-hidden': true })}
                 <span className="hidden md:inline font-semibold">{roleLabels[currentRole].title}</span>
                 <span className={`hidden sm:inline text-[9px] font-bold px-1.5 py-0.5 rounded uppercase tracking-wider ${
                   currentRole === 'luthier'
@@ -230,7 +234,7 @@ export const Header: React.FC = () => {
                             : 'text-ink-soft hover:bg-surface-2 hover:text-white'
                         }`}
                       >
-                        <span className="text-base">{roleLabels[role].icon}</span>
+                        {React.createElement(roleLabels[role].icon, { className: 'w-5 h-5 shrink-0 text-amber-700 dark:text-amber-400', 'aria-hidden': true })}
                         <div className="min-w-0">
                           <p className="font-semibold text-ink">{roleLabels[role].title}</p>
                           <p className="text-[10px] text-ink-muted">{roleLabels[role].subtitle}</p>

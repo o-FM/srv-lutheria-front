@@ -6,6 +6,7 @@ import { StatusBadge } from '../ui/StatusBadge';
 import { useApp } from '../../context/AppContext';
 import {
   ClipboardList,
+  Guitar,
   Search,
   Filter,
   CheckCircle2,
@@ -186,7 +187,7 @@ export const OrdersModule: React.FC = () => {
                             className="w-full h-full object-cover"
                           />
                         ) : (
-                          <span className="text-xl">🎸</span>
+                          <Guitar className="w-6 h-6 text-ink-muted" aria-hidden="true" />
                         )}
                         <span className="absolute bottom-0 right-0 px-1 py-0.2 bg-black/80 text-[9px] font-mono font-bold text-amber-400">
                           #{ord.orderNumber}
