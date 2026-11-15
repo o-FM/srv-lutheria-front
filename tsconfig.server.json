@@ -5,5 +5,5 @@
     "lib": ["ES2022"],
     "jsx": "preserve"
   },
-  "include": ["server.ts", "vite.config.ts", "vitest.config.ts"]
+  "include": ["server.ts", "server/**/*.ts", "vite.config.ts", "vitest.config.ts"]
 }
