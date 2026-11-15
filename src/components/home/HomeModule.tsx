@@ -1,4 +1,5 @@
 import React from 'react';
+import { byPriority } from '../../domain/insights';
 import { formatBRL, formatShortDate } from '../../utils/format';
 import { StatusBadge } from '../ui/StatusBadge';
 import { useApp } from '../../context/AppContext';
@@ -307,7 +308,7 @@ export const HomeModule: React.FC = () => {
         </div>
 
         <div className="space-y-2.5">
-          {activeOrders.slice(0, 4).map((ord) => {
+          {byPriority(activeOrders).slice(0, 4).map((ord) => {
             const inst = instruments.find((i) => i.id === ord.instrumentId);
             const client = clients.find((c) => c.id === ord.clientId);
             const doneServices = ord.services.filter((s) => s.done).length;

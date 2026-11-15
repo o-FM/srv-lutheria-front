@@ -1,4 +1,8 @@
 import React, { useState } from 'react';
+import { agendaOrders, financialSummary as summaryOf, type AgendaFilter } from '../../domain/insights';
+import { todayDate } from '../../utils/dates';
+
+const AGENDA_FILTER_LABEL: Record<AgendaFilter, string> = { hoje: 'Hoje', semana: '7 dias', todos: 'Todas' };
 import { portalUrl } from '../../config/workshop';
 import { formatBRL, formatDateTime, shortMonth } from '../../utils/format';
 import { PAYMENT_METHOD_LABEL } from '../../domain/orderStatus';
@@ -57,7 +61,10 @@ export const MoreModule: React.FC = () => {
   const orderClient = clients.find((c) => c.id === activeOrder?.clientId);
   const orderInst = instruments.find((i) => i.id === activeOrder?.instrumentId);
 
-  const totalRevenue = payments.reduce((acc, p) => acc + p.amount, 0);
+  // Mês corrente (AAAA-MM) e agenda calculados dos dados, sem números fixos.
+  const today = todayDate();
+  const month = summaryOf(payments, today.slice(0, 7));
+  const agenda = agendaOrders(orders, agendaFilter, today);
 
   const getTemplateMessage = (type: 'entrada' | 'orcamento' | 'pronto') => {
     if (!activeOrder) return '';
@@ -169,6 +176,7 @@ export const MoreModule: React.FC = () => {
                 <button
                   key={f}
                   type="button"
+                  aria-pressed={agendaFilter === f}
                   onClick={() => setAgendaFilter(f)}
                   className={`min-h-11 px-3 rounded-lg text-xs font-semibold capitalize border ${
                     agendaFilter === f
@@ -176,14 +184,18 @@ export const MoreModule: React.FC = () => {
                       : 'bg-stone-900 border-stone-800 text-stone-400'
                   }`}
                 >
-                  {f}
+                  {AGENDA_FILTER_LABEL[f]}
                 </button>
               ))}
             </div>
           </div>
 
           <div className="space-y-2.5">
-            {orders.map((ord) => {
+            {agenda.length === 0 && (
+              <p className="p-4 text-center text-sm text-stone-400">Nenhuma OS com prazo nesse período.</p>
+            )}
+            {agenda.map((ord) => {
+              const isOverdue = ord.estimatedDeliveryDate < today;
               const inst = instruments.find((i) => i.id === ord.instrumentId);
               const client = clients.find((c) => c.id === ord.clientId);
               return (
@@ -220,7 +232,12 @@ export const MoreModule: React.FC = () => {
                     </div>
                   </div>
 
-                  <StatusBadge status={ord.status} className="shrink-0" />
+                  <div className="flex flex-col items-end gap-1 shrink-0">
+                    <StatusBadge status={ord.status} />
+                    {isOverdue && (
+                      <span className="text-[11px] font-bold text-rose-300">Atrasada</span>
+                    )}
+                  </div>
                 </button>
               );
             })}
@@ -238,21 +255,27 @@ export const MoreModule: React.FC = () => {
             </span>
             <div className="flex items-baseline gap-2">
               <span className="text-2xl sm:text-3xl font-black font-mono text-white">
-                {formatBRL(totalRevenue)}
+                {formatBRL(month.total)}
               </span>
-              <span className="text-xs text-emerald-400 font-semibold flex items-center gap-1">
-                <TrendingUp className="w-3.5 h-3.5" /> +18% vs mês anterior
+              <span className="text-xs text-stone-400">
+                {month.count} pagamento{month.count === 1 ? '' : 's'} no mês
               </span>
             </div>
 
             <div className="grid grid-cols-2 gap-2 pt-2 border-t border-stone-800 text-xs">
               <div>
-                <span className="text-[10px] text-stone-400 block">Ticket Médio por OS</span>
-                <span className="font-mono font-bold text-stone-200">R$ 483,00</span>
+                <span className="text-[10px] text-stone-400 block">Ticket médio por pagamento</span>
+                <span className="font-mono font-bold text-stone-200">
+                  {month.count ? formatBRL(month.averageTicket) : '—'}
+                </span>
               </div>
               <div>
                 <span className="text-[10px] text-stone-400 block">Forma Mais Usada</span>
-                <span className="font-bold text-amber-400">Pix (72%)</span>
+                <span className="font-bold text-amber-400">
+                  {month.topMethod
+                    ? `${PAYMENT_METHOD_LABEL[month.topMethod.method]} (${month.topMethod.share}%)`
+                    : '—'}
+                </span>
               </div>
             </div>
           </div>
@@ -392,7 +415,7 @@ export const MoreModule: React.FC = () => {
                 <strong className="text-stone-400">Endereço:</strong> Rua Harmonia, Pinheiros - São Paulo, SP
               </p>
               <p>
-                <strong className="text-stone-400">Armazenamento:</strong> Offline First (IndexedDB + LocalStorage ativo)
+                <strong className="text-stone-400">Armazenamento:</strong> Neste aparelho (localStorage); sincronização com servidor ainda não implementada
               </p>
             </div>
           </div>

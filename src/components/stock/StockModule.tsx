@@ -1,5 +1,6 @@
 import { IconButton } from '../ui/IconButton';
 import React, { useState } from 'react';
+import { isLowStock } from '../../domain/insights';
 import { formatBRL, formatDateTime } from '../../utils/format';
 import { useApp } from '../../context/AppContext';
 import {
@@ -13,6 +14,7 @@ import {
   History,
   TrendingDown,
   TrendingUp,
+  X,
 } from 'lucide-react';
 import { StockCategory, StockItem } from '../../types';
 
@@ -29,6 +31,7 @@ export const StockModule: React.FC = () => {
   } = useApp();
 
   const [categoryFilter, setCategoryFilter] = useState<string>('todos');
+  const [showLowOnly, setShowLowOnly] = useState(false);
   const [searchTerm, setSearchTerm] = useState('');
   const [activeTab, setActiveTab] = useState<'itens' | 'historico'>('itens');
 
@@ -65,6 +68,7 @@ export const StockModule: React.FC = () => {
 
   const filteredStock = stock.filter((item) => {
     if (categoryFilter !== 'todos' && item.category !== categoryFilter) return false;
+    if (showLowOnly && !isLowStock(item)) return false;
     if (searchTerm.trim()) {
       const q = searchTerm.toLowerCase();
       return (
@@ -146,6 +150,7 @@ export const StockModule: React.FC = () => {
             onClick={() => {
               setCategoryFilter('todos');
               setSearchTerm('');
+              setShowLowOnly(true);
             }}
             className="min-h-target px-2 -mr-2 text-[11px] font-bold text-amber-400 hover:underline shrink-0"
           >
@@ -182,6 +187,19 @@ export const StockModule: React.FC = () => {
           );
         })}
       </div>
+
+      {showLowOnly && (
+        <button
+          type="button"
+          aria-pressed="true"
+          onClick={() => setShowLowOnly(false)}
+          className="min-h-11 px-3 rounded-xl text-xs font-semibold border bg-rose-950 border-rose-700 text-rose-200 flex items-center gap-1.5"
+        >
+          Só estoque baixo
+          <X className="w-3.5 h-3.5" aria-hidden="true" />
+          <span className="sr-only">(remover filtro)</span>
+        </button>
+      )}
 
       {/* View Selector (Itens vs Movimentações) */}
       <div role="tablist" aria-label="Seções do estoque" className="flex gap-1 bg-stone-900 p-1 rounded-xl border border-stone-800">
@@ -318,7 +336,7 @@ export const StockModule: React.FC = () => {
                 }`}
               >
                 {mov.type === 'entrada' ? '+' : '-'}
-                {mov.quantity} un
+                {mov.quantity} {stock.find((s) => s.id === mov.stockItemId)?.unit ?? 'un'}
               </span>
             </div>
           ))}
