@@ -60,7 +60,7 @@ const OrderDetailContent: React.FC<{ order: Order }> = ({ order }) => {
   const { showToast } = useToast();
   const { openCamera } = useCamera();
   const { activeOrderId, setActiveOrderId, currentRole, orderSheetFocus, setOrderSheetFocus } = useUi();
-  const { orders, instruments, clients, advanceOrderStatus, toggleServiceDone, addServiceItem, addOrderPhoto, approveQuote, recordPayment, deliverOrder } = useData();
+  const { orders, instrumentById, clientById, advanceOrderStatus, toggleServiceDone, addServiceItem, addOrderPhoto, approveQuote, recordPayment, deliverOrder } = useData();
   const permissions = usePermissions();
   const [confirm, confirmDialog] = useConfirm();
 
@@ -85,8 +85,8 @@ const OrderDetailContent: React.FC<{ order: Order }> = ({ order }) => {
     setIsPaymentModalOpen(true);
   }, [orderSheetFocus, setOrderSheetFocus, orders, activeOrderId]);
 
-  const instrument = instruments.find((i) => i.id === order.instrumentId);
-  const client = clients.find((c) => c.id === order.clientId);
+  const instrument = instrumentById.get(order.instrumentId);
+  const client = clientById.get(order.clientId);
 
   const currentStepIndex = STATUS_STEPS.findIndex((s) => s.status === order.status);
 

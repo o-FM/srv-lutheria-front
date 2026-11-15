@@ -108,7 +108,7 @@ const WorkbenchContent: React.FC = () => {
   const { showToast } = useToast();
   const { openCamera } = useCamera();
   const { setIsWorkbenchModeOpen } = useUi();
-  const { orders, instruments, clients, advanceOrderStatus, toggleServiceDone, addOrderPhoto } = useData();
+  const { orders, instruments, clients, advanceOrderStatus, toggleServiceDone, addOrderPhoto, instrumentById } = useData();
 
   // Find active orders on bench (em_execucao, diagnostico, recebido)
   const benchOrders = orders.filter(
@@ -232,7 +232,7 @@ const WorkbenchContent: React.FC = () => {
           )}
           <div role="group" aria-labelledby="bench-selector-label" className="flex gap-2 overflow-x-auto pb-1">
             {benchOrders.map((ord) => {
-              const inst = instruments.find((i) => i.id === ord.instrumentId);
+              const inst = instrumentById.get(ord.instrumentId);
               const isSelected = ord.id === selectedOrderId;
               return (
                 <button aria-pressed={isSelected}

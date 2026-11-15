@@ -39,7 +39,7 @@ const PORTAL_STEP_DESC: Record<OrderStatus, string> = {
 
 export const ClientPortalView: React.FC = () => {
   const { user, requestReauthentication } = useAuth();
-  const { orders, instruments, clients, approveQuote, rejectQuote } = useData();
+  const { orders, instruments, clients, approveQuote, rejectQuote, instrumentById } = useData();
 
   // Fechado por padrão: só mostra OS do cadastro com o mesmo e-mail do usuário logado.
   // Sem correspondência, nenhuma OS aparece (nunca cai no cadastro de outra pessoa).
@@ -175,7 +175,7 @@ export const ClientPortalView: React.FC = () => {
           </legend>
           <div className="flex gap-2 overflow-x-auto pb-1">
             {clientOrders.map((ord) => {
-              const inst = instruments.find((i) => i.id === ord.instrumentId);
+              const inst = instrumentById.get(ord.instrumentId);
               const isSelected = ord.id === order.id;
               return (
                 <button aria-pressed={isSelected}

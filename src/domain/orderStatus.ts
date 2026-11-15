@@ -55,3 +55,17 @@ export const PAYMENT_METHOD_LABEL: Record<Payment['method'], string> = {
   dinheiro: 'Dinheiro',
   transferencia: 'Transferência',
 };
+
+const ALL_STATUSES: readonly OrderStatus[] = [...STATUS_FLOW, 'cancelado'];
+
+/** Quantas OS há em cada status (todos os status presentes, com zero quando não há). */
+export function countByStatus(orders: ReadonlyArray<{ status: OrderStatus }>): Record<OrderStatus, number> {
+  const counts = Object.fromEntries(ALL_STATUSES.map((s) => [s, 0])) as Record<OrderStatus, number>;
+  for (const o of orders) counts[o.status] += 1;
+  return counts;
+}
+
+/** OS ainda em andamento na oficina (nem entregue nem cancelada). */
+export function isActiveOrder(order: { status: OrderStatus }): boolean {
+  return order.status !== 'entregue' && order.status !== 'cancelado';
+}

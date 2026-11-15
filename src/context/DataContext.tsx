@@ -25,6 +25,9 @@ export type DataContextValue = {
   stock: StockItem[];
   payments: Payment[];
   stockMovements: StockMovement[];
+  /** Índices por id (evitam `.find` dentro de listas). */
+  clientById: ReadonlyMap<string, Client>;
+  instrumentById: ReadonlyMap<string, Instrument>;
   updateStockQuantity: ReturnType<typeof useStockActions>['updateStockQuantity'];
 } & ReturnType<typeof useOrderStatusActions> &
   ReturnType<typeof useOrderEditActions> &
@@ -57,6 +60,9 @@ export const DataProvider: React.FC<DataProviderProps> = ({ children, isPersiste
   const [stockMovements, setStockMovements] = useState<StockMovement[]>(() =>
     readJson('luthier_movements', INITIAL_MOVEMENTS, isArray<StockMovement>)
   );
+
+  const clientById = useMemo(() => new Map(clients.map((c) => [c.id, c])), [clients]);
+  const instrumentById = useMemo(() => new Map(instruments.map((i) => [i.id, i])), [instruments]);
 
   const permissions = getRolePermissions(currentRole);
   // Autor da timeline: o usuário logado de verdade (o provider é remontado por usuário).
@@ -166,6 +172,8 @@ export const DataProvider: React.FC<DataProviderProps> = ({ children, isPersiste
       stock,
       payments,
       stockMovements,
+      clientById,
+      instrumentById,
       updateStockQuantity,
       advanceOrderStatus,
       deliverOrder,
@@ -187,6 +195,8 @@ export const DataProvider: React.FC<DataProviderProps> = ({ children, isPersiste
       stock,
       payments,
       stockMovements,
+      clientById,
+      instrumentById,
       updateStockQuantity,
       advanceOrderStatus,
       deliverOrder,

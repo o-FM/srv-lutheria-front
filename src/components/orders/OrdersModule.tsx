@@ -1,7 +1,8 @@
 import { IconButton } from '../ui/IconButton';
-import React, { useState } from 'react';
+import React, { useMemo, useState } from 'react';
 import { formatBRL, formatShortDate } from '../../utils/format';
-import { STATUS_FLOW, STATUS_SHORT_LABEL } from '../../domain/orderStatus';
+import { STATUS_FLOW, STATUS_SHORT_LABEL, countByStatus } from '../../domain/orderStatus';
+import type { OrderStatus } from '../../types';
 import { StatusBadge } from '../ui/StatusBadge';
 import { useToast } from '../../context/ToastContext';
 import { useUi } from '../../context/UiContext';
@@ -24,13 +25,14 @@ import { openWhatsApp } from '../../utils/whatsapp';
 export const OrdersModule: React.FC = () => {
   const { showToast } = useToast();
   const { currentRole, setActiveOrderId, openNewOrderWizard } = useUi();
-  const { orders, instruments, clients, advanceOrderStatus, deliverOrder } = useData();
+  const { orders, advanceOrderStatus, deliverOrder, clientById, instrumentById } = useData();
+  const statusCounts = useMemo(() => countByStatus(orders), [orders]);
 
   const [statusFilter, setStatusFilter] = useState<string>('todos');
   const [searchFilter, setSearchFilter] = useState('');
   const [viewMode, setViewMode] = useState<'lista' | 'kanban'>('lista');
 
-  const statusOptions: { id: string; label: string }[] = [
+  const statusOptions: { id: OrderStatus | 'todos'; label: string }[] = [
     { id: 'todos', label: 'Todas' },
     ...STATUS_FLOW.map((status) => ({ id: status, label: STATUS_SHORT_LABEL[status] })),
   ];
@@ -39,8 +41,8 @@ export const OrdersModule: React.FC = () => {
     if (statusFilter !== 'todos' && o.status !== statusFilter) return false;
     if (searchFilter.trim()) {
       const q = searchFilter.toLowerCase();
-      const client = clients.find((c) => c.id === o.clientId);
-      const inst = instruments.find((i) => i.id === o.instrumentId);
+      const client = clientById.get(o.clientId);
+      const inst = instrumentById.get(o.instrumentId);
       const matchesNum = o.orderNumber.toString().includes(q);
       const matchesClient = client?.name.toLowerCase().includes(q);
       const matchesInst =
@@ -115,7 +117,7 @@ export const OrdersModule: React.FC = () => {
           const count =
             opt.id === 'todos'
               ? orders.length
-              : orders.filter((o) => o.status === opt.id).length;
+              : statusCounts[opt.id];
           const isActive = statusFilter === opt.id;
           return (
             <button aria-pressed={isActive}
@@ -148,8 +150,8 @@ export const OrdersModule: React.FC = () => {
             </div>
           ) : (
             filteredOrders.map((ord) => {
-              const inst = instruments.find((i) => i.id === ord.instrumentId);
-              const client = clients.find((c) => c.id === ord.clientId);
+              const inst = instrumentById.get(ord.instrumentId);
+              const client = clientById.get(ord.clientId);
               const doneCount = ord.services.filter((s) => s.done).length;
               const totalCount = ord.services.length;
               const progressPct = totalCount > 0 ? (doneCount / totalCount) * 100 : 0;
@@ -309,8 +311,8 @@ export const OrdersModule: React.FC = () => {
 
                 <div className="flex-1 overflow-y-auto space-y-2 pr-1">
                   {colOrders.map((ord) => {
-                    const inst = instruments.find((i) => i.id === ord.instrumentId);
-                    const client = clients.find((c) => c.id === ord.clientId);
+                    const inst = instrumentById.get(ord.instrumentId);
+                    const client = clientById.get(ord.clientId);
                     return (
                       <button type="button"
                         key={ord.id}

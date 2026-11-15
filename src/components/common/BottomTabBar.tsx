@@ -1,4 +1,5 @@
-import React from 'react';
+import React, { useMemo } from 'react';
+import { isActiveOrder } from '../../domain/orderStatus';
 import { useUi } from '../../context/UiContext';
 import { useData } from '../../context/DataContext';
 import { triggerHaptic } from '../../utils/haptics';
@@ -15,17 +16,14 @@ import {
 export const BottomTabBar: React.FC = () => {
   const { activeTab, setActiveTab, openNewOrderWizard, currentRole } = useUi();
   const { orders, stock } = useData();
+  // Antes do retorno antecipado: hooks sempre na mesma ordem.
+  const activeOrdersCount = useMemo(() => orders.filter(isActiveOrder).length, [orders]);
+  const lowStockCount = useMemo(() => stock.filter((s) => s.currentQuantity <= s.minQuantity).length, [stock]);
 
   // Cliente has their own dedicated portal interface without staff tabs
   if (currentRole === 'cliente') {
     return null;
   }
-
-  const activeOrdersCount = orders.filter(
-    (o) => o.status !== 'entregue' && o.status !== 'cancelado'
-  ).length;
-
-  const lowStockCount = stock.filter((s) => s.currentQuantity <= s.minQuantity).length;
 
   return (
     <nav

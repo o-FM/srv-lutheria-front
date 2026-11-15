@@ -1,5 +1,5 @@
 import { IconButton } from '../ui/IconButton';
-import React, { useState } from 'react';
+import React, { useMemo, useState } from 'react';
 import { isLowStock } from '../../domain/insights';
 import { formatBRL, formatDateTime } from '../../utils/format';
 import { useToast } from '../../context/ToastContext';
@@ -24,6 +24,7 @@ export const StockModule: React.FC = () => {
   const { openBarcodeScanner } = useCamera();
   const { currentRole, setActiveTab: setAppActiveTab } = useUi();
   const { stock, stockMovements, updateStockQuantity } = useData();
+  const stockById = useMemo(() => new Map(stock.map((s) => [s.id, s])), [stock]);
 
   const [categoryFilter, setCategoryFilter] = useState<string>('todos');
   const [showLowOnly, setShowLowOnly] = useState(false);
@@ -331,7 +332,7 @@ export const StockModule: React.FC = () => {
                 }`}
               >
                 {mov.type === 'entrada' ? '+' : '-'}
-                {mov.quantity} {stock.find((s) => s.id === mov.stockItemId)?.unit ?? 'un'}
+                {mov.quantity} {stockById.get(mov.stockItemId)?.unit ?? 'un'}
               </span>
             </div>
           ))}

@@ -6,6 +6,8 @@ import {
   STATUS_FLOW,
   STATUS_LABEL,
   STATUS_SHORT_LABEL,
+  countByStatus,
+  isActiveOrder,
 } from './orderStatus';
 
 const ALL_STATUSES = [...STATUS_FLOW, 'cancelado'] as const;
@@ -51,5 +53,32 @@ describe('rótulos', () => {
     expect(INSTRUMENT_TYPE_LABEL.violao_aco).toBe('Violão aço');
     expect(PHOTO_TAG_LABEL.detalhe_defeito).toBe('Defeito');
     expect(PAYMENT_METHOD_LABEL.cartao_credito).toBe('Cartão de crédito');
+  });
+});
+
+describe('countByStatus', () => {
+  it('conta cada status e zera os que não aparecem', () => {
+    const counts = countByStatus([
+      { status: 'pronto' },
+      { status: 'pronto' },
+      { status: 'em_execucao' },
+    ]);
+    expect(counts.pronto).toBe(2);
+    expect(counts.em_execucao).toBe(1);
+    expect(counts.recebido).toBe(0);
+    expect(counts.cancelado).toBe(0);
+  });
+
+  it('lista vazia devolve tudo zerado', () => {
+    expect(Object.values(countByStatus([])).every((n) => n === 0)).toBe(true);
+  });
+});
+
+describe('isActiveOrder', () => {
+  it('entregue e cancelado não estão ativos; o resto está', () => {
+    expect(isActiveOrder({ status: 'entregue' })).toBe(false);
+    expect(isActiveOrder({ status: 'cancelado' })).toBe(false);
+    expect(isActiveOrder({ status: 'recebido' })).toBe(true);
+    expect(isActiveOrder({ status: 'pronto' })).toBe(true);
   });
 });

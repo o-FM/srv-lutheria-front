@@ -6,6 +6,7 @@ import { useUi } from '../../context/UiContext';
 import { useData } from '../../context/DataContext';
 import { triggerHaptic } from '../../utils/haptics';
 import { matchesCpfQuery } from '../../utils/cpfValidator';
+import { useDebouncedValue } from '../../hooks/useDebouncedValue';
 import {
   Search,
   X,
@@ -17,19 +18,23 @@ import {
   ArrowRight,
 } from 'lucide-react';
 
+const SEARCH_DEBOUNCE_MS = 200;
+
 export const GlobalSearchModal: React.FC = () => {
   const { isSearchOpen, setIsSearchOpen, currentRole, recentSearches, addRecentSearch, clearRecentSearches, setActiveOrderId, setActiveClientId, setActiveTab } = useUi();
-  const { clients, instruments, orders, stock } = useData();
+  const { clients, instruments, orders, stock, clientById, instrumentById } = useData();
 
   const [term, setTerm] = useState('');
+  // Filtra só depois de uma pausa na digitação (listas grandes não travam a cada tecla).
+  const debouncedTerm = useDebouncedValue(term, SEARCH_DEBOUNCE_MS);
 
   const searchResults = useMemo(() => {
-    const q = term.trim().toLowerCase();
+    const q = debouncedTerm.trim().toLowerCase();
     if (!q) return null;
 
     const matchedOrders = orders.filter((o) => {
-      const client = clients.find((c) => c.id === o.clientId);
-      const inst = instruments.find((i) => i.id === o.instrumentId);
+      const client = clientById.get(o.clientId);
+      const inst = instrumentById.get(o.instrumentId);
       return (
         o.orderNumber.toString().includes(q) ||
         o.reportedIssue.toLowerCase().includes(q) ||
@@ -76,7 +81,7 @@ export const GlobalSearchModal: React.FC = () => {
         matchedInstruments.length +
         matchedStock.length,
     };
-  }, [term, orders, clients, instruments, stock, currentRole]);
+  }, [debouncedTerm, orders, clients, instruments, stock, currentRole, clientById, instrumentById]);
 
   const handleSelectOrder = (orderId: string) => {
     triggerHaptic();
@@ -195,8 +200,8 @@ export const GlobalSearchModal: React.FC = () => {
                 </span>
                 <div className="space-y-1.5">
                   {searchResults.orders.map((order) => {
-                    const inst = instruments.find((i) => i.id === order.instrumentId);
-                    const client = clients.find((c) => c.id === order.clientId);
+                    const inst = instrumentById.get(order.instrumentId);
+                    const client = clientById.get(order.clientId);
                     return (
                       <button
                         key={order.id}
@@ -260,7 +265,7 @@ export const GlobalSearchModal: React.FC = () => {
                 </span>
                 <div className="space-y-1.5">
                   {searchResults.instruments.map((inst) => {
-                    const owner = clients.find((c) => c.id === inst.clientId);
+                    const owner = clientById.get(inst.clientId);
                     return (
                       <button
                         key={inst.id}

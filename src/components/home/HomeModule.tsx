@@ -1,4 +1,5 @@
-import React, { useState } from 'react';
+import React, { useMemo, useState } from 'react';
+import { countByStatus, isActiveOrder } from '../../domain/orderStatus';
 import { byPriority } from '../../domain/insights';
 import { formatBRL, formatShortDate } from '../../utils/format';
 import { StatusBadge } from '../ui/StatusBadge';
@@ -24,18 +25,23 @@ export const HomeModule: React.FC = () => {
   // Lido uma vez por montagem: chamar new Date() no render deixa o componente impuro.
   const [today] = useState(() => new Date());
   const { currentRole, setActiveTab, setActiveOrderId, openNewOrderWizard, setIsWorkbenchModeOpen } = useUi();
-  const { orders, stock, clients, instruments, advanceOrderStatus, deliverOrder } = useData();
+  const { orders, stock, clients, advanceOrderStatus, deliverOrder, instrumentById, clientById } = useData();
 
   // Metrics
-  const activeOrders = orders.filter((o) => o.status !== 'entregue' && o.status !== 'cancelado');
-  const onBench = orders.filter((o) => o.status === 'em_execucao').length;
-  const pendingApprovals = orders.filter((o) => o.status === 'aguardando_aprovacao').length;
-  const readyForDelivery = orders.filter((o) => o.status === 'pronto').length;
-  const lowStockItems = stock.filter((s) => s.currentQuantity <= s.minQuantity);
+  const activeOrders = useMemo(() => orders.filter(isActiveOrder), [orders]);
+  const statusCounts = useMemo(() => countByStatus(orders), [orders]);
+  const onBench = statusCounts.em_execucao;
+  const pendingApprovals = statusCounts.aguardando_aprovacao;
+  const readyForDelivery = statusCounts.pronto;
+  const lowStockItems = useMemo(() => stock.filter((s) => s.currentQuantity <= s.minQuantity), [stock]);
 
-  const totalMonthlyBilling = orders
-    .filter((o) => o.status === 'pronto' || o.status === 'entregue' || o.paidAmount > 0)
-    .reduce((acc, o) => acc + (o.paidAmount || 0), 0);
+  const totalMonthlyBilling = useMemo(
+    () =>
+      orders
+        .filter((o) => o.status === 'pronto' || o.status === 'entregue' || o.paidAmount > 0)
+        .reduce((acc, o) => acc + (o.paidAmount || 0), 0),
+    [orders]
+  );
 
   // A foto vai para a OS escolhida na bancada (antes ia para a primeira OS ativa da lista).
   const handleQuickPhoto = () => {
@@ -303,8 +309,8 @@ export const HomeModule: React.FC = () => {
 
         <div className="space-y-2.5">
           {byPriority(activeOrders).slice(0, 4).map((ord) => {
-            const inst = instruments.find((i) => i.id === ord.instrumentId);
-            const client = clients.find((c) => c.id === ord.clientId);
+            const inst = instrumentById.get(ord.instrumentId);
+            const client = clientById.get(ord.clientId);
             const doneServices = ord.services.filter((s) => s.done).length;
 
             return (

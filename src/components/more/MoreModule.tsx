@@ -26,7 +26,7 @@ import {
 export const MoreModule: React.FC = () => {
   const { showToast } = useToast();
   const { currentRole, setActiveOrderId } = useUi();
-  const { orders, payments, clients, instruments } = useData();
+  const { orders, payments, clients, instruments, instrumentById, clientById } = useData();
   const permissions = usePermissions();
   const confirmAndReset = useConfirmedReset();
 
@@ -184,8 +184,8 @@ export const MoreModule: React.FC = () => {
             )}
             {agenda.map((ord) => {
               const isOverdue = ord.estimatedDeliveryDate < today;
-              const inst = instruments.find((i) => i.id === ord.instrumentId);
-              const client = clients.find((c) => c.id === ord.clientId);
+              const inst = instrumentById.get(ord.instrumentId);
+              const client = clientById.get(ord.clientId);
               return (
                 <button type="button"
                   key={ord.id}
@@ -318,8 +318,8 @@ export const MoreModule: React.FC = () => {
               className="w-full px-3 py-2.5 rounded-xl bg-surface border border-line-subtle text-xs text-ink-strong"
             >
               {orders.map((ord) => {
-                const c = clients.find((cl) => cl.id === ord.clientId);
-                const i = instruments.find((it) => it.id === ord.instrumentId);
+                const c = clientById.get(ord.clientId);
+                const i = instrumentById.get(ord.instrumentId);
                 return (
                   <option key={ord.id} value={ord.id}>
                     OS #{ord.orderNumber} - {c?.name} ({i?.brand} {i?.model})
