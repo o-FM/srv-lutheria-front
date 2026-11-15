@@ -1,4 +1,6 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
+import { formatBRL } from '../../utils/format';
+import { matchesCpfQuery } from '../../utils/cpfValidator';
 import { INSTRUMENT_TYPE_LABEL } from '../../domain/orderStatus';
 import { TextField, TextAreaField } from '../ui/Field';
 import { useApp } from '../../context/AppContext';
@@ -24,6 +26,9 @@ import { IconButton } from '../ui/IconButton';
 import { newId } from '../../utils/ids';
 import { addDays, nowTimestamp } from '../../utils/dates';
 import { isPlainObject, readJson, removeKeys, writeJson } from '../../utils/storage';
+
+const DEFAULT_SERVICE = { title: 'Diagnóstico e Regulagem Padrão', laborPrice: 150 };
+const RECENT_CLIENTS_COUNT = 3;
 
 const COMMON_SERVICES = [
   {
@@ -90,6 +95,8 @@ export const NewOrderWizardModal: React.FC = () => {
 const NewOrderWizardContent: React.FC = () => {
   const {
     setIsNewOrderWizardOpen,
+    newOrderPrefillClientId,
+    orders,
     clients,
     createClient,
     instruments,
@@ -104,15 +111,21 @@ const NewOrderWizardContent: React.FC = () => {
   // Rascunho: só o defeito relatado e o cliente escolhido são restaurados.
   const [draft] = useState<WizardDraft>(() => readJson<WizardDraft>(DRAFT_KEY, {}, isWizardDraft));
 
-  const [step, setStep] = useState<1 | 2 | 3>(1);
+  // Aberto pela ficha do cliente: cliente já escolhido, começa no passo 2.
+  const prefillClientId =
+    newOrderPrefillClientId && clients.some((c) => c.id === newOrderPrefillClientId)
+      ? newOrderPrefillClientId
+      : null;
+  const [step, setStep] = useState<1 | 2 | 3>(prefillClientId ? 2 : 1);
   const [fieldErrors, setFieldErrors] = useState<WizardFieldErrors>({});
 
   // Client Selection / Quick Add
   const [selectedClientId, setSelectedClientId] = useState<string>(() =>
-    typeof draft.selectedClientId === 'string' &&
+    prefillClientId ??
+    (typeof draft.selectedClientId === 'string' &&
     clients.some((c) => c.id === draft.selectedClientId)
       ? draft.selectedClientId
-      : ''
+      : '')
   );
   const [isAddingNewClient, setIsAddingNewClient] = useState(false);
   const [newClientName, setNewClientName] = useState('');
@@ -138,6 +151,40 @@ const NewOrderWizardContent: React.FC = () => {
   >(COMMON_SERVICES.map((s) => ({ ...s, selected: false })));
   const [estimatedDeliveryDays, setEstimatedDeliveryDays] = useState(5);
   const [priority, setPriority] = useState<'normal' | 'alta' | 'urgente'>('normal');
+
+  // Resumo do passo 3: sem serviço marcado, vale o serviço padrão.
+  const chosenServices = selectedServices.filter((s) => s.selected);
+  const summaryServiceCount = Math.max(chosenServices.length, 1);
+  const summaryTotal =
+    chosenServices.length > 0
+      ? chosenServices.reduce((sum, s) => sum + s.laborPrice, 0)
+      : DEFAULT_SERVICE.laborPrice;
+
+  // Passo 1: busca por nome/telefone/CPF; sem busca, os clientes com OS mais recente.
+  const [clientQuery, setClientQuery] = useState('');
+  const visibleClients = useMemo(() => {
+    const q = clientQuery.trim().toLowerCase();
+    if (q) {
+      const digits = q.replace(/\D/g, '');
+      return clients.filter(
+        (c) =>
+          c.name.toLowerCase().includes(q) ||
+          (digits.length > 0 && c.phone.replace(/\D/g, '').includes(digits)) ||
+          matchesCpfQuery(c.cpf, q)
+      );
+    }
+    const lastVisit = new Map<string, string>();
+    for (const o of orders) {
+      const prev = lastVisit.get(o.clientId);
+      if (!prev || o.entryDate > prev) lastVisit.set(o.clientId, o.entryDate);
+    }
+    const recent = [...clients]
+      .sort((a, b) => (lastVisit.get(b.id) ?? b.createdAt).localeCompare(lastVisit.get(a.id) ?? a.createdAt))
+      .slice(0, RECENT_CLIENTS_COUNT);
+    // O cliente já escolhido (rascunho ou atalho da ficha) continua visível.
+    const selected = clients.find((c) => c.id === selectedClientId);
+    return selected && !recent.includes(selected) ? [selected, ...recent] : recent;
+  }, [clientQuery, clients, orders, selectedClientId]);
 
   // Auto-save draft
   useEffect(() => {
@@ -237,27 +284,37 @@ const NewOrderWizardContent: React.FC = () => {
       }
       setFieldErrors({});
       setStep(2);
-    } else if (step === 2) {
-      const errors: WizardFieldErrors = {};
-      if (isNewInstrument && !instBrand.trim()) errors.instBrand = 'Informe a marca.';
-      if (isNewInstrument && !instModel.trim()) errors.instModel = 'Informe o modelo.';
-      if (!reportedIssue.trim()) errors.reportedIssue = 'Descreva o defeito ou o serviço pedido.';
-      setFieldErrors(errors);
-
-      if (errors.instBrand || errors.instModel) {
-        showToast({ title: 'Informe marca e modelo do instrumento', type: 'warning' });
-        return;
-      }
-      if (!isNewInstrument && !selectedInstrumentId) {
-        showToast({ title: 'Selecione o instrumento ou cadastre outro', type: 'warning' });
-        return;
-      }
-      if (errors.reportedIssue) {
-        showToast({ title: 'Informe o defeito relatado ou serviço', type: 'warning' });
-        return;
-      }
+    } else if (step === 2 && validateStep2()) {
       setStep(3);
     }
+  };
+
+  /** Instrumento e defeito preenchidos (erros no campo e no toast). */
+  const validateStep2 = (): boolean => {
+    const errors: WizardFieldErrors = {};
+    if (isNewInstrument && !instBrand.trim()) errors.instBrand = 'Informe a marca.';
+    if (isNewInstrument && !instModel.trim()) errors.instModel = 'Informe o modelo.';
+    if (!reportedIssue.trim()) errors.reportedIssue = 'Descreva o defeito ou o serviço pedido.';
+    setFieldErrors(errors);
+
+    if (errors.instBrand || errors.instModel) {
+      showToast({ title: 'Informe marca e modelo do instrumento', type: 'warning' });
+      return false;
+    }
+    if (!isNewInstrument && !selectedInstrumentId) {
+      showToast({ title: 'Selecione o instrumento ou cadastre outro', type: 'warning' });
+      return false;
+    }
+    if (errors.reportedIssue) {
+      showToast({ title: 'Informe o defeito relatado ou serviço', type: 'warning' });
+      return false;
+    }
+    return true;
+  };
+
+  // Atalho do passo 2: abre a OS com o serviço padrão, prazo de 5 dias e prioridade normal.
+  const handleQuickFinish = () => {
+    if (validateStep2()) handleFinishOrder();
   };
 
   const handleFinishOrder = () => {
@@ -308,15 +365,9 @@ const NewOrderWizardContent: React.FC = () => {
         partsUsed: [],
       }));
 
-    // If no service selected, create one with default
+    // Sem serviço escolhido (ou atalho "Abrir OS agora"): serviço padrão.
     if (finalServices.length === 0) {
-      finalServices.push({
-        id: newId('srv'),
-        title: 'Diagnóstico e Regulagem Padrão',
-        laborPrice: 150,
-        done: false,
-        partsUsed: [],
-      });
+      finalServices.push({ id: newId('srv'), ...DEFAULT_SERVICE, done: false, partsUsed: [] });
     }
 
     const estimatedDate = addDays(estimatedDeliveryDays);
@@ -350,9 +401,6 @@ const NewOrderWizardContent: React.FC = () => {
               <h2 id={WIZARD_TITLE_ID} className="font-bold text-sm text-white">
                 Nova Ordem de Serviço
               </h2>
-              <span className="px-2 py-0.5 rounded-full bg-amber-950 text-amber-300 border border-amber-800 text-[10px] font-bold flex items-center gap-1">
-                <Clock className="w-3 h-3" /> &lt; 60 segundos
-              </span>
             </div>
             <p className="text-[11px] text-stone-400 mt-0.5">
               Passo {step} de 3 · {step === 1 ? 'Cliente' : step === 2 ? 'Instrumento & Foto' : 'Serviços & Prazo'}
@@ -415,11 +463,21 @@ const NewOrderWizardContent: React.FC = () => {
                 </div>
               ) : (
                 <div className="space-y-2">
+                  <TextField
+                    label="Buscar cliente"
+                    type="search"
+                    autoComplete="off"
+                    value={clientQuery}
+                    onChange={(e) => setClientQuery(e.target.value)}
+                    placeholder="Nome, telefone ou CPF"
+                  />
                   <p className="text-xs text-stone-400">
-                    Selecione o cliente que está na oficina:
+                    {clientQuery.trim()
+                      ? `${visibleClients.length} cliente(s) encontrado(s)`
+                      : 'Atendidos recentemente:'}
                   </p>
                   <div className="space-y-2 max-h-56 overflow-y-auto pr-1">
-                    {clients.map((cli) => {
+                    {visibleClients.map((cli) => {
                       const isSelected = cli.id === selectedClientId;
                       return (
                         <button aria-pressed={isSelected}
@@ -461,6 +519,59 @@ const NewOrderWizardContent: React.FC = () => {
                   >
                     <Plus className="w-3.5 h-3.5" />
                     {isAddingNewInstrument ? 'Instrumento Salvo' : 'Outro Instrumento'}
+                  </button>
+                )}
+              </div>
+
+              {/* Photos Capture (Fluxo Foto Primeiro) */}
+              <div className="space-y-2">
+                <div className="flex items-center justify-between">
+                  <label className="text-[11px] font-bold text-stone-400 uppercase tracking-wider">
+                    Fotos de Entrada ({photos.length})
+                  </label>
+                  <button
+                    type="button"
+                    onClick={handleTakePhoto}
+                    className="flex items-center gap-1.5 min-h-target px-3 text-xs font-bold text-amber-400 hover:text-amber-300 bg-amber-950/70 px-2.5 py-1 rounded-lg border border-amber-800"
+                  >
+                    <Camera className="w-3.5 h-3.5" />
+                    Fotografar Agora
+                  </button>
+                </div>
+
+                {photos.length > 0 ? (
+                  <div className="flex gap-2 overflow-x-auto pb-1">
+                    {photos.map((ph, idx) => (
+                      <div
+                        key={idx}
+                        className="relative w-20 h-20 rounded-xl overflow-hidden border border-stone-700 shrink-0"
+                      >
+                        <img
+                          src={ph.url}
+                          alt="Foto OS"
+                          className="w-full h-full object-cover"
+                        />
+                        <button
+                          type="button"
+                          onClick={() => setPhotos((p) => p.filter((_, i) => i !== idx))}
+                          aria-label={`Remover foto ${idx + 1}`}
+                          title={`Remover foto ${idx + 1}`}
+                          className="absolute top-0 right-0 size-8 flex items-center justify-center rounded-bl-xl bg-black/70 text-white"
+                        >
+                          <X className="w-4 h-4" aria-hidden="true" />
+                        </button>
+                      </div>
+                    ))}
+                  </div>
+                ) : (
+                  <button type="button"
+                    onClick={handleTakePhoto}
+                    className="w-full block p-4 rounded-xl border border-dashed border-stone-700 bg-stone-950/40 text-center cursor-pointer hover:border-amber-500 transition-colors"
+                  >
+                    <Camera className="w-6 h-6 text-stone-400 mx-auto mb-1" />
+                    <p className="text-xs text-stone-400">
+                      Toque para registrar fotos do estado de entrada
+                    </p>
                   </button>
                 )}
               </div>
@@ -553,59 +664,6 @@ const NewOrderWizardContent: React.FC = () => {
                   </div>
                 </div>
               )}
-
-              {/* Photos Capture (Fluxo Foto Primeiro) */}
-              <div className="space-y-2">
-                <div className="flex items-center justify-between">
-                  <label className="text-[11px] font-bold text-stone-400 uppercase tracking-wider">
-                    Fotos de Entrada ({photos.length})
-                  </label>
-                  <button
-                    type="button"
-                    onClick={handleTakePhoto}
-                    className="flex items-center gap-1.5 min-h-target px-3 text-xs font-bold text-amber-400 hover:text-amber-300 bg-amber-950/70 px-2.5 py-1 rounded-lg border border-amber-800"
-                  >
-                    <Camera className="w-3.5 h-3.5" />
-                    Fotografar Agora
-                  </button>
-                </div>
-
-                {photos.length > 0 ? (
-                  <div className="flex gap-2 overflow-x-auto pb-1">
-                    {photos.map((ph, idx) => (
-                      <div
-                        key={idx}
-                        className="relative w-20 h-20 rounded-xl overflow-hidden border border-stone-700 shrink-0"
-                      >
-                        <img
-                          src={ph.url}
-                          alt="Foto OS"
-                          className="w-full h-full object-cover"
-                        />
-                        <button
-                          type="button"
-                          onClick={() => setPhotos((p) => p.filter((_, i) => i !== idx))}
-                          aria-label={`Remover foto ${idx + 1}`}
-                          title={`Remover foto ${idx + 1}`}
-                          className="absolute top-0 right-0 size-8 flex items-center justify-center rounded-bl-xl bg-black/70 text-white"
-                        >
-                          <X className="w-4 h-4" aria-hidden="true" />
-                        </button>
-                      </div>
-                    ))}
-                  </div>
-                ) : (
-                  <button type="button"
-                    onClick={handleTakePhoto}
-                    className="w-full block p-4 rounded-xl border border-dashed border-stone-700 bg-stone-950/40 text-center cursor-pointer hover:border-amber-500 transition-colors"
-                  >
-                    <Camera className="w-6 h-6 text-stone-400 mx-auto mb-1" />
-                    <p className="text-xs text-stone-400">
-                      Toque para registrar fotos do estado de entrada
-                    </p>
-                  </button>
-                )}
-              </div>
 
               {/* Defeito Relatado with Voice Dictation */}
               <TextAreaField
@@ -734,6 +792,18 @@ const NewOrderWizardContent: React.FC = () => {
                   </div>
                 </div>
               </div>
+
+              {/* Resumo antes de abrir */}
+              <div className="p-3 rounded-xl bg-stone-950 border border-stone-700 text-xs space-y-1">
+                <p className="text-stone-400 uppercase font-bold tracking-wider text-[11px]">Resumo</p>
+                <p className="text-stone-200">
+                  {summaryServiceCount} serviço{summaryServiceCount > 1 ? 's' : ''} · prazo de{' '}
+                  {estimatedDeliveryDays} dias · prioridade {priority}
+                </p>
+                <p className="text-base font-black text-amber-400">
+                  Total estimado: {formatBRL(summaryTotal)}
+                </p>
+              </div>
             </div>
           )}
         </div>
@@ -753,7 +823,27 @@ const NewOrderWizardContent: React.FC = () => {
             </button>
           )}
 
-          {step < 3 ? (
+          {step === 2 ? (
+            // Caminho rápido: serviço padrão e prazo de 5 dias; "Serviços" leva ao passo 3.
+            <>
+              <button
+                type="button"
+                onClick={handleNextStep}
+                className="min-h-target px-3 rounded-xl bg-stone-800 hover:bg-stone-700 text-stone-200 text-xs font-semibold flex items-center gap-1"
+              >
+                Serviços
+                <ChevronRight className="w-4 h-4" aria-hidden="true" />
+              </button>
+              <button
+                type="button"
+                onClick={handleQuickFinish}
+                className="flex-1 min-h-target px-4 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-black flex items-center justify-center gap-1.5 shadow-lg active:scale-95 transition-all"
+              >
+                <CheckCircle2 className="w-4 h-4 stroke-[3]" aria-hidden="true" />
+                Abrir OS agora
+              </button>
+            </>
+          ) : step < 3 ? (
             <button
               type="button"
               onClick={handleNextStep}

@@ -34,7 +34,7 @@ export const ClientsModule: React.FC = () => {
     createInstrument,
     setActiveOrderId,
     setActiveTab,
-    setIsNewOrderWizardOpen,
+    openNewOrderWizard,
     triggerHaptic,
     showToast,
     // A ficha aberta vem do contexto: a busca global consegue abrir um cliente.
@@ -390,7 +390,7 @@ export const ClientsModule: React.FC = () => {
                   type="button"
                   onClick={() => {
                     triggerHaptic();
-                    setIsNewOrderWizardOpen(true);
+                    openNewOrderWizard(selectedClient.id);
                   }}
                   className="text-xs text-amber-400 hover:text-amber-300 font-semibold flex items-center gap-1"
                 >

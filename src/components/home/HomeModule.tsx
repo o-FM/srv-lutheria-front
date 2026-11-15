@@ -28,7 +28,7 @@ export const HomeModule: React.FC = () => {
     currentRole,
     setActiveTab,
     setActiveOrderId,
-    setIsNewOrderWizardOpen,
+    openNewOrderWizard,
     setIsWorkbenchModeOpen,
     advanceOrderStatus,
     deliverOrder,
@@ -164,7 +164,7 @@ export const HomeModule: React.FC = () => {
             type="button"
             onClick={() => {
               triggerHaptic();
-              setIsNewOrderWizardOpen(true);
+              openNewOrderWizard();
             }}
             className="p-3.5 rounded-2xl bg-gradient-to-br from-amber-500 to-amber-600 hover:from-amber-400 hover:to-amber-500 text-stone-950 flex flex-col items-start gap-1.5 shadow-md active:scale-95 transition-all text-left"
           >

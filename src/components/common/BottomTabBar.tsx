@@ -16,7 +16,7 @@ export const BottomTabBar: React.FC = () => {
     setActiveTab,
     orders,
     stock,
-    setIsNewOrderWizardOpen,
+    openNewOrderWizard,
     triggerHaptic,
     currentRole,
   } = useApp();
@@ -87,7 +87,7 @@ export const BottomTabBar: React.FC = () => {
             type="button"
             onClick={() => {
               triggerHaptic();
-              setIsNewOrderWizardOpen(true);
+              openNewOrderWizard();
             }}
             className="w-14 h-14 rounded-full bg-gradient-to-tr from-amber-600 via-amber-500 to-amber-400 text-stone-950 flex flex-col items-center justify-center shadow-lg shadow-amber-900/40 hover:scale-105 active:scale-95 transition-all ring-4 ring-stone-900 dark:ring-stone-950 focus:outline-none"
             title="Abrir Nova Ordem de Serviço em 3 passos"

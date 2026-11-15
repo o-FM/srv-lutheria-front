@@ -30,7 +30,7 @@ export const OrdersModule: React.FC = () => {
     setActiveOrderId,
     advanceOrderStatus,
     deliverOrder,
-    setIsNewOrderWizardOpen,
+    openNewOrderWizard,
     triggerHaptic,
     showToast,
   } = useApp();
@@ -109,7 +109,7 @@ export const OrdersModule: React.FC = () => {
 
           <button
             type="button"
-            onClick={() => setIsNewOrderWizardOpen(true)}
+            onClick={() => openNewOrderWizard()}
             className="flex items-center gap-1.5 min-h-target px-4 bg-amber-600 hover:bg-amber-500 text-stone-950 text-xs font-bold rounded-xl shadow-md active:scale-95 transition-all"
           >
             <Plus className="w-4 h-4" />

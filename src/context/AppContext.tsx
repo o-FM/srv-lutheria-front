@@ -71,6 +71,8 @@ interface AppContextType {
   /** Ficha de cliente aberta na aba Clientes (também usada pela busca global). */
   activeClientId: string | null;
   isNewOrderWizardOpen: boolean;
+  /** Cliente pré-selecionado ao abrir o wizard pela ficha do cliente (começa no passo 2). */
+  newOrderPrefillClientId: string | null;
   isWorkbenchModeOpen: boolean;
   isDarkMode: boolean;
   toasts: ToastMessage[];
@@ -92,6 +94,8 @@ interface AppContextType {
   setOrderSheetFocus: (focus: 'pagamento' | null) => void;
   setActiveClientId: (id: string | null) => void;
   setIsNewOrderWizardOpen: (open: boolean) => void;
+  /** Abre o wizard; com cliente, já no passo 2. */
+  openNewOrderWizard: (prefillClientId?: string) => void;
   setIsWorkbenchModeOpen: (open: boolean) => void;
   toggleDarkMode: () => void;
   toggleSyncStatus: () => void;
@@ -207,6 +211,11 @@ export const AppProvider: React.FC<AppProviderProps> = ({
   const [orderSheetFocus, setOrderSheetFocus] = useState<'pagamento' | null>(null);
   const [activeClientId, setActiveClientId] = useState<string | null>(null);
   const [isNewOrderWizardOpen, setIsNewOrderWizardOpen] = useState<boolean>(false);
+  const [newOrderPrefillClientId, setNewOrderPrefillClientId] = useState<string | null>(null);
+  const openNewOrderWizard = useCallback((prefillClientId?: string) => {
+    setNewOrderPrefillClientId(prefillClientId ?? null);
+    setIsNewOrderWizardOpen(true);
+  }, []);
   const [isWorkbenchModeOpen, setIsWorkbenchModeOpen] = useState<boolean>(false);
   const [toasts, setToasts] = useState<ToastMessage[]>([]);
 
@@ -959,6 +968,7 @@ export const AppProvider: React.FC<AppProviderProps> = ({
         isSearchOpen,
         activeOrderId,
         isNewOrderWizardOpen,
+        newOrderPrefillClientId,
         isWorkbenchModeOpen,
         isDarkMode,
         toasts,
@@ -974,6 +984,7 @@ export const AppProvider: React.FC<AppProviderProps> = ({
         setIsSearchOpen,
         setActiveOrderId,
         setIsNewOrderWizardOpen,
+        openNewOrderWizard,
         setIsWorkbenchModeOpen,
         toggleDarkMode,
         toggleSyncStatus,
