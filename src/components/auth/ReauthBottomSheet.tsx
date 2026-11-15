@@ -125,7 +125,7 @@ export const ReauthBottomSheet: React.FC = () => {
       title={reauthModal.title}
       variant="sheet"
       widthClassName="max-w-lg"
-      panelClassName="max-h-[90dvh] pb-safe"
+      panelClassName="pb-safe"
       hideHeader
       labelledById="reauth-title"
       dismissible={false}

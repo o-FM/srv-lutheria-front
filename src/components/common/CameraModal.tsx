@@ -68,7 +68,6 @@ export const CameraModal: React.FC = () => {
       }
       variant="sheet"
       widthClassName="max-w-lg"
-      panelClassName="max-h-[92dvh]"
     >
       <CameraContent />
     </Modal>

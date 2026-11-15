@@ -142,7 +142,7 @@ export const AccountSettingsModal: React.FC = () => {
       title={accountTitle}
       variant="sheet"
       widthClassName="max-w-lg"
-      panelClassName="max-h-[92dvh] pb-safe"
+      panelClassName="pb-safe"
       dismissible={false}
     >
         {/* Content */}

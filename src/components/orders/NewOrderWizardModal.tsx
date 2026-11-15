@@ -74,7 +74,6 @@ export const NewOrderWizardModal: React.FC = () => {
       title="Nova Ordem de Serviço"
       variant="sheet"
       widthClassName="max-w-lg"
-      panelClassName="max-h-[94dvh]"
       hideHeader
       labelledById={WIZARD_TITLE_ID}
       dismissible={false}
