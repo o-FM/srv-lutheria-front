@@ -284,10 +284,10 @@ const OrderDetailContent: React.FC<{ order: Order }> = ({ order }) => {
                     onClick={() => handleStepClick(step.status)}
                     className={`flex items-center gap-1.5 min-h-11 px-3 rounded-lg text-xs font-semibold transition-all ${
                       isCurrent
-                        ? 'bg-amber-600 text-white shadow-md'
+                        ? 'bg-amber-600 text-stone-950 shadow-md'
                         : isPast
                         ? 'bg-stone-800 text-stone-400 hover:text-stone-200'
-                        : 'bg-stone-900/60 text-stone-600'
+                        : 'bg-stone-900/60 text-stone-400'
                     }`}
                   >
                     {isPast && <CheckCircle2 className="w-3 h-3 text-emerald-400" />}
@@ -457,7 +457,7 @@ const OrderDetailContent: React.FC<{ order: Order }> = ({ order }) => {
                       <div
                         className={`w-6 h-6 rounded-lg border flex items-center justify-center shrink-0 ${
                           service.done
-                            ? 'bg-emerald-600 border-emerald-500 text-white'
+                            ? 'bg-emerald-700 border-emerald-500 text-white'
                             : 'border-stone-600 bg-stone-900'
                         }`}
                       >
@@ -480,7 +480,7 @@ const OrderDetailContent: React.FC<{ order: Order }> = ({ order }) => {
                 <button
                   type="button"
                   onClick={handleAddPhoto}
-                  className="flex items-center gap-1.5 min-h-target px-4 rounded-xl bg-amber-600 hover:bg-amber-500 text-white text-xs font-bold shadow-md active:scale-95"
+                  className="flex items-center gap-1.5 min-h-target px-4 rounded-xl bg-amber-600 hover:bg-amber-500 text-stone-950 text-xs font-bold shadow-md active:scale-95"
                 >
                   <Camera className="w-4 h-4" />
                   Nova Foto
@@ -489,7 +489,7 @@ const OrderDetailContent: React.FC<{ order: Order }> = ({ order }) => {
 
               {order.photos.length === 0 ? (
                 <div className="p-8 rounded-2xl border border-dashed border-stone-800 text-center space-y-2">
-                  <Camera className="w-8 h-8 text-stone-600 mx-auto" />
+                  <Camera className="w-8 h-8 text-stone-400 mx-auto" />
                   <p className="text-xs text-stone-400">Nenhuma foto registrada ainda.</p>
                 </div>
               ) : (
@@ -513,7 +513,7 @@ const OrderDetailContent: React.FC<{ order: Order }> = ({ order }) => {
                         <p className="text-xs font-medium text-stone-200 line-clamp-2">
                           {ph.caption}
                         </p>
-                        <span className="text-[10px] text-stone-500 block mt-1">
+                        <span className="text-[10px] text-stone-400 block mt-1">
                           {formatDateTime(ph.timestamp)}
                         </span>
                       </div>
@@ -592,7 +592,7 @@ const OrderDetailContent: React.FC<{ order: Order }> = ({ order }) => {
                   <button
                     type="button"
                     onClick={handleShareWhatsApp}
-                    className="flex-1 min-h-target px-3 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold flex items-center justify-center gap-1.5 shadow-md active:scale-95"
+                    className="flex-1 min-h-target px-3 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold flex items-center justify-center gap-1.5 shadow-md active:scale-95"
                   >
                     <MessageCircle className="w-4 h-4" />
                     Enviar Orçamento WhatsApp
@@ -602,7 +602,7 @@ const OrderDetailContent: React.FC<{ order: Order }> = ({ order }) => {
                     <button
                       type="button"
                       onClick={() => approveQuote(order.id)}
-                      className="py-2.5 px-3 rounded-xl bg-amber-600 hover:bg-amber-500 text-white text-xs font-bold flex items-center gap-1 active:scale-95"
+                      className="py-2.5 px-3 rounded-xl bg-amber-600 hover:bg-amber-500 text-stone-950 text-xs font-bold flex items-center gap-1 active:scale-95"
                     >
                       <CheckCircle2 className="w-4 h-4" />
                       Aprovar
@@ -651,7 +651,7 @@ const OrderDetailContent: React.FC<{ order: Order }> = ({ order }) => {
                             onClick={() => setPaymentMethod(m)}
                             className={`py-1.5 text-xs font-semibold rounded-lg capitalize border ${
                               paymentMethod === m
-                                ? 'bg-amber-600 text-white border-amber-500'
+                                ? 'bg-amber-600 text-stone-950 border-amber-500'
                                 : 'bg-stone-950 text-stone-400 border-stone-800'
                             }`}
                           >
@@ -671,7 +671,7 @@ const OrderDetailContent: React.FC<{ order: Order }> = ({ order }) => {
                       <button
                         type="button"
                         onClick={handleSavePayment}
-                        className="flex-1 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold"
+                        className="flex-1 py-2 rounded-lg bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold"
                       >
                         Confirmar Pagamento
                       </button>
@@ -698,7 +698,7 @@ const OrderDetailContent: React.FC<{ order: Order }> = ({ order }) => {
                     <div className="flex-1 p-3 rounded-xl bg-stone-950 border border-stone-800">
                       <div className="flex items-center justify-between">
                         <p className="text-xs font-bold text-white">{event.title}</p>
-                        <span className="text-[10px] text-stone-500">{formatDateTime(event.timestamp)}</span>
+                        <span className="text-[10px] text-stone-400">{formatDateTime(event.timestamp)}</span>
                       </div>
                       {event.description && (
                         <p className="text-xs text-stone-300 mt-0.5">{event.description}</p>
@@ -729,7 +729,7 @@ const OrderDetailContent: React.FC<{ order: Order }> = ({ order }) => {
             <button
               type="button"
               onClick={() => advanceOrderStatus(order.id)}
-              className="flex-1 min-h-14 px-4 rounded-xl bg-amber-600 hover:bg-amber-500 text-white text-xs font-bold flex items-center justify-center gap-2 shadow-lg shadow-amber-950/60 active:scale-95 transition-all"
+              className="flex-1 min-h-14 px-4 rounded-xl bg-amber-600 hover:bg-amber-500 text-stone-950 text-xs font-bold flex items-center justify-center gap-2 shadow-lg shadow-amber-950/60 active:scale-95 transition-all"
             >
               <span>AVANÇAR STATUS ({STATUS_STEPS[currentStepIndex + 1]?.label || 'CONCLUÍDO'})</span>
               <ChevronRight className="w-4 h-4 stroke-[3]" />
@@ -743,7 +743,7 @@ const OrderDetailContent: React.FC<{ order: Order }> = ({ order }) => {
                   triggerHaptic();
                   deliverOrder(order.id, 'Entregue ao cliente no balcão de recepção');
                 }}
-                className="flex-1 min-h-14 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-black flex items-center justify-center gap-2 shadow-lg shadow-emerald-950/80 active:scale-95 transition-all"
+                className="flex-1 min-h-14 px-4 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-black flex items-center justify-center gap-2 shadow-lg shadow-emerald-950/80 active:scale-95 transition-all"
               >
                 <CheckCircle2 className="w-4 h-4" />
                 <span>REGISTRAR ENTREGA AO CLIENTE</span>
@@ -770,7 +770,7 @@ const OrderDetailContent: React.FC<{ order: Order }> = ({ order }) => {
               <button
                 type="button"
                 onClick={handleShareWhatsApp}
-                className="flex-1 min-h-14 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold flex items-center justify-center gap-2 shadow-lg shadow-emerald-950/60 active:scale-95 transition-all"
+                className="flex-1 min-h-14 px-4 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold flex items-center justify-center gap-2 shadow-lg shadow-emerald-950/60 active:scale-95 transition-all"
               >
                 <MessageCircle className="w-4 h-4" />
                 <span>NOTIFICAR ORÇAMENTO VIA WHATSAPP</span>

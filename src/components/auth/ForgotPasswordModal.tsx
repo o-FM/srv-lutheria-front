@@ -111,7 +111,7 @@ export const ForgotPasswordModal: React.FC = () => {
                 <button
                   type="submit"
                   disabled={isLoading}
-                  className="flex-1 min-h-target rounded-xl bg-amber-600 hover:bg-amber-500 text-white text-xs font-bold"
+                  className="flex-1 min-h-target rounded-xl bg-amber-600 hover:bg-amber-500 text-stone-950 text-xs font-bold"
                 >
                   {isLoading ? 'Enviando...' : 'Enviar Link'}
                 </button>

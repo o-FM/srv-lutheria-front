@@ -84,7 +84,7 @@ export const OrdersModule: React.FC = () => {
               onClick={() => setViewMode('lista')}
               className={`min-h-11 min-w-11 justify-center px-2.5 rounded-lg text-xs font-semibold flex items-center gap-1 transition-colors ${
                 viewMode === 'lista'
-                  ? 'bg-amber-600 text-white shadow-sm'
+                  ? 'bg-amber-600 text-stone-950 shadow-sm'
                   : 'text-stone-400 hover:text-white'
               }`}
               title="Visualização em lista corrida"
@@ -97,7 +97,7 @@ export const OrdersModule: React.FC = () => {
               onClick={() => setViewMode('kanban')}
               className={`min-h-11 min-w-11 justify-center px-2.5 rounded-lg text-xs font-semibold flex items-center gap-1 transition-colors ${
                 viewMode === 'kanban'
-                  ? 'bg-amber-600 text-white shadow-sm'
+                  ? 'bg-amber-600 text-stone-950 shadow-sm'
                   : 'text-stone-400 hover:text-white'
               }`}
               title="Visualização Kanban por colunas de status"
@@ -110,7 +110,7 @@ export const OrdersModule: React.FC = () => {
           <button
             type="button"
             onClick={() => setIsNewOrderWizardOpen(true)}
-            className="flex items-center gap-1.5 min-h-target px-4 bg-amber-600 hover:bg-amber-500 text-white text-xs font-bold rounded-xl shadow-md active:scale-95 transition-all"
+            className="flex items-center gap-1.5 min-h-target px-4 bg-amber-600 hover:bg-amber-500 text-stone-950 text-xs font-bold rounded-xl shadow-md active:scale-95 transition-all"
           >
             <Plus className="w-4 h-4" />
             Nova OS
@@ -140,7 +140,7 @@ export const OrdersModule: React.FC = () => {
                   : 'bg-stone-900 border-stone-800 text-stone-400 hover:text-stone-200'
               }`}
             >
-              {opt.label} <span className="opacity-75 font-mono ml-0.5">({count})</span>
+              {opt.label} <span className="font-mono ml-0.5">({count})</span>
             </button>
           );
         })}
@@ -151,9 +151,9 @@ export const OrdersModule: React.FC = () => {
         <div className="space-y-3">
           {filteredOrders.length === 0 ? (
             <div className="p-12 text-center bg-stone-900/40 rounded-2xl border border-stone-800 space-y-2">
-              <ClipboardList className="w-10 h-10 text-stone-600 mx-auto" />
+              <ClipboardList className="w-10 h-10 text-stone-400 mx-auto" />
               <p className="text-sm font-semibold text-stone-300">Nenhuma OS encontrada</p>
-              <p className="text-xs text-stone-500">Tente ajustar seus filtros ou cadastre uma nova OS.</p>
+              <p className="text-xs text-stone-400">Tente ajustar seus filtros ou cadastre uma nova OS.</p>
             </div>
           ) : (
             filteredOrders.map((ord) => {
@@ -270,7 +270,7 @@ export const OrdersModule: React.FC = () => {
                           <button
                             type="button"
                             onClick={() => advanceOrderStatus(ord.id)}
-                            className="flex items-center gap-1 min-h-target px-4 rounded-lg bg-amber-600 hover:bg-amber-500 text-white text-xs font-bold shadow-sm active:scale-95 transition-all"
+                            className="flex items-center gap-1 min-h-target px-4 rounded-lg bg-amber-600 hover:bg-amber-500 text-stone-950 text-xs font-bold shadow-sm active:scale-95 transition-all"
                           >
                             <span>Avançar</span>
                             <ChevronRight className="w-3.5 h-3.5" />
@@ -283,7 +283,7 @@ export const OrdersModule: React.FC = () => {
                             triggerHaptic();
                             deliverOrder(ord.id, 'Entregue no balcão de atendimento');
                           }}
-                          className="flex items-center gap-1 px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold shadow-sm active:scale-95 transition-all"
+                          className="flex items-center gap-1 px-3 py-1.5 rounded-lg bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold shadow-sm active:scale-95 transition-all"
                         >
                           <CheckCircle2 className="w-3.5 h-3.5" />
                           <span>Entregar</span>
@@ -347,7 +347,7 @@ export const OrdersModule: React.FC = () => {
                           <span className="text-amber-400 font-semibold font-mono">
                             {formatBRL(ord.totalAmount)}
                           </span>
-                          <span className="text-stone-500">
+                          <span className="text-stone-400">
                             {ord.services.filter((s) => s.done).length}/{ord.services.length} feitos
                           </span>
                         </div>

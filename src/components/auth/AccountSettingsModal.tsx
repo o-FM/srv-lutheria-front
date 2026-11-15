@@ -155,7 +155,7 @@ export const AccountSettingsModal: React.FC = () => {
               <p className="text-xs text-amber-400 font-semibold capitalize mt-0.5">
                 Perfil: {user.role}
               </p>
-              <p className="text-[11px] font-mono text-stone-500 mt-0.5">
+              <p className="text-[11px] font-mono text-stone-400 mt-0.5">
                 CPF: {user.maskedCpf} (Protegido por LGPD)
               </p>
             </div>
@@ -254,7 +254,7 @@ export const AccountSettingsModal: React.FC = () => {
                 <button
                   type="submit"
                   disabled={isLoading}
-                  className="flex-1 min-h-target px-4 rounded-xl bg-amber-600 hover:bg-amber-500 text-white text-xs font-bold transition-all shadow-md active:scale-95 flex items-center justify-center gap-1.5"
+                  className="flex-1 min-h-target px-4 rounded-xl bg-amber-600 hover:bg-amber-500 text-stone-950 text-xs font-bold transition-all shadow-md active:scale-95 flex items-center justify-center gap-1.5"
                 >
                   <Lock className="w-3.5 h-3.5" />
                   Salvar Dados Sensíveis
@@ -295,7 +295,7 @@ export const AccountSettingsModal: React.FC = () => {
                       Id: {log.maskedIdentifier} · IP: {log.ip}
                     </p>
                     {log.details && <p className="text-stone-300 mt-0.5">{log.details}</p>}
-                    <span className="text-[10px] text-stone-500 block mt-0.5">
+                    <span className="text-[10px] text-stone-400 block mt-0.5">
                       {log.timestamp}
                     </span>
                   </div>

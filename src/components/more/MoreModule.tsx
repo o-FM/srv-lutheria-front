@@ -171,7 +171,7 @@ export const MoreModule: React.FC = () => {
                   onClick={() => setAgendaFilter(f)}
                   className={`min-h-11 px-3 rounded-lg text-xs font-semibold capitalize border ${
                     agendaFilter === f
-                      ? 'bg-amber-600 text-white border-amber-500'
+                      ? 'bg-amber-600 text-stone-950 border-amber-500'
                       : 'bg-stone-900 border-stone-800 text-stone-400'
                   }`}
                 >
@@ -277,7 +277,7 @@ export const MoreModule: React.FC = () => {
                     <p className="text-[11px] text-stone-400 mt-0.5">
                       {p.instrumentDescription} · OS #{p.orderNumber}
                     </p>
-                    <span className="text-[10px] text-stone-500">{formatDateTime(p.date)}</span>
+                    <span className="text-[10px] text-stone-400">{formatDateTime(p.date)}</span>
                   </div>
 
                   <div className="text-right">
@@ -362,7 +362,7 @@ export const MoreModule: React.FC = () => {
                     <button
                       type="button"
                       onClick={() => handleSendWhatsApp(text)}
-                      className="flex-1 py-2 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold flex items-center justify-center gap-1.5"
+                      className="flex-1 py-2 px-3 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold flex items-center justify-center gap-1.5"
                     >
                       <MessageCircle className="w-4 h-4" />
                       Enviar no WhatsApp

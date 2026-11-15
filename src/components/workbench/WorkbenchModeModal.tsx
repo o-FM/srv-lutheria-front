@@ -330,7 +330,7 @@ const WorkbenchContent: React.FC = () => {
                     <div
                       className={`w-7 h-7 rounded-lg border-2 flex items-center justify-center shrink-0 transition-colors ${
                         service.done
-                          ? 'bg-emerald-600 border-emerald-500 text-white'
+                          ? 'bg-emerald-700 border-emerald-500 text-white'
                           : 'border-stone-500 bg-stone-900'
                       }`}
                     >
@@ -367,7 +367,7 @@ const WorkbenchContent: React.FC = () => {
               className={`flex-1 min-h-target-bench px-4 rounded-xl font-bold text-base flex items-center justify-center gap-2 transition-colors ${
                 isTimerRunning
                   ? 'bg-amber-600 hover:bg-amber-500 text-stone-950'
-                  : 'bg-emerald-600 hover:bg-emerald-500 text-white'
+                  : 'bg-emerald-700 hover:bg-emerald-800 text-white'
               }`}
             >
               {isTimerRunning ? (

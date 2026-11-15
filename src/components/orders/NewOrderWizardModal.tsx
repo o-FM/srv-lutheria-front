@@ -523,7 +523,7 @@ const NewOrderWizardContent: React.FC = () => {
                           onClick={() => setInstType(t.id)}
                           className={`py-2 px-1 text-[11px] font-semibold rounded-lg border text-center transition-colors ${
                             instType === t.id
-                              ? 'bg-amber-600 text-white border-amber-500'
+                              ? 'bg-amber-600 text-stone-950 border-amber-500'
                               : 'bg-stone-900 border-stone-800 text-stone-300 hover:bg-stone-800'
                           }`}
                         >
@@ -599,7 +599,7 @@ const NewOrderWizardContent: React.FC = () => {
                     onClick={handleTakePhoto}
                     className="w-full block p-4 rounded-xl border border-dashed border-stone-700 bg-stone-950/40 text-center cursor-pointer hover:border-amber-500 transition-colors"
                   >
-                    <Camera className="w-6 h-6 text-stone-500 mx-auto mb-1" />
+                    <Camera className="w-6 h-6 text-stone-400 mx-auto mb-1" />
                     <p className="text-xs text-stone-400">
                       Toque para registrar fotos do estado de entrada
                     </p>
@@ -674,7 +674,7 @@ const NewOrderWizardContent: React.FC = () => {
                         <div
                           className={`w-4 h-4 rounded border flex items-center justify-center ${
                             svc.selected
-                              ? 'bg-amber-600 border-amber-500 text-white'
+                              ? 'bg-amber-600 border-amber-500 text-stone-950'
                               : 'border-stone-600'
                           }`}
                         >
@@ -700,7 +700,7 @@ const NewOrderWizardContent: React.FC = () => {
                         onClick={() => setEstimatedDeliveryDays(days)}
                         className={`flex-1 min-h-target text-xs font-semibold rounded-lg border ${
                           estimatedDeliveryDays === days
-                            ? 'bg-amber-600 text-white border-amber-500'
+                            ? 'bg-amber-600 text-stone-950 border-amber-500'
                             : 'bg-stone-900 border-stone-800 text-stone-400'
                         }`}
                       >
@@ -723,8 +723,8 @@ const NewOrderWizardContent: React.FC = () => {
                         className={`flex-1 min-h-target text-xs uppercase font-bold rounded-lg border capitalize ${
                           priority === p
                             ? p === 'urgente'
-                              ? 'bg-rose-600 text-white border-rose-500'
-                              : 'bg-amber-600 text-white border-amber-500'
+                              ? 'bg-rose-700 text-white border-rose-500'
+                              : 'bg-amber-600 text-stone-950 border-amber-500'
                             : 'bg-stone-900 border-stone-800 text-stone-400'
                         }`}
                       >
@@ -757,7 +757,7 @@ const NewOrderWizardContent: React.FC = () => {
             <button
               type="button"
               onClick={handleNextStep}
-              className="flex-1 min-h-target px-4 rounded-xl bg-amber-600 hover:bg-amber-500 text-white text-xs font-bold flex items-center justify-center gap-1.5 shadow-md active:scale-95 transition-all"
+              className="flex-1 min-h-target px-4 rounded-xl bg-amber-600 hover:bg-amber-500 text-stone-950 text-xs font-bold flex items-center justify-center gap-1.5 shadow-md active:scale-95 transition-all"
             >
               Avançar para Passo {step + 1}
               <ChevronRight className="w-4 h-4" />
@@ -766,7 +766,7 @@ const NewOrderWizardContent: React.FC = () => {
             <button
               type="button"
               onClick={handleFinishOrder}
-              className="flex-1 min-h-target px-4 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-black flex items-center justify-center gap-1.5 shadow-lg shadow-emerald-950/50 active:scale-95 transition-all"
+              className="flex-1 min-h-target px-4 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-black flex items-center justify-center gap-1.5 shadow-lg shadow-emerald-950/50 active:scale-95 transition-all"
             >
               <CheckCircle2 className="w-4 h-4 stroke-[3]" />
               ABRIR ORDEM DE SERVIÇO AGORA

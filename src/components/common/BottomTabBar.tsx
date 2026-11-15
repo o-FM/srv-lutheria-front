@@ -70,7 +70,7 @@ export const BottomTabBar: React.FC = () => {
           <div className="relative">
             <ClipboardList className="w-5 h-5 mb-0.5" />
             {activeOrdersCount > 0 && (
-              <span className="absolute -top-1 -right-2 min-w-4 h-4 px-1 rounded-full bg-amber-600 text-white text-[9px] font-bold flex items-center justify-center">
+              <span className="absolute -top-1 -right-2 min-w-4 h-4 px-1 rounded-full bg-amber-600 text-stone-950 text-[9px] font-bold flex items-center justify-center">
                 {activeOrdersCount}
               </span>
             )}

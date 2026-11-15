@@ -163,7 +163,7 @@ export const ClientsModule: React.FC = () => {
         <button
           type="button"
           onClick={() => setIsNewClientOpen(true)}
-          className="flex items-center justify-center gap-1.5 min-h-target px-4 bg-amber-600 hover:bg-amber-500 text-white text-xs font-bold rounded-xl shadow-md active:scale-95 transition-all"
+          className="flex items-center justify-center gap-1.5 min-h-target px-4 bg-amber-600 hover:bg-amber-500 text-stone-950 text-xs font-bold rounded-xl shadow-md active:scale-95 transition-all"
         >
           <Plus className="w-4 h-4" />
           Novo Cliente
@@ -313,7 +313,7 @@ export const ClientsModule: React.FC = () => {
                     <h2 className="text-base font-black text-white">{selectedClient.name}</h2>
                     <p className="text-xs text-stone-400">{selectedClient.email}</p>
                     {selectedClient.cpf && (
-                      <p className="text-[11px] text-stone-500 font-mono mt-0.5">
+                      <p className="text-[11px] text-stone-400 font-mono mt-0.5">
                         CPF: {maskCpf(selectedClient.cpf)}
                       </p>
                     )}
@@ -370,10 +370,10 @@ export const ClientsModule: React.FC = () => {
 
                   <div className="grid grid-cols-2 gap-2 text-[11px] text-stone-300 pt-1 border-t border-stone-800">
                     <div>
-                      <span className="text-stone-500">Calibre:</span> {inst.stringsGauge || 'Padrão'}
+                      <span className="text-stone-400">Calibre:</span> {inst.stringsGauge || 'Padrão'}
                     </div>
                     <div>
-                      <span className="text-stone-500">Afinação:</span> {inst.tuningPreference || 'E Standard'}
+                      <span className="text-stone-400">Afinação:</span> {inst.tuningPreference || 'E Standard'}
                     </div>
                   </div>
                 </div>
@@ -505,7 +505,7 @@ export const ClientsModule: React.FC = () => {
               </button>
               <button
                 type="submit"
-                className="flex-1 min-h-target rounded-xl bg-amber-600 hover:bg-amber-500 text-white text-xs font-bold"
+                className="flex-1 min-h-target rounded-xl bg-amber-600 hover:bg-amber-500 text-stone-950 text-xs font-bold"
               >
                 Salvar Cliente
               </button>
@@ -588,7 +588,7 @@ export const ClientsModule: React.FC = () => {
               </button>
               <button
                 type="submit"
-                className="flex-1 min-h-target rounded-xl bg-amber-600 hover:bg-amber-500 text-white text-xs font-bold"
+                className="flex-1 min-h-target rounded-xl bg-amber-600 hover:bg-amber-500 text-stone-950 text-xs font-bold"
               >
                 Cadastrar Instrumento
               </button>

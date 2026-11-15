@@ -85,7 +85,7 @@ export const HomeModule: React.FC = () => {
           >
             <span className="text-[10px] text-stone-400 block font-semibold uppercase">Na Bancada</span>
             <span className="text-xl font-mono font-black text-amber-400">{onBench}</span>
-            <span className="text-[10px] text-stone-500 block">em execução</span>
+            <span className="text-[10px] text-stone-400 block">em execução</span>
           </button>
 
           <button type="button"
@@ -94,7 +94,7 @@ export const HomeModule: React.FC = () => {
           >
             <span className="text-[10px] text-stone-400 block font-semibold uppercase">Prontos</span>
             <span className="text-xl font-mono font-black text-emerald-400">{readyForDelivery}</span>
-            <span className="text-[10px] text-stone-500 block">p/ retirada</span>
+            <span className="text-[10px] text-stone-400 block">p/ retirada</span>
           </button>
 
           <button type="button"
@@ -103,7 +103,7 @@ export const HomeModule: React.FC = () => {
           >
             <span className="text-[10px] text-stone-400 block font-semibold uppercase">Orçamentos</span>
             <span className="text-xl font-mono font-black text-amber-300">{pendingApprovals}</span>
-            <span className="text-[10px] text-stone-500 block">aguardando</span>
+            <span className="text-[10px] text-stone-400 block">aguardando</span>
           </button>
 
           {currentRole === 'luthier' ? (
@@ -126,7 +126,7 @@ export const HomeModule: React.FC = () => {
               <span className="text-xl font-mono font-black text-amber-400">
                 {clients.length}
               </span>
-              <span className="text-[10px] text-stone-500 block">cadastrados</span>
+              <span className="text-[10px] text-stone-400 block">cadastrados</span>
             </button>
           )}
         </div>
@@ -166,14 +166,14 @@ export const HomeModule: React.FC = () => {
               triggerHaptic();
               setIsNewOrderWizardOpen(true);
             }}
-            className="p-3.5 rounded-2xl bg-gradient-to-br from-amber-600 to-amber-700 hover:from-amber-500 hover:to-amber-600 text-white flex flex-col items-start gap-1.5 shadow-md active:scale-95 transition-all text-left"
+            className="p-3.5 rounded-2xl bg-gradient-to-br from-amber-500 to-amber-600 hover:from-amber-400 hover:to-amber-500 text-stone-950 flex flex-col items-start gap-1.5 shadow-md active:scale-95 transition-all text-left"
           >
             <div className="w-8 h-8 rounded-xl bg-black/20 flex items-center justify-center">
               <Plus className="w-5 h-5 stroke-[3]" />
             </div>
             <div>
               <p className="text-xs font-black tracking-tight">NOVA OS</p>
-              <span className="text-[10px] text-amber-200/90">&lt; 60 seg c/ foto</span>
+              <span className="text-[10px] font-semibold text-stone-900">&lt; 60 seg c/ foto</span>
             </div>
           </button>
 
@@ -365,7 +365,7 @@ export const HomeModule: React.FC = () => {
                     <button
                       type="button"
                       onClick={() => advanceOrderStatus(ord.id)}
-                      className="min-h-target px-4 rounded-lg bg-amber-600 hover:bg-amber-500 text-white font-bold text-xs flex items-center gap-1 active:scale-95 transition-all shadow-sm"
+                      className="min-h-target px-4 rounded-lg bg-amber-600 hover:bg-amber-500 text-stone-950 font-bold text-xs flex items-center gap-1 active:scale-95 transition-all shadow-sm"
                     >
                       <span>Avançar</span>
                       <ChevronRight className="w-3.5 h-3.5" />
@@ -377,7 +377,7 @@ export const HomeModule: React.FC = () => {
                         triggerHaptic();
                         deliverOrder(ord.id, 'Entregue no balcão de atendimento');
                       }}
-                      className="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs flex items-center gap-1 active:scale-95 transition-all shadow-sm"
+                      className="px-3 py-1.5 rounded-lg bg-emerald-700 hover:bg-emerald-800 text-white font-bold text-xs flex items-center gap-1 active:scale-95 transition-all shadow-sm"
                     >
                       <CheckCircle2 className="w-3.5 h-3.5" />
                       <span>Entregar</span>

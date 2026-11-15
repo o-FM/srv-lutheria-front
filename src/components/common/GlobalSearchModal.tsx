@@ -132,7 +132,7 @@ export const GlobalSearchModal: React.FC = () => {
             onChange={(e) => setTerm(e.target.value)}
             aria-label="Buscar por cliente, OS, instrumento ou peça"
             placeholder="Buscar por cliente, OS, instrumento ou peça..."
-            className="w-full bg-transparent text-sm text-stone-100 placeholder-stone-500 focus:outline-none"
+            className="w-full bg-transparent text-sm text-stone-100 placeholder-stone-400 focus:outline-none"
           />
           {term && (
             <IconButton icon={X} label="Limpar busca" onClick={() => setTerm('')} />
@@ -162,7 +162,7 @@ export const GlobalSearchModal: React.FC = () => {
                 <button
                   type="button"
                   onClick={clearRecentSearches}
-                  className="text-stone-500 hover:text-stone-300 normal-case"
+                  className="text-stone-400 hover:text-stone-300 normal-case"
                 >
                   Limpar
                 </button>
@@ -228,7 +228,7 @@ export const GlobalSearchModal: React.FC = () => {
                             {client?.name} · {order.reportedIssue}
                           </p>
                         </div>
-                        <ArrowRight className="w-4 h-4 text-stone-500 group-hover:text-amber-400 transition-colors shrink-0" />
+                        <ArrowRight className="w-4 h-4 text-stone-400 group-hover:text-amber-400 transition-colors shrink-0" />
                       </button>
                     );
                   })}
@@ -255,7 +255,7 @@ export const GlobalSearchModal: React.FC = () => {
                         <p className="text-xs font-bold text-white">{c.name}</p>
                         <p className="text-[11px] text-stone-400 mt-0.5">{c.phone} · {c.address}</p>
                       </div>
-                      <ArrowRight className="w-4 h-4 text-stone-500 group-hover:text-amber-400 shrink-0" />
+                      <ArrowRight className="w-4 h-4 text-stone-400 group-hover:text-amber-400 shrink-0" />
                     </button>
                   ))}
                 </div>
@@ -288,7 +288,7 @@ export const GlobalSearchModal: React.FC = () => {
                             {inst.serialNumber ? ` · Série ${inst.serialNumber}` : ''}
                           </p>
                         </div>
-                        <ArrowRight className="w-4 h-4 text-stone-500 group-hover:text-amber-400 shrink-0" />
+                        <ArrowRight className="w-4 h-4 text-stone-400 group-hover:text-amber-400 shrink-0" />
                       </button>
                     );
                   })}
@@ -317,7 +317,7 @@ export const GlobalSearchModal: React.FC = () => {
                           {s.currentQuantity} {s.unit} disponíveis · {formatBRL(s.salePrice)}
                         </p>
                       </div>
-                      <ArrowRight className="w-4 h-4 text-stone-500 group-hover:text-amber-400 shrink-0" />
+                      <ArrowRight className="w-4 h-4 text-stone-400 group-hover:text-amber-400 shrink-0" />
                     </button>
                   ))}
                 </div>

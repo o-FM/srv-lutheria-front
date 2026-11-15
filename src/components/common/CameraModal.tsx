@@ -380,7 +380,7 @@ const CameraContent: React.FC = () => {
                       }}
                       className={`px-2.5 py-1 text-xs rounded-lg font-medium transition-colors ${
                         tag === item.id
-                          ? 'bg-amber-600 text-white font-semibold shadow-sm'
+                          ? 'bg-amber-600 text-stone-950 font-semibold shadow-sm'
                           : 'bg-stone-800 text-stone-300 hover:bg-stone-700'
                       }`}
                     >
@@ -433,8 +433,8 @@ const CameraContent: React.FC = () => {
             onClick={handleConfirm}
             className={`flex-1 min-h-target px-4 rounded-xl text-xs font-bold transition-all flex items-center justify-center gap-1.5 shadow-md ${
               selectedPhotoUrl
-                ? 'bg-amber-600 hover:bg-amber-500 text-white active:scale-95'
-                : 'bg-stone-800 text-stone-500 cursor-not-allowed'
+                ? 'bg-amber-600 hover:bg-amber-500 text-stone-950 active:scale-95'
+                : 'bg-stone-800 text-stone-400 cursor-not-allowed'
             }`}
           >
             <Check className="w-4 h-4 stroke-[3]" />

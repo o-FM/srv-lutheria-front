@@ -47,7 +47,7 @@ export const StockModule: React.FC = () => {
         <button
           type="button"
           onClick={() => setAppActiveTab('os')}
-          className="px-4 py-2.5 rounded-xl bg-amber-600 hover:bg-amber-500 text-white font-bold text-xs shadow-md"
+          className="px-4 py-2.5 rounded-xl bg-amber-600 hover:bg-amber-500 text-stone-950 font-bold text-xs shadow-md"
         >
           Voltar para Ordens de Serviço
         </button>
@@ -119,7 +119,7 @@ export const StockModule: React.FC = () => {
         <button
           type="button"
           onClick={handleScanBarcode}
-          className="flex items-center gap-1.5 min-h-target px-4 bg-amber-600 hover:bg-amber-500 text-white text-xs font-bold rounded-xl shadow-md active:scale-95 transition-all shrink-0"
+          className="flex items-center gap-1.5 min-h-target px-4 bg-amber-600 hover:bg-amber-500 text-stone-950 text-xs font-bold rounded-xl shadow-md active:scale-95 transition-all shrink-0"
           title="Ler Código de Barras / QR Code pela câmera"
         >
           <QrCode className="w-4 h-4" />
@@ -177,7 +177,7 @@ export const StockModule: React.FC = () => {
                   : 'bg-stone-900 border-stone-800 text-stone-400 hover:text-stone-200'
               }`}
             >
-              {cat.label} <span className="opacity-75 font-mono ml-0.5">({count})</span>
+              {cat.label} <span className="font-mono ml-0.5">({count})</span>
             </button>
           );
         })}
@@ -243,7 +243,7 @@ export const StockModule: React.FC = () => {
                     <span className="font-mono text-xs font-bold text-amber-400">
                       {formatBRL(item.salePrice)}
                     </span>
-                    <span className="text-[10px] text-stone-500 block">
+                    <span className="text-[10px] text-stone-400 block">
                       Custo: {formatBRL(item.costPrice)}
                     </span>
                   </div>
@@ -260,7 +260,7 @@ export const StockModule: React.FC = () => {
                     >
                       {item.currentQuantity} {item.unit}
                     </span>
-                    <span className="text-[10px] text-stone-500 ml-1">
+                    <span className="text-[10px] text-stone-400 ml-1">
                       (mínimo: {item.minQuantity})
                     </span>
                   </div>
@@ -310,7 +310,7 @@ export const StockModule: React.FC = () => {
                   </p>
                 </div>
                 <p className="text-[11px] text-stone-400 mt-0.5">{mov.reason}</p>
-                <span className="text-[10px] text-stone-500">{formatDateTime(mov.date)}</span>
+                <span className="text-[10px] text-stone-400">{formatDateTime(mov.date)}</span>
               </div>
               <span
                 className={`font-mono text-xs font-bold shrink-0 ${

@@ -242,7 +242,7 @@ export const ReauthBottomSheet: React.FC = () => {
               <button
                 type="submit"
                 disabled={isLoading}
-                className="flex-1 min-h-target px-4 rounded-xl bg-amber-600 hover:bg-amber-500 disabled:opacity-50 text-white text-xs font-bold transition-all shadow-md active:scale-95 flex items-center justify-center gap-1.5"
+                className="flex-1 min-h-target px-4 rounded-xl bg-amber-600 hover:bg-amber-500 disabled:opacity-50 text-stone-950 text-xs font-bold transition-all shadow-md active:scale-95 flex items-center justify-center gap-1.5"
               >
                 {isLoading ? (
                   <>

@@ -216,10 +216,10 @@ export const ClientPortalView: React.FC = () => {
                   <div
                     className={`w-6 h-6 rounded-full border-2 flex items-center justify-center shrink-0 z-10 text-[10px] font-bold ${
                       isDone
-                        ? 'bg-emerald-600 border-emerald-500 text-white'
+                        ? 'bg-emerald-700 border-emerald-500 text-white'
                         : isCurrent
-                        ? 'bg-amber-600 border-amber-500 text-white animate-pulse'
-                        : 'bg-stone-900 border-stone-700 text-stone-500'
+                        ? 'bg-amber-600 border-amber-500 text-stone-950 animate-pulse'
+                        : 'bg-stone-900 border-stone-700 text-stone-400'
                     }`}
                   >
                     {isDone ? <CheckCircle2 className="w-3.5 h-3.5" /> : idx + 1}
@@ -227,7 +227,7 @@ export const ClientPortalView: React.FC = () => {
                   <div>
                     <p
                       className={`text-xs font-bold ${
-                        isCurrent ? 'text-amber-400' : isDone ? 'text-stone-200' : 'text-stone-500'
+                        isCurrent ? 'text-amber-400' : isDone ? 'text-stone-200' : 'text-stone-400'
                       }`}
                     >
                       {st.label}
@@ -282,7 +282,7 @@ export const ClientPortalView: React.FC = () => {
           <button
             type="button"
             onClick={handleApprove}
-            className="w-full py-4 px-4 rounded-2xl bg-emerald-600 hover:bg-emerald-500 text-white font-black text-sm flex items-center justify-center gap-2 shadow-xl shadow-emerald-950/80 active:scale-95 transition-all"
+            className="w-full py-4 px-4 rounded-2xl bg-emerald-700 hover:bg-emerald-800 text-white font-black text-sm flex items-center justify-center gap-2 shadow-xl shadow-emerald-950/80 active:scale-95 transition-all"
           >
             <ThumbsUp className="w-5 h-5" />
             APROVAR ORÇAMENTO EM 1 TOQUE
@@ -330,7 +330,7 @@ export const ClientPortalView: React.FC = () => {
         <button
           type="button"
           onClick={handleContactWhatsApp}
-          className="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold shadow-md"
+          className="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold shadow-md"
         >
           <MessageCircle className="w-4 h-4" />
           WhatsApp da Oficina

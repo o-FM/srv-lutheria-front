@@ -222,13 +222,13 @@ export const LoginPage: React.FC = () => {
                 placeholder="seu.email@exemplo.com ou 000.000.000-00"
                 aria-describedby={fieldError ? 'identifier-error' : undefined}
                 aria-invalid={!!fieldError}
-                className={`w-full px-4 py-3.5 bg-stone-900 border rounded-2xl text-base text-stone-100 placeholder-stone-500 focus:outline-none transition-colors ${
+                className={`w-full px-4 py-3.5 bg-stone-900 border rounded-2xl text-base text-stone-100 placeholder-stone-400 focus:outline-none transition-colors ${
                   fieldError
                     ? 'border-rose-600 focus:border-rose-500'
                     : 'border-stone-800 focus:border-amber-500'
                 }`}
               />
-              <span className="absolute right-3.5 top-1/2 -translate-y-1/2 text-stone-500 pointer-events-none text-xs">
+              <span className="absolute right-3.5 top-1/2 -translate-y-1/2 text-stone-400 pointer-events-none text-xs">
                 {isEmailMode ? '@' : 'CPF'}
               </span>
             </div>
@@ -268,7 +268,7 @@ export const LoginPage: React.FC = () => {
                   setGeneralError(null);
                 }}
                 placeholder="Digite sua senha de acesso"
-                className="w-full pl-4 pr-14 py-3.5 bg-stone-900 border border-stone-800 rounded-2xl text-base text-stone-100 placeholder-stone-500 focus:outline-none focus:border-amber-500 transition-colors"
+                className="w-full pl-4 pr-14 py-3.5 bg-stone-900 border border-stone-800 rounded-2xl text-base text-stone-100 placeholder-stone-400 focus:outline-none focus:border-amber-500 transition-colors"
               />
               {/* Show / Hide Password Button with 48px target */}
               <button
@@ -304,9 +304,9 @@ export const LoginPage: React.FC = () => {
             <button
               type="submit"
               disabled={isLoading || !!lockedInfo?.locked}
-              className={`w-full py-4 px-4 rounded-2xl text-sm font-bold text-white transition-all shadow-xl flex items-center justify-center gap-2 active:scale-98 ${
+              className={`w-full py-4 px-4 rounded-2xl text-sm font-bold text-stone-950 transition-all shadow-xl flex items-center justify-center gap-2 active:scale-98 ${
                 isLoading || lockedInfo?.locked
-                  ? 'bg-stone-800 text-stone-500 cursor-not-allowed'
+                  ? 'bg-stone-800 text-stone-400 cursor-not-allowed'
                   : 'bg-amber-600 hover:bg-amber-500 active:bg-amber-700 shadow-amber-950/60'
               }`}
             >
@@ -354,7 +354,7 @@ export const LoginPage: React.FC = () => {
               <p className="font-semibold text-white truncate text-[11px]">Lucas S.</p>
             </button>
           </div>
-          <p className="text-[10px] text-stone-500 text-center">
+          <p className="text-[10px] text-stone-400 text-center">
             Ou teste usando CPF com máscara: <span className="font-mono text-stone-400">123.456.789-09</span>
           </p>
         </div>
@@ -363,7 +363,7 @@ export const LoginPage: React.FC = () => {
 
       {/* Footer Info & LGPD notice */}
       <footer className="text-center pt-2 pb-safe">
-        <p className="text-[11px] text-stone-500 flex items-center justify-center gap-1">
+        <p className="text-[11px] text-stone-400 flex items-center justify-center gap-1">
           <ShieldCheck className="w-3.5 h-3.5 text-stone-400 inline" />
           Acesso seguro e auditado conforme LGPD
         </p>
