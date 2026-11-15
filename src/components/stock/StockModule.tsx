@@ -119,7 +119,7 @@ export const StockModule: React.FC = () => {
         <button
           type="button"
           onClick={handleScanBarcode}
-          className="flex items-center gap-1.5 px-3 py-2.5 bg-amber-600 hover:bg-amber-500 text-white text-xs font-bold rounded-xl shadow-md active:scale-95 transition-all shrink-0"
+          className="flex items-center gap-1.5 min-h-target px-4 bg-amber-600 hover:bg-amber-500 text-white text-xs font-bold rounded-xl shadow-md active:scale-95 transition-all shrink-0"
           title="Ler Código de Barras / QR Code pela câmera"
         >
           <QrCode className="w-4 h-4" />
@@ -147,7 +147,7 @@ export const StockModule: React.FC = () => {
               setCategoryFilter('todos');
               setSearchTerm('');
             }}
-            className="text-[11px] font-bold text-amber-400 hover:underline shrink-0"
+            className="min-h-target px-2 -mr-2 text-[11px] font-bold text-amber-400 hover:underline shrink-0"
           >
             Ver Itens
           </button>
@@ -171,7 +171,7 @@ export const StockModule: React.FC = () => {
                 triggerHaptic();
                 setCategoryFilter(cat.id);
               }}
-              className={`px-3 py-1.5 rounded-xl text-xs font-semibold shrink-0 transition-all border ${
+              className={`min-h-11 px-3 rounded-xl text-xs font-semibold shrink-0 transition-all border ${
                 isActive
                   ? 'bg-amber-950 border-amber-600 text-amber-200 shadow-sm'
                   : 'bg-stone-900 border-stone-800 text-stone-400 hover:text-stone-200'
@@ -189,7 +189,7 @@ export const StockModule: React.FC = () => {
  aria-selected={activeTab === 'itens'}
           type="button"
           onClick={() => setActiveTab('itens')}
-          className={`flex-1 py-1.5 text-xs font-semibold rounded-lg transition-colors ${
+          className={`flex-1 min-h-target text-xs font-semibold rounded-lg transition-colors ${
             activeTab === 'itens' ? 'bg-amber-950 text-amber-200 border border-amber-800' : 'text-stone-400'
           }`}
         >
@@ -199,7 +199,7 @@ export const StockModule: React.FC = () => {
  aria-selected={activeTab === 'historico'}
           type="button"
           onClick={() => setActiveTab('historico')}
-          className={`flex-1 py-1.5 text-xs font-semibold rounded-lg transition-colors ${
+          className={`flex-1 min-h-target text-xs font-semibold rounded-lg transition-colors ${
             activeTab === 'historico'
               ? 'bg-amber-950 text-amber-200 border border-amber-800'
               : 'text-stone-400'

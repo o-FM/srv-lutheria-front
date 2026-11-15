@@ -88,7 +88,7 @@ export const BarcodeScannerModal: React.FC = () => {
                   key={item.id}
                   type="button"
                   onClick={() => handleScanCode(item.barcode)}
-                  className="w-full flex items-center justify-between px-2.5 py-1.5 rounded-lg bg-stone-800 hover:bg-stone-700 border border-stone-700/60 text-xs text-left transition-colors"
+                  className="w-full flex items-center justify-between min-h-target px-3 rounded-lg bg-stone-800 hover:bg-stone-700 border border-stone-700/60 text-xs text-left transition-colors"
                 >
                   <span className="truncate text-stone-200">{item.name}</span>
                   <span className="text-[10px] font-mono text-amber-400 font-semibold shrink-0 ml-2">

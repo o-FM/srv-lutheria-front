@@ -308,7 +308,7 @@ const CameraContent: React.FC = () => {
             <button
               type="button"
               onClick={() => nativeCameraInputRef.current?.click()}
-              className="col-span-2 flex items-center justify-center gap-2 py-3 px-3 rounded-xl bg-stone-800 hover:bg-stone-700 text-stone-200 text-xs font-semibold border border-stone-700 active:scale-95 transition-all"
+              className="col-span-2 flex items-center justify-center gap-2 min-h-target px-3 rounded-xl bg-stone-800 hover:bg-stone-700 text-stone-200 text-xs font-semibold border border-stone-700 active:scale-95 transition-all"
             >
               <Camera className="w-4 h-4 text-amber-400" />
               Câmera Nativa do Celular
@@ -423,7 +423,7 @@ const CameraContent: React.FC = () => {
           <button
             type="button"
             onClick={closeCamera}
-            className="flex-1 py-3 px-4 rounded-xl bg-stone-800 hover:bg-stone-700 text-stone-300 text-xs font-semibold transition-colors"
+            className="flex-1 min-h-target px-4 rounded-xl bg-stone-800 hover:bg-stone-700 text-stone-300 text-xs font-semibold transition-colors"
           >
             Cancelar
           </button>
@@ -431,7 +431,7 @@ const CameraContent: React.FC = () => {
             type="button"
             disabled={!selectedPhotoUrl}
             onClick={handleConfirm}
-            className={`flex-1 py-3 px-4 rounded-xl text-xs font-bold transition-all flex items-center justify-center gap-1.5 shadow-md ${
+            className={`flex-1 min-h-target px-4 rounded-xl text-xs font-bold transition-all flex items-center justify-center gap-1.5 shadow-md ${
               selectedPhotoUrl
                 ? 'bg-amber-600 hover:bg-amber-500 text-white active:scale-95'
                 : 'bg-stone-800 text-stone-500 cursor-not-allowed'

@@ -169,7 +169,7 @@ export const MoreModule: React.FC = () => {
                   key={f}
                   type="button"
                   onClick={() => setAgendaFilter(f)}
-                  className={`px-2.5 py-1 rounded-lg text-xs font-semibold capitalize border ${
+                  className={`min-h-11 px-3 rounded-lg text-xs font-semibold capitalize border ${
                     agendaFilter === f
                       ? 'bg-amber-600 text-white border-amber-500'
                       : 'bg-stone-900 border-stone-800 text-stone-400'

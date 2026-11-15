@@ -385,7 +385,7 @@ const NewOrderWizardContent: React.FC = () => {
                     setSelectedInstrumentId('');
                     setIsAddingNewInstrument(false);
                   }}
-                  className="text-xs text-amber-400 hover:text-amber-300 font-semibold flex items-center gap-1"
+                  className="min-h-target px-2 -mr-2 text-xs text-amber-400 hover:text-amber-300 font-semibold flex items-center gap-1"
                 >
                   <Plus className="w-3.5 h-3.5" />
                   {isAddingNewClient ? 'Escolher Existente' : 'Cadastrar Novo'}
@@ -457,7 +457,7 @@ const NewOrderWizardContent: React.FC = () => {
                   <button
                     type="button"
                     onClick={() => setIsAddingNewInstrument(!isAddingNewInstrument)}
-                    className="text-xs text-amber-400 hover:text-amber-300 font-semibold flex items-center gap-1"
+                    className="min-h-target px-2 -mr-2 text-xs text-amber-400 hover:text-amber-300 font-semibold flex items-center gap-1"
                   >
                     <Plus className="w-3.5 h-3.5" />
                     {isAddingNewInstrument ? 'Instrumento Salvo' : 'Outro Instrumento'}
@@ -563,7 +563,7 @@ const NewOrderWizardContent: React.FC = () => {
                   <button
                     type="button"
                     onClick={handleTakePhoto}
-                    className="flex items-center gap-1.5 text-xs font-bold text-amber-400 hover:text-amber-300 bg-amber-950/70 px-2.5 py-1 rounded-lg border border-amber-800"
+                    className="flex items-center gap-1.5 min-h-target px-3 text-xs font-bold text-amber-400 hover:text-amber-300 bg-amber-950/70 px-2.5 py-1 rounded-lg border border-amber-800"
                   >
                     <Camera className="w-3.5 h-3.5" />
                     Fotografar Agora
@@ -660,7 +660,7 @@ const NewOrderWizardContent: React.FC = () => {
                           )
                         );
                       }}
-                      className={`w-full flex items-center justify-between p-2.5 rounded-xl border text-left text-xs transition-colors ${
+                      className={`w-full flex items-center justify-between min-h-target px-3 py-2 rounded-xl border text-left text-xs transition-colors ${
                         svc.selected
                           ? 'bg-amber-950/60 border-amber-500 text-amber-100'
                           : 'bg-stone-950 border-stone-800 text-stone-300 hover:bg-stone-850'
@@ -698,7 +698,7 @@ const NewOrderWizardContent: React.FC = () => {
                         key={days}
                         type="button"
                         onClick={() => setEstimatedDeliveryDays(days)}
-                        className={`flex-1 py-2 text-xs font-semibold rounded-lg border ${
+                        className={`flex-1 min-h-target text-xs font-semibold rounded-lg border ${
                           estimatedDeliveryDays === days
                             ? 'bg-amber-600 text-white border-amber-500'
                             : 'bg-stone-900 border-stone-800 text-stone-400'
@@ -720,7 +720,7 @@ const NewOrderWizardContent: React.FC = () => {
                         key={p}
                         type="button"
                         onClick={() => setPriority(p)}
-                        className={`flex-1 py-2 text-[10px] uppercase font-bold rounded-lg border capitalize ${
+                        className={`flex-1 min-h-target text-xs uppercase font-bold rounded-lg border capitalize ${
                           priority === p
                             ? p === 'urgente'
                               ? 'bg-rose-600 text-white border-rose-500'
@@ -747,7 +747,7 @@ const NewOrderWizardContent: React.FC = () => {
                 triggerHaptic();
                 setStep((s) => (s - 1) as any);
               }}
-              className="py-3 px-3 rounded-xl bg-stone-800 hover:bg-stone-700 text-stone-300 text-xs font-semibold flex items-center gap-1"
+              className="min-h-target px-4 rounded-xl bg-stone-800 hover:bg-stone-700 text-stone-300 text-xs font-semibold flex items-center gap-1"
             >
               <ChevronLeft className="w-4 h-4" /> Voltar
             </button>
@@ -757,7 +757,7 @@ const NewOrderWizardContent: React.FC = () => {
             <button
               type="button"
               onClick={handleNextStep}
-              className="flex-1 py-3 px-4 rounded-xl bg-amber-600 hover:bg-amber-500 text-white text-xs font-bold flex items-center justify-center gap-1.5 shadow-md active:scale-95 transition-all"
+              className="flex-1 min-h-target px-4 rounded-xl bg-amber-600 hover:bg-amber-500 text-white text-xs font-bold flex items-center justify-center gap-1.5 shadow-md active:scale-95 transition-all"
             >
               Avançar para Passo {step + 1}
               <ChevronRight className="w-4 h-4" />
@@ -766,7 +766,7 @@ const NewOrderWizardContent: React.FC = () => {
             <button
               type="button"
               onClick={handleFinishOrder}
-              className="flex-1 py-3 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-black flex items-center justify-center gap-1.5 shadow-lg shadow-emerald-950/50 active:scale-95 transition-all"
+              className="flex-1 min-h-target px-4 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-black flex items-center justify-center gap-1.5 shadow-lg shadow-emerald-950/50 active:scale-95 transition-all"
             >
               <CheckCircle2 className="w-4 h-4 stroke-[3]" />
               ABRIR ORDEM DE SERVIÇO AGORA

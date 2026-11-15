@@ -75,11 +75,11 @@ export const Header: React.FC = () => {
       <div className="max-w-7xl mx-auto px-3.5 py-2.5 sm:px-6">
         <div className="flex items-center justify-between gap-2">
           {/* Brand */}
-          <div className="flex items-center gap-2.5 min-w-0">
+          <div className="flex items-center gap-2.5 min-w-0 shrink-0 min-[400px]:shrink">
             <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-amber-600 to-amber-800 flex items-center justify-center shadow-inner text-white font-black text-lg shrink-0">
               <span className="leading-none tracking-tighter">OS</span>
             </div>
-            <div className="min-w-0">
+            <div className="min-w-0 hidden min-[400px]:block">
               <div className="flex items-center gap-1.5">
                 <span className="font-bold text-sm tracking-tight text-amber-100 truncate">
                   Oficina Luthier
@@ -95,13 +95,13 @@ export const Header: React.FC = () => {
           </div>
 
           {/* Quick Actions & Status */}
-          <div className="flex items-center gap-1.5 sm:gap-2">
+          <div className="flex items-center gap-1 sm:gap-2 shrink-0">
             {/* Global Search Button (Only for staff: luthier and atendente) */}
             {currentRole !== 'cliente' && (
               <button
                 type="button"
                 onClick={() => setIsSearchOpen(true)}
-                className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-stone-800 hover:bg-stone-700 text-stone-200 text-xs font-medium border border-stone-700/60 transition-colors active:scale-95"
+                className="flex items-center gap-1.5 min-h-target px-3 rounded-lg bg-stone-800 hover:bg-stone-700 text-stone-200 text-xs font-medium border border-stone-700/60 transition-colors active:scale-95"
                 title="Buscar (Clientes, Instrumentos, OS)"
                 aria-label="Buscar"
               >
@@ -115,7 +115,7 @@ export const Header: React.FC = () => {
               <button
                 type="button"
                 onClick={toggleSyncStatus}
-                className={`flex items-center gap-1.5 px-2 py-1.5 rounded-lg text-xs font-medium transition-all active:scale-95 border ${
+                className={`flex items-center gap-1.5 min-h-target min-w-target justify-center px-2 rounded-lg text-xs font-medium transition-all active:scale-95 border ${
                   syncStatus === 'online'
                     ? 'bg-emerald-950/60 text-emerald-300 border-emerald-800/60 hover:bg-emerald-900/60'
                     : syncStatus === 'sincronizando'
@@ -141,7 +141,7 @@ export const Header: React.FC = () => {
               <button
                 type="button"
                 onClick={() => setIsWorkbenchModeOpen(true)}
-                className="flex items-center gap-1 px-2 py-1.5 rounded-lg bg-amber-900/60 hover:bg-amber-800/70 text-amber-200 border border-amber-700/60 text-xs font-semibold active:scale-95 transition-all shadow-sm"
+                className="flex items-center gap-1 min-h-target min-w-target justify-center px-2 rounded-lg bg-amber-900/60 hover:bg-amber-800/70 text-amber-200 border border-amber-700/60 text-xs font-semibold active:scale-95 transition-all shadow-sm"
                 title="Abrir Modo Bancada (Botões gigantes para mãos de oficina)"
               >
                 <Hammer className="w-3.5 h-3.5 text-amber-400" />
@@ -153,7 +153,7 @@ export const Header: React.FC = () => {
             <button
               type="button"
               onClick={toggleDarkMode}
-              className="p-1.5 rounded-lg text-stone-300 hover:text-white hover:bg-stone-800 transition-colors"
+              className="size-target flex items-center justify-center rounded-lg text-stone-300 hover:text-white hover:bg-stone-800 transition-colors"
               title="Alternar Tema Claro / Escuro"
               aria-label="Alternar tema"
             >
@@ -169,12 +169,12 @@ export const Header: React.FC = () => {
                 aria-expanded={isRoleMenuOpen}
                 aria-controls="persona-menu"
                 onClick={() => setIsRoleMenuOpen(!isRoleMenuOpen)}
-                className="flex items-center gap-1.5 pl-2 pr-1.5 py-1 rounded-lg bg-stone-800 hover:bg-stone-700/80 border border-stone-700/70 text-xs text-stone-200 transition-colors"
+                className="flex items-center gap-1.5 min-h-target pl-2 pr-1.5 rounded-lg bg-stone-800 hover:bg-stone-700/80 border border-stone-700/70 text-xs text-stone-200 transition-colors"
                 title="Perfil ativo e troca com autenticação"
               >
                 <span className="text-sm leading-none">{roleLabels[currentRole].icon}</span>
                 <span className="hidden md:inline font-semibold">{roleLabels[currentRole].title}</span>
-                <span className={`text-[9px] font-bold px-1.5 py-0.5 rounded uppercase tracking-wider ${
+                <span className={`hidden sm:inline text-[9px] font-bold px-1.5 py-0.5 rounded uppercase tracking-wider ${
                   currentRole === 'luthier'
                     ? 'bg-amber-950 text-amber-300 border border-amber-700/60'
                     : currentRole === 'atendente'

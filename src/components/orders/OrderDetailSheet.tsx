@@ -246,7 +246,18 @@ const OrderDetailContent: React.FC<{ order: Order }> = ({ order }) => {
               {instrument?.brand} {instrument?.model}
             </h2>
             <p className="text-xs text-stone-400 truncate">
-              Cliente: {client?.name} · {client?.phone}
+              Cliente: {client?.name}
+              {client?.phone && (
+                <>
+                  {' · '}
+                  <a
+                    href={`tel:${client.phone.replace(/\D/g, '')}`}
+                    className="underline decoration-stone-600 underline-offset-2 hover:text-amber-300"
+                  >
+                    {client.phone}
+                  </a>
+                </>
+              )}
             </p>
           </div>
           <div className="flex items-center gap-1.5 shrink-0">
@@ -271,7 +282,7 @@ const OrderDetailContent: React.FC<{ order: Order }> = ({ order }) => {
                   <button aria-current={isCurrent ? 'step' : undefined}
                     type="button"
                     onClick={() => handleStepClick(step.status)}
-                    className={`flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-semibold transition-all ${
+                    className={`flex items-center gap-1.5 min-h-11 px-3 rounded-lg text-xs font-semibold transition-all ${
                       isCurrent
                         ? 'bg-amber-600 text-white shadow-md'
                         : isPast
@@ -307,7 +318,7 @@ const OrderDetailContent: React.FC<{ order: Order }> = ({ order }) => {
                 triggerHaptic();
                 setActiveTab(tab.id as any);
               }}
-              className={`flex-1 py-1.5 text-xs font-semibold rounded-lg transition-colors text-center ${
+              className={`flex-1 min-h-target text-xs font-semibold rounded-lg transition-colors text-center ${
                 activeTab === tab.id
                   ? 'bg-amber-950 text-amber-200 border border-amber-800/80 shadow-sm'
                   : 'text-stone-400 hover:text-stone-200'
@@ -351,7 +362,7 @@ const OrderDetailContent: React.FC<{ order: Order }> = ({ order }) => {
                     <button
                       type="button"
                       onClick={() => setIsAddingService(!isAddingService)}
-                      className="text-xs text-amber-400 font-semibold flex items-center gap-1 hover:text-amber-300"
+                      className="min-h-target px-2 -mr-2 text-xs text-amber-400 font-semibold flex items-center gap-1 hover:text-amber-300"
                     >
                       <Plus className="w-3.5 h-3.5" />
                       Adicionar Serviço
@@ -469,7 +480,7 @@ const OrderDetailContent: React.FC<{ order: Order }> = ({ order }) => {
                 <button
                   type="button"
                   onClick={handleAddPhoto}
-                  className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-amber-600 hover:bg-amber-500 text-white text-xs font-bold shadow-md active:scale-95"
+                  className="flex items-center gap-1.5 min-h-target px-4 rounded-xl bg-amber-600 hover:bg-amber-500 text-white text-xs font-bold shadow-md active:scale-95"
                 >
                   <Camera className="w-4 h-4" />
                   Nova Foto
@@ -581,7 +592,7 @@ const OrderDetailContent: React.FC<{ order: Order }> = ({ order }) => {
                   <button
                     type="button"
                     onClick={handleShareWhatsApp}
-                    className="flex-1 py-2.5 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold flex items-center justify-center gap-1.5 shadow-md active:scale-95"
+                    className="flex-1 min-h-target px-3 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold flex items-center justify-center gap-1.5 shadow-md active:scale-95"
                   >
                     <MessageCircle className="w-4 h-4" />
                     Enviar Orçamento WhatsApp
@@ -612,7 +623,7 @@ const OrderDetailContent: React.FC<{ order: Order }> = ({ order }) => {
                       setPaymentAmount(balanceDue > 0 ? balanceDue.toFixed(2) : '');
                       setIsPaymentModalOpen(true);
                     }}
-                    className="text-xs text-amber-400 font-semibold hover:text-amber-300 flex items-center gap-1"
+                    className="min-h-target px-2 -mr-2 text-xs text-amber-400 font-semibold hover:text-amber-300 flex items-center gap-1"
                   >
                     <Plus className="w-3.5 h-3.5" />
                     Registrar Pagamento
@@ -718,7 +729,7 @@ const OrderDetailContent: React.FC<{ order: Order }> = ({ order }) => {
             <button
               type="button"
               onClick={() => advanceOrderStatus(order.id)}
-              className="flex-1 py-3.5 px-4 rounded-xl bg-amber-600 hover:bg-amber-500 text-white text-xs font-bold flex items-center justify-center gap-2 shadow-lg shadow-amber-950/60 active:scale-95 transition-all"
+              className="flex-1 min-h-14 px-4 rounded-xl bg-amber-600 hover:bg-amber-500 text-white text-xs font-bold flex items-center justify-center gap-2 shadow-lg shadow-amber-950/60 active:scale-95 transition-all"
             >
               <span>AVANÇAR STATUS ({STATUS_STEPS[currentStepIndex + 1]?.label || 'CONCLUÍDO'})</span>
               <ChevronRight className="w-4 h-4 stroke-[3]" />
@@ -732,7 +743,7 @@ const OrderDetailContent: React.FC<{ order: Order }> = ({ order }) => {
                   triggerHaptic();
                   deliverOrder(order.id, 'Entregue ao cliente no balcão de recepção');
                 }}
-                className="flex-1 py-3.5 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-black flex items-center justify-center gap-2 shadow-lg shadow-emerald-950/80 active:scale-95 transition-all"
+                className="flex-1 min-h-14 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-black flex items-center justify-center gap-2 shadow-lg shadow-emerald-950/80 active:scale-95 transition-all"
               >
                 <CheckCircle2 className="w-4 h-4" />
                 <span>REGISTRAR ENTREGA AO CLIENTE</span>
@@ -759,7 +770,7 @@ const OrderDetailContent: React.FC<{ order: Order }> = ({ order }) => {
               <button
                 type="button"
                 onClick={handleShareWhatsApp}
-                className="flex-1 py-3.5 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold flex items-center justify-center gap-2 shadow-lg shadow-emerald-950/60 active:scale-95 transition-all"
+                className="flex-1 min-h-14 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold flex items-center justify-center gap-2 shadow-lg shadow-emerald-950/60 active:scale-95 transition-all"
               >
                 <MessageCircle className="w-4 h-4" />
                 <span>NOTIFICAR ORÇAMENTO VIA WHATSAPP</span>

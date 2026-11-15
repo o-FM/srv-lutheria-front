@@ -299,7 +299,7 @@ export const HomeModule: React.FC = () => {
           <button
             type="button"
             onClick={() => setActiveTab('os')}
-            className="text-xs text-amber-400 hover:text-amber-300 font-semibold flex items-center gap-1"
+            className="min-h-target px-2 -mr-2 text-xs text-amber-400 hover:text-amber-300 font-semibold flex items-center gap-1"
           >
             Ver Todas
             <ChevronRight className="w-3.5 h-3.5" />
@@ -365,7 +365,7 @@ export const HomeModule: React.FC = () => {
                     <button
                       type="button"
                       onClick={() => advanceOrderStatus(ord.id)}
-                      className="px-3 py-1.5 rounded-lg bg-amber-600 hover:bg-amber-500 text-white font-bold text-xs flex items-center gap-1 active:scale-95 transition-all shadow-sm"
+                      className="min-h-target px-4 rounded-lg bg-amber-600 hover:bg-amber-500 text-white font-bold text-xs flex items-center gap-1 active:scale-95 transition-all shadow-sm"
                     >
                       <span>Avançar</span>
                       <ChevronRight className="w-3.5 h-3.5" />

@@ -185,7 +185,7 @@ export const ReauthBottomSheet: React.FC = () => {
                 value={identifier}
                 onChange={handleIdentifierChange}
                 placeholder="nome@email.com ou 000.000.000-00"
-                className="w-full px-3.5 py-3 bg-stone-950 border border-stone-800 rounded-xl text-sm text-white focus:outline-none focus:border-amber-500"
+                className="w-full min-h-target px-3.5 bg-stone-950 border border-stone-500 rounded-xl text-base text-white focus:outline-none focus:border-amber-500"
               />
             </div>
 
@@ -207,7 +207,7 @@ export const ReauthBottomSheet: React.FC = () => {
                     setErrorMsg(null);
                   }}
                   placeholder="Digite sua senha"
-                  className="w-full pl-3.5 pr-12 py-3 bg-stone-950 border border-stone-800 rounded-xl text-sm text-white focus:outline-none focus:border-amber-500"
+                  className="w-full min-h-target pl-3.5 pr-12 bg-stone-950 border border-stone-500 rounded-xl text-base text-white focus:outline-none focus:border-amber-500"
                 />
                 <button
                   type="button"
@@ -235,14 +235,14 @@ export const ReauthBottomSheet: React.FC = () => {
               <button
                 type="button"
                 onClick={closeReauthModal}
-                className="flex-1 py-3 px-4 rounded-xl bg-stone-800 hover:bg-stone-700 text-stone-300 text-xs font-semibold transition-colors"
+                className="flex-1 min-h-target px-4 rounded-xl bg-stone-800 hover:bg-stone-700 text-stone-300 text-xs font-semibold transition-colors"
               >
                 Cancelar
               </button>
               <button
                 type="submit"
                 disabled={isLoading}
-                className="flex-1 py-3 px-4 rounded-xl bg-amber-600 hover:bg-amber-500 disabled:opacity-50 text-white text-xs font-bold transition-all shadow-md active:scale-95 flex items-center justify-center gap-1.5"
+                className="flex-1 min-h-target px-4 rounded-xl bg-amber-600 hover:bg-amber-500 disabled:opacity-50 text-white text-xs font-bold transition-all shadow-md active:scale-95 flex items-center justify-center gap-1.5"
               >
                 {isLoading ? (
                   <>

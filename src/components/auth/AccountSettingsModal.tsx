@@ -245,7 +245,7 @@ export const AccountSettingsModal: React.FC = () => {
                   <button
                     type="button"
                     onClick={loadAuditLogs}
-                    className="py-2.5 px-3 rounded-xl bg-stone-800 hover:bg-stone-700 text-stone-300 text-xs font-semibold flex items-center gap-1.5"
+                    className="min-h-target px-3 rounded-xl bg-stone-800 hover:bg-stone-700 text-stone-300 text-xs font-semibold flex items-center gap-1.5"
                   >
                     <FileText className="w-3.5 h-3.5" />
                     Logs de Auditoria
@@ -254,7 +254,7 @@ export const AccountSettingsModal: React.FC = () => {
                 <button
                   type="submit"
                   disabled={isLoading}
-                  className="flex-1 py-3 px-4 rounded-xl bg-amber-600 hover:bg-amber-500 text-white text-xs font-bold transition-all shadow-md active:scale-95 flex items-center justify-center gap-1.5"
+                  className="flex-1 min-h-target px-4 rounded-xl bg-amber-600 hover:bg-amber-500 text-white text-xs font-bold transition-all shadow-md active:scale-95 flex items-center justify-center gap-1.5"
                 >
                   <Lock className="w-3.5 h-3.5" />
                   Salvar Dados Sensíveis

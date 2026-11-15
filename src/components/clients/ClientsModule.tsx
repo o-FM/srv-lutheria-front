@@ -163,7 +163,7 @@ export const ClientsModule: React.FC = () => {
         <button
           type="button"
           onClick={() => setIsNewClientOpen(true)}
-          className="flex items-center justify-center gap-1.5 px-4 py-2.5 bg-amber-600 hover:bg-amber-500 text-white text-xs font-bold rounded-xl shadow-md active:scale-95 transition-all"
+          className="flex items-center justify-center gap-1.5 min-h-target px-4 bg-amber-600 hover:bg-amber-500 text-white text-xs font-bold rounded-xl shadow-md active:scale-95 transition-all"
         >
           <Plus className="w-4 h-4" />
           Novo Cliente
@@ -499,13 +499,13 @@ export const ClientsModule: React.FC = () => {
               <button
                 type="button"
                 onClick={() => setIsNewClientOpen(false)}
-                className="flex-1 py-2.5 rounded-xl bg-stone-800 text-xs font-semibold text-stone-300"
+                className="flex-1 min-h-target rounded-xl bg-stone-800 text-xs font-semibold text-stone-300"
               >
                 Cancelar
               </button>
               <button
                 type="submit"
-                className="flex-1 py-2.5 rounded-xl bg-amber-600 hover:bg-amber-500 text-white text-xs font-bold"
+                className="flex-1 min-h-target rounded-xl bg-amber-600 hover:bg-amber-500 text-white text-xs font-bold"
               >
                 Salvar Cliente
               </button>
@@ -582,13 +582,13 @@ export const ClientsModule: React.FC = () => {
               <button
                 type="button"
                 onClick={() => setIsNewInstOpen(false)}
-                className="flex-1 py-2.5 rounded-xl bg-stone-800 text-xs font-semibold text-stone-300"
+                className="flex-1 min-h-target rounded-xl bg-stone-800 text-xs font-semibold text-stone-300"
               >
                 Cancelar
               </button>
               <button
                 type="submit"
-                className="flex-1 py-2.5 rounded-xl bg-amber-600 hover:bg-amber-500 text-white text-xs font-bold"
+                className="flex-1 min-h-target rounded-xl bg-amber-600 hover:bg-amber-500 text-white text-xs font-bold"
               >
                 Cadastrar Instrumento
               </button>

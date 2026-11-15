@@ -67,7 +67,7 @@ export const ForgotPasswordModal: React.FC = () => {
                   setIsForgotPasswordOpen(false);
                   setSuccessMsg(null);
                 }}
-                className="w-full py-2.5 rounded-xl bg-stone-800 hover:bg-stone-700 text-xs font-semibold text-white mt-2"
+                className="w-full min-h-target rounded-xl bg-stone-800 hover:bg-stone-700 text-xs font-semibold text-white mt-2"
               >
                 Voltar para o Login
               </button>
@@ -104,14 +104,14 @@ export const ForgotPasswordModal: React.FC = () => {
                 <button
                   type="button"
                   onClick={() => setIsForgotPasswordOpen(false)}
-                  className="flex-1 py-2.5 rounded-xl bg-stone-800 text-xs font-semibold text-stone-300"
+                  className="flex-1 min-h-target rounded-xl bg-stone-800 text-xs font-semibold text-stone-300"
                 >
                   Cancelar
                 </button>
                 <button
                   type="submit"
                   disabled={isLoading}
-                  className="flex-1 py-2.5 rounded-xl bg-amber-600 hover:bg-amber-500 text-white text-xs font-bold"
+                  className="flex-1 min-h-target rounded-xl bg-amber-600 hover:bg-amber-500 text-white text-xs font-bold"
                 >
                   {isLoading ? 'Enviando...' : 'Enviar Link'}
                 </button>

@@ -82,7 +82,7 @@ export const OrdersModule: React.FC = () => {
             <button aria-pressed={viewMode === 'lista'}
               type="button"
               onClick={() => setViewMode('lista')}
-              className={`p-1.5 rounded-lg text-xs font-semibold flex items-center gap-1 transition-colors ${
+              className={`min-h-11 min-w-11 justify-center px-2.5 rounded-lg text-xs font-semibold flex items-center gap-1 transition-colors ${
                 viewMode === 'lista'
                   ? 'bg-amber-600 text-white shadow-sm'
                   : 'text-stone-400 hover:text-white'
@@ -95,7 +95,7 @@ export const OrdersModule: React.FC = () => {
             <button aria-pressed={viewMode === 'kanban'}
               type="button"
               onClick={() => setViewMode('kanban')}
-              className={`p-1.5 rounded-lg text-xs font-semibold flex items-center gap-1 transition-colors ${
+              className={`min-h-11 min-w-11 justify-center px-2.5 rounded-lg text-xs font-semibold flex items-center gap-1 transition-colors ${
                 viewMode === 'kanban'
                   ? 'bg-amber-600 text-white shadow-sm'
                   : 'text-stone-400 hover:text-white'
@@ -110,7 +110,7 @@ export const OrdersModule: React.FC = () => {
           <button
             type="button"
             onClick={() => setIsNewOrderWizardOpen(true)}
-            className="flex items-center gap-1.5 px-3 py-2 bg-amber-600 hover:bg-amber-500 text-white text-xs font-bold rounded-xl shadow-md active:scale-95 transition-all"
+            className="flex items-center gap-1.5 min-h-target px-4 bg-amber-600 hover:bg-amber-500 text-white text-xs font-bold rounded-xl shadow-md active:scale-95 transition-all"
           >
             <Plus className="w-4 h-4" />
             Nova OS
@@ -134,7 +134,7 @@ export const OrdersModule: React.FC = () => {
                 triggerHaptic();
                 setStatusFilter(opt.id);
               }}
-              className={`px-3 py-1.5 rounded-xl text-xs font-semibold shrink-0 transition-all border ${
+              className={`min-h-11 px-3 rounded-xl text-xs font-semibold shrink-0 transition-all border ${
                 isActive
                   ? 'bg-amber-950 border-amber-600 text-amber-200 shadow-sm'
                   : 'bg-stone-900 border-stone-800 text-stone-400 hover:text-stone-200'
@@ -248,7 +248,7 @@ export const OrdersModule: React.FC = () => {
                         triggerHaptic();
                         setActiveOrderId(ord.id);
                       }}
-                      className="px-3 py-1.5 rounded-lg bg-stone-800 hover:bg-stone-700 text-xs font-semibold text-stone-300 transition-colors"
+                      className="min-h-target px-4 rounded-lg bg-stone-800 hover:bg-stone-700 text-xs font-semibold text-stone-300 transition-colors"
                     >
                       Ver Detalhes
                     </button>
@@ -270,7 +270,7 @@ export const OrdersModule: React.FC = () => {
                           <button
                             type="button"
                             onClick={() => advanceOrderStatus(ord.id)}
-                            className="flex items-center gap-1 px-3 py-1.5 rounded-lg bg-amber-600 hover:bg-amber-500 text-white text-xs font-bold shadow-sm active:scale-95 transition-all"
+                            className="flex items-center gap-1 min-h-target px-4 rounded-lg bg-amber-600 hover:bg-amber-500 text-white text-xs font-bold shadow-sm active:scale-95 transition-all"
                           >
                             <span>Avançar</span>
                             <ChevronRight className="w-3.5 h-3.5" />
