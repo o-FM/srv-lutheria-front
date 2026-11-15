@@ -94,7 +94,13 @@ export const Modal: React.FC<ModalProps> = ({
     };
   }, []);
 
-  const handleClose = () => {
+  // O React repassa `close`/`cancel` de um <dialog> filho (ex.: ConfirmDialog dentro do
+  // sheet) aos dialogs ancestrais na árvore de componentes. Só reage ao próprio dialog.
+  const isOwnEvent = (event: React.SyntheticEvent<HTMLDialogElement>) =>
+    event.target === event.currentTarget;
+
+  const handleClose = (event: React.SyntheticEvent<HTMLDialogElement>) => {
+    if (!isOwnEvent(event)) return;
     const opener = openerRef.current;
     openerRef.current = null;
     if (opener instanceof HTMLElement && opener.isConnected) opener.focus();
@@ -103,6 +109,7 @@ export const Modal: React.FC<ModalProps> = ({
   };
 
   const handleCancel = (event: React.SyntheticEvent<HTMLDialogElement>) => {
+    if (!isOwnEvent(event)) return;
     event.preventDefault();
     onClose();
   };
