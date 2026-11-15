@@ -1,4 +1,5 @@
 import React from 'react';
+import { formatBRL, formatShortDate } from '../../utils/format';
 import { StatusBadge } from '../ui/StatusBadge';
 import { useApp } from '../../context/AppContext';
 import {
@@ -112,7 +113,7 @@ export const HomeModule: React.FC = () => {
             >
               <span className="text-[10px] text-stone-400 block font-semibold uppercase">Faturamento</span>
               <span className="text-base sm:text-lg font-mono font-black text-stone-200">
-                R$ {totalMonthlyBilling.toFixed(0)}
+                {formatBRL(totalMonthlyBilling, { cents: false })}
               </span>
               <span className="text-[10px] text-emerald-400 block">mês vigente</span>
             </div>
@@ -357,7 +358,7 @@ export const HomeModule: React.FC = () => {
                 <div className="pt-2 border-t border-stone-800/80 flex items-center justify-between text-xs">
                   <span className="text-stone-400 text-[11px] flex items-center gap-1">
                     <Clock className="w-3.5 h-3.5 text-amber-400" />
-                    Prazo: {ord.estimatedDeliveryDate.substring(5)} · {doneServices}/{ord.services.length} serviços
+                    Prazo: {formatShortDate(ord.estimatedDeliveryDate)} · {doneServices}/{ord.services.length} serviços
                   </span>
 
                   {currentRole === 'luthier' ? (

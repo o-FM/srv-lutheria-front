@@ -1,4 +1,5 @@
 import React, { createContext, useContext, useState, useEffect, useCallback, useRef, ReactNode } from 'react';
+import { formatBRL } from '../utils/format';
 import confetti from 'canvas-confetti';
 import {
   Client,
@@ -471,7 +472,7 @@ export const AppProvider: React.FC<AppProviderProps> = ({
       if (target === 'entregue' && balance > 0) {
         showToast({
           title: 'Registre o pagamento antes da entrega',
-          description: `Saldo em aberto: R$ ${balance.toFixed(2)}.`,
+          description: `Saldo em aberto: ${formatBRL(balance)}.`,
           type: 'warning',
         });
         setActiveOrderId(orderId);
@@ -879,7 +880,7 @@ export const AppProvider: React.FC<AppProviderProps> = ({
             id: newId('tl'),
             timestamp: paymentData.date,
             type: 'payment_received',
-            title: `Pagamento recebido: R$ ${paymentData.amount.toFixed(2)} (${paymentData.method.toUpperCase()})`,
+            title: `Pagamento recebido: ${formatBRL(paymentData.amount)} (${paymentData.method.toUpperCase()})`,
             description: `Recibo gerado: ${receiptNumber}`,
             user: actor,
           },
@@ -898,7 +899,7 @@ export const AppProvider: React.FC<AppProviderProps> = ({
       }
 
       showToast({
-        title: `Pagamento de R$ ${paymentData.amount.toFixed(2)} registrado!`,
+        title: `Pagamento de ${formatBRL(paymentData.amount)} registrado!`,
         description: `Recibo #${receiptNumber} pronto para envio.`,
         type: 'success',
       });

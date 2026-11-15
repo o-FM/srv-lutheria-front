@@ -1,5 +1,6 @@
 import { IconButton } from '../ui/IconButton';
 import React, { useState, useEffect } from 'react';
+import { formatBRL, formatDateTime } from '../../utils/format';
 import { STATUS_FLOW, STATUS_LABEL, STATUS_SHORT_LABEL, PAYMENT_METHOD_LABEL } from '../../domain/orderStatus';
 import { TextField } from '../ui/Field';
 import { useApp } from '../../context/AppContext';
@@ -182,7 +183,7 @@ const OrderDetailContent: React.FC<{ order: Order }> = ({ order }) => {
     if (val > balanceDue) {
       showToast({
         title: 'Valor maior que o saldo',
-        description: `Saldo em aberto: R$ ${balanceDue.toFixed(2)}.`,
+        description: `Saldo em aberto: ${formatBRL(balanceDue)}.`,
         type: 'warning',
       });
       setPaymentAmount(balanceDue.toFixed(2));
@@ -422,7 +423,7 @@ const OrderDetailContent: React.FC<{ order: Order }> = ({ order }) => {
                           </div>
                         )}
                         <span className="text-[11px] font-bold text-amber-500 mt-1 block">
-                          Mão de obra: R$ {service.laborPrice.toFixed(2)}
+                          Mão de obra: {formatBRL(service.laborPrice)}
                         </span>
                       </div>
 
@@ -486,7 +487,7 @@ const OrderDetailContent: React.FC<{ order: Order }> = ({ order }) => {
                           {ph.caption}
                         </p>
                         <span className="text-[10px] text-stone-500 block mt-1">
-                          {ph.timestamp}
+                          {formatDateTime(ph.timestamp)}
                         </span>
                       </div>
                     </div>
@@ -525,16 +526,16 @@ const OrderDetailContent: React.FC<{ order: Order }> = ({ order }) => {
                   <>
                   <div className="flex justify-between text-stone-300">
                     <span>Mão de Obra ({order.services.length} serviços):</span>
-                    <span className="font-semibold">R$ {totals.laborTotal.toFixed(2)}</span>
+                    <span className="font-semibold">{formatBRL(totals.laborTotal)}</span>
                   </div>
                   <div className="flex justify-between text-stone-300">
                     <span>Peças & Insumos Utilizados:</span>
-                    <span className="font-semibold">R$ {totals.partsTotal.toFixed(2)}</span>
+                    <span className="font-semibold">{formatBRL(totals.partsTotal)}</span>
                   </div>
                   {totals.discount > 0 ? (
                     <div className="flex justify-between text-emerald-400">
                       <span>Desconto Aplicado:</span>
-                      <span>- R$ {totals.discount.toFixed(2)}</span>
+                      <span>- {formatBRL(totals.discount)}</span>
                     </div>
                   ) : null}
                   </>
@@ -542,19 +543,19 @@ const OrderDetailContent: React.FC<{ order: Order }> = ({ order }) => {
                   <div className="flex justify-between text-base font-bold text-white pt-2 border-t border-stone-800">
                     <span>Valor Total da OS:</span>
                     <span className="text-amber-400 font-mono">
-                      R$ {totals.grandTotal.toFixed(2)}
+                      {formatBRL(totals.grandTotal)}
                     </span>
                   </div>
                   <div className="flex justify-between text-xs text-stone-400 pt-1">
                     <span>Valor Pago até agora:</span>
                     <span className="text-emerald-400 font-mono font-semibold">
-                      R$ {(order.paidAmount || 0).toFixed(2)}
+                      {formatBRL((order.paidAmount || 0))}
                     </span>
                   </div>
                   <div className="flex justify-between text-xs text-stone-400">
                     <span>Saldo Restante:</span>
                     <span className="text-rose-400 font-mono font-semibold">
-                      R$ {balanceDue.toFixed(2)}
+                      {formatBRL(balanceDue)}
                     </span>
                   </div>
                 </div>
@@ -670,7 +671,7 @@ const OrderDetailContent: React.FC<{ order: Order }> = ({ order }) => {
                     <div className="flex-1 p-3 rounded-xl bg-stone-950 border border-stone-800">
                       <div className="flex items-center justify-between">
                         <p className="text-xs font-bold text-white">{event.title}</p>
-                        <span className="text-[10px] text-stone-500">{event.timestamp}</span>
+                        <span className="text-[10px] text-stone-500">{formatDateTime(event.timestamp)}</span>
                       </div>
                       {event.description && (
                         <p className="text-xs text-stone-300 mt-0.5">{event.description}</p>

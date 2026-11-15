@@ -1,5 +1,6 @@
 import { IconButton } from '../ui/IconButton';
 import React, { useState } from 'react';
+import { formatBRL, formatShortDate } from '../../utils/format';
 import { STATUS_FLOW, STATUS_SHORT_LABEL } from '../../domain/orderStatus';
 import { StatusBadge } from '../ui/StatusBadge';
 import { useApp } from '../../context/AppContext';
@@ -205,11 +206,11 @@ export const OrdersModule: React.FC = () => {
                         <div className="flex items-center gap-2 mt-1 text-[11px] text-stone-400">
                           <span className="flex items-center gap-1">
                             <Clock className="w-3 h-3 text-amber-400" />
-                            Prazo: {ord.estimatedDeliveryDate.substring(5)}
+                            Prazo: {formatShortDate(ord.estimatedDeliveryDate)}
                           </span>
                           <span>·</span>
                           <span className="font-mono text-amber-300 font-semibold">
-                            R$ {ord.totalAmount.toFixed(2)}
+                            {formatBRL(ord.totalAmount)}
                           </span>
                         </div>
                       </div>
@@ -333,7 +334,7 @@ export const OrdersModule: React.FC = () => {
                             OS #{ord.orderNumber}
                           </span>
                           <span className="text-[10px] text-stone-400">
-                            {ord.estimatedDeliveryDate.substring(5)}
+                            {formatShortDate(ord.estimatedDeliveryDate)}
                           </span>
                         </div>
                         <p className="text-xs font-bold text-white truncate">
@@ -344,7 +345,7 @@ export const OrdersModule: React.FC = () => {
                         </p>
                         <div className="flex justify-between items-center pt-1 border-t border-stone-900 text-[10px]">
                           <span className="text-amber-400 font-semibold font-mono">
-                            R$ {ord.totalAmount.toFixed(2)}
+                            {formatBRL(ord.totalAmount)}
                           </span>
                           <span className="text-stone-500">
                             {ord.services.filter((s) => s.done).length}/{ord.services.length} feitos

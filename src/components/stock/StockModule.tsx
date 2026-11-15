@@ -1,5 +1,6 @@
 import { IconButton } from '../ui/IconButton';
 import React, { useState } from 'react';
+import { formatBRL, formatDateTime } from '../../utils/format';
 import { useApp } from '../../context/AppContext';
 import {
   Package,
@@ -238,10 +239,10 @@ export const StockModule: React.FC = () => {
 
                   <div className="text-right shrink-0">
                     <span className="font-mono text-xs font-bold text-amber-400">
-                      R$ {item.salePrice.toFixed(2)}
+                      {formatBRL(item.salePrice)}
                     </span>
                     <span className="text-[10px] text-stone-500 block">
-                      Custo: R$ {item.costPrice.toFixed(2)}
+                      Custo: {formatBRL(item.costPrice)}
                     </span>
                   </div>
                 </div>
@@ -307,7 +308,7 @@ export const StockModule: React.FC = () => {
                   </p>
                 </div>
                 <p className="text-[11px] text-stone-400 mt-0.5">{mov.reason}</p>
-                <span className="text-[10px] text-stone-500">{mov.date}</span>
+                <span className="text-[10px] text-stone-500">{formatDateTime(mov.date)}</span>
               </div>
               <span
                 className={`font-mono text-xs font-bold shrink-0 ${

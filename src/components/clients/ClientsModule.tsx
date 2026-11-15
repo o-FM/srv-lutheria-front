@@ -1,6 +1,7 @@
 import { Modal } from '../ui/Modal';
 import { IconButton } from '../ui/IconButton';
 import React, { useState } from 'react';
+import { formatBRL, formatShortDate } from '../../utils/format';
 import { INSTRUMENT_TYPE_LABEL } from '../../domain/orderStatus';
 import { StatusBadge } from '../ui/StatusBadge';
 import { TextField, TextAreaField, SelectField } from '../ui/Field';
@@ -417,7 +418,7 @@ export const ClientsModule: React.FC = () => {
                       </span>
                     </div>
                     <p className="text-[11px] text-stone-400 mt-0.5">
-                      Entrada: {ord.entryDate} · Total: R$ {ord.totalAmount.toFixed(2)}
+                      Entrada: {formatShortDate(ord.entryDate)} · Total: {formatBRL(ord.totalAmount)}
                     </p>
                   </div>
                   <StatusBadge status={ord.status} className="shrink-0" />

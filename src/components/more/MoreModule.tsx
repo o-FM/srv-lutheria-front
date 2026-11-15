@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { formatBRL, formatDateTime, shortMonth } from '../../utils/format';
 import { PAYMENT_METHOD_LABEL } from '../../domain/orderStatus';
 import { StatusBadge } from '../ui/StatusBadge';
 import { SelectField } from '../ui/Field';
@@ -68,7 +69,7 @@ export const MoreModule: React.FC = () => {
         return `Olá ${name}! Seu instrumento (${instName}) deu entrada na Oficina Luthier com a OS #${activeOrder.orderNumber}. Você pode acompanhar o andamento e fotos pelo link:\nhttps://luthieria.app/os/${token}`;
       case 'orcamento':
         return `Olá ${name}! O orçamento técnico da OS #${activeOrder.orderNumber} (${instName}) está pronto para sua aprovação.${
-          permissions.canViewFinancialTotals ? ` Total: R$ ${activeOrder.totalAmount.toFixed(2)}.` : ''
+          permissions.canViewFinancialTotals ? ` Total: ${formatBRL(activeOrder.totalAmount)}.` : ''
         } Acesse para aprovar em 1 toque:\nhttps://luthieria.app/os/${token}`;
       case 'pronto':
         return `Boas notícias, ${name}! Seu ${instName} (OS #${activeOrder.orderNumber}) está pronto, regulado e higienizado para retirada na bancada! Aguardamos sua visita.`;
@@ -195,10 +196,10 @@ export const MoreModule: React.FC = () => {
                   <div className="flex items-center gap-3 min-w-0">
                     <div className="w-10 h-10 rounded-xl bg-amber-950 text-amber-400 border border-amber-800 flex flex-col items-center justify-center shrink-0">
                       <span className="text-[10px] font-bold uppercase leading-none">
-                        OUT
+                        {shortMonth(ord.estimatedDeliveryDate)}
                       </span>
                       <span className="text-sm font-black font-mono leading-tight">
-                        {ord.estimatedDeliveryDate.substring(8)}
+                        {Number(ord.estimatedDeliveryDate.slice(8, 10))}
                       </span>
                     </div>
 
@@ -235,7 +236,7 @@ export const MoreModule: React.FC = () => {
             </span>
             <div className="flex items-baseline gap-2">
               <span className="text-2xl sm:text-3xl font-black font-mono text-white">
-                R$ {totalRevenue.toFixed(2)}
+                {formatBRL(totalRevenue)}
               </span>
               <span className="text-xs text-emerald-400 font-semibold flex items-center gap-1">
                 <TrendingUp className="w-3.5 h-3.5" /> +18% vs mês anterior
@@ -275,12 +276,12 @@ export const MoreModule: React.FC = () => {
                     <p className="text-[11px] text-stone-400 mt-0.5">
                       {p.instrumentDescription} · OS #{p.orderNumber}
                     </p>
-                    <span className="text-[10px] text-stone-500">{p.date}</span>
+                    <span className="text-[10px] text-stone-500">{formatDateTime(p.date)}</span>
                   </div>
 
                   <div className="text-right">
                     <span className="font-mono text-sm font-black text-emerald-400">
-                      R$ {p.amount.toFixed(2)}
+                      {formatBRL(p.amount)}
                     </span>
                     <span className="text-[10px] uppercase font-bold text-stone-400 block mt-0.5">
                       {PAYMENT_METHOD_LABEL[p.method]}

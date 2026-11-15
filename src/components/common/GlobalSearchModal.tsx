@@ -1,5 +1,6 @@
 import { IconButton } from '../ui/IconButton';
 import React, { useState, useMemo } from 'react';
+import { formatBRL } from '../../utils/format';
 import { Modal } from '../ui/Modal';
 import { useApp } from '../../context/AppContext';
 import { matchesCpfQuery } from '../../utils/cpfValidator';
@@ -313,7 +314,7 @@ export const GlobalSearchModal: React.FC = () => {
                       <div>
                         <p className="text-xs font-bold text-white">{s.name}</p>
                         <p className="text-[11px] text-stone-400 mt-0.5">
-                          {s.currentQuantity} {s.unit} disponíveis · R$ {s.salePrice.toFixed(2)}
+                          {s.currentQuantity} {s.unit} disponíveis · {formatBRL(s.salePrice)}
                         </p>
                       </div>
                       <ArrowRight className="w-4 h-4 text-stone-500 group-hover:text-amber-400 shrink-0" />
