@@ -23,18 +23,26 @@ export interface ModalProps {
   dismissible?: boolean;
   /** Sheet com altura fixa de 95% da tela (em vez de crescer com o conteúdo). */
   fullHeight?: boolean;
+  /** Troca a largura máxima padrão da variante (ex.: `max-w-lg`). */
+  widthClassName?: string;
   panelClassName?: string;
   children: React.ReactNode;
 }
+
+const DEFAULT_WIDTH: Record<ModalVariant, string> = {
+  sheet: 'max-w-2xl',
+  center: 'max-w-md',
+  full: 'max-w-none',
+};
 
 // Largura/altura máximas ficam só na variante (duas classes max-w-* no mesmo elemento conflitam).
 const DIALOG_BASE =
   'p-0 border-0 bg-transparent text-ink max-h-none overflow-visible backdrop:bg-black/80 backdrop:backdrop-blur-sm';
 
 const DIALOG_VARIANT: Record<ModalVariant, string> = {
-  sheet: 'mt-auto mb-0 mx-auto w-full max-w-2xl sm:mb-auto',
-  center: 'm-auto w-[calc(100%-2rem)] max-w-md',
-  full: 'm-0 w-full h-full max-w-none',
+  sheet: 'mt-auto mb-0 mx-auto w-full sm:mb-auto',
+  center: 'm-auto w-[calc(100%-2rem)]',
+  full: 'm-0 w-full h-full',
 };
 
 const PANEL_VARIANT: Record<ModalVariant, string> = {
@@ -59,6 +67,7 @@ export const Modal: React.FC<ModalProps> = ({
   labelledById,
   dismissible = true,
   fullHeight = false,
+  widthClassName,
   panelClassName = '',
   children,
 }) => {
@@ -109,7 +118,7 @@ export const Modal: React.FC<ModalProps> = ({
       onCancel={handleCancel}
       onClose={handleClose}
       onClick={handleBackdropClick}
-      className={`${DIALOG_BASE} ${DIALOG_VARIANT[variant]}`}
+      className={`${DIALOG_BASE} ${DIALOG_VARIANT[variant]} ${widthClassName ?? DEFAULT_WIDTH[variant]}`}
     >
       {open && (
         <div

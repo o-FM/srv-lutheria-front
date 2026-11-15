@@ -17,6 +17,8 @@ import {
   Tag,
 } from 'lucide-react';
 import { InstrumentType, Photo, ServiceItem } from '../../types';
+import { Modal } from '../ui/Modal';
+import { IconButton } from '../ui/IconButton';
 import { newId } from '../../utils/ids';
 import { addDays, nowTimestamp } from '../../utils/dates';
 import { isPlainObject, readJson, removeKeys, writeJson } from '../../utils/storage';
@@ -58,11 +60,28 @@ interface WizardDraft {
 const isWizardDraft = (value: unknown): value is WizardDraft =>
   isPlainObject<WizardDraft>(value);
 
-// Casca: o conteúdo é montado a cada abertura, então o passo e os campos começam do zero.
+const WIZARD_TITLE_ID = 'new-order-wizard-title';
+
+// Casca sempre montada (o <dialog> devolve o foco ao fechar). O conteúdo é montado
+// a cada abertura, então o passo e os campos começam do zero.
+// Clique no fundo não fecha (dados digitados); Escape fecha e o rascunho fica salvo.
 export const NewOrderWizardModal: React.FC = () => {
-  const { isNewOrderWizardOpen } = useApp();
-  if (!isNewOrderWizardOpen) return null;
-  return <NewOrderWizardContent />;
+  const { isNewOrderWizardOpen, setIsNewOrderWizardOpen } = useApp();
+  return (
+    <Modal
+      open={isNewOrderWizardOpen}
+      onClose={() => setIsNewOrderWizardOpen(false)}
+      title="Nova Ordem de Serviço"
+      variant="sheet"
+      widthClassName="max-w-lg"
+      panelClassName="max-h-[94dvh]"
+      hideHeader
+      labelledById={WIZARD_TITLE_ID}
+      dismissible={false}
+    >
+      <NewOrderWizardContent />
+    </Modal>
+  );
 };
 
 const NewOrderWizardContent: React.FC = () => {
@@ -310,13 +329,14 @@ const NewOrderWizardContent: React.FC = () => {
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/80 backdrop-blur-sm animate-in fade-in">
-      <div className="w-full max-w-lg bg-stone-900 border border-stone-800 rounded-t-3xl sm:rounded-2xl max-h-[94vh] flex flex-col overflow-hidden text-stone-100 shadow-2xl">
+    <>
         {/* Header with 60-Second Badge */}
         <div className="flex items-center justify-between px-4 py-3 border-b border-stone-800 bg-stone-950/80">
           <div>
             <div className="flex items-center gap-2">
-              <span className="font-bold text-sm text-white">Nova Ordem de Serviço</span>
+              <h2 id={WIZARD_TITLE_ID} className="font-bold text-sm text-white">
+                Nova Ordem de Serviço
+              </h2>
               <span className="px-2 py-0.5 rounded-full bg-amber-950 text-amber-300 border border-amber-800 text-[10px] font-bold flex items-center gap-1">
                 <Clock className="w-3 h-3" /> &lt; 60 segundos
               </span>
@@ -325,13 +345,7 @@ const NewOrderWizardContent: React.FC = () => {
               Passo {step} de 3 · {step === 1 ? 'Cliente' : step === 2 ? 'Instrumento & Foto' : 'Serviços & Prazo'}
             </p>
           </div>
-          <button
-            type="button"
-            onClick={() => setIsNewOrderWizardOpen(false)}
-            className="p-1 text-stone-400 hover:text-white"
-          >
-            <X className="w-5 h-5" />
-          </button>
+          <IconButton icon={X} label="Fechar" onClick={() => setIsNewOrderWizardOpen(false)} />
         </div>
 
         {/* Stepper Progress Bar */}
@@ -763,7 +777,6 @@ const NewOrderWizardContent: React.FC = () => {
             </button>
           )}
         </div>
-      </div>
-    </div>
+    </>
   );
 };
