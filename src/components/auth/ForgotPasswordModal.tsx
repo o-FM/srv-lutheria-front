@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { useAuth } from '../../context/AuthContext';
 import { authApi } from '../../services/authApi';
 import { formatIdentifierInput } from '../../utils/identifier';
+import { Modal } from '../ui/Modal';
 import { KeyRound, X, Mail, CheckCircle2, AlertCircle } from 'lucide-react';
 
 export const ForgotPasswordModal: React.FC = () => {
@@ -11,7 +12,10 @@ export const ForgotPasswordModal: React.FC = () => {
   const [successMsg, setSuccessMsg] = useState<string | null>(null);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
 
-  if (!isForgotPasswordOpen) return null;
+  const closeForgot = () => {
+    setIsForgotPasswordOpen(false);
+    setSuccessMsg(null);
+  };
 
   const handleIdentifierChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     setErrorMsg(null);
@@ -38,25 +42,17 @@ export const ForgotPasswordModal: React.FC = () => {
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 backdrop-blur-sm p-4 animate-in fade-in select-none">
-      <div className="w-full max-w-sm bg-stone-900 border border-stone-800 rounded-2xl overflow-hidden shadow-2xl text-stone-100">
-        <div className="flex items-center justify-between px-4 py-3 border-b border-stone-800 bg-stone-950/70">
-          <div className="flex items-center gap-2">
-            <KeyRound className="w-4 h-4 text-amber-500" />
-            <span className="font-bold text-sm">Recuperação de Senha</span>
-          </div>
-          <button
-            type="button"
-            onClick={() => {
-              setIsForgotPasswordOpen(false);
-              setSuccessMsg(null);
-            }}
-            className="p-1 text-stone-400 hover:text-white"
-          >
-            <X className="w-5 h-5" />
-          </button>
-        </div>
-
+    <Modal
+      open={isForgotPasswordOpen}
+      onClose={closeForgot}
+      title={
+        <span className="flex items-center gap-2">
+          <KeyRound className="w-4 h-4 text-amber-500" aria-hidden="true" />
+          Recuperação de Senha
+        </span>
+      }
+      widthClassName="max-w-sm"
+    >
         <div className="p-4 space-y-3.5">
           {successMsg ? (
             <div className="space-y-3 py-2 text-center">
@@ -126,7 +122,6 @@ export const ForgotPasswordModal: React.FC = () => {
             </form>
           )}
         </div>
-      </div>
-    </div>
+    </Modal>
   );
 };
