@@ -5,6 +5,7 @@ import { useToast } from '../../context/ToastContext';
 import { useData } from '../../context/DataContext';
 import { triggerHaptic } from '../../utils/haptics';
 import { formatCpf, isValidCpf } from '../../utils/cpfValidator';
+import { formatPhoneInput } from '../../utils/phone';
 
 interface NewClientFormProps {
   open: boolean;
@@ -24,13 +25,7 @@ export const NewClientForm: React.FC<NewClientFormProps> = ({ open, onClose, onC
   const [address, setAddress] = useState('');
   const [notes, setNotes] = useState('');
 
-  const handlePhoneFormat = (val: string) => {
-    const digits = val.replace(/\D/g, '').slice(0, 11);
-    let formatted = digits;
-    if (digits.length > 2) formatted = `(${digits.slice(0, 2)}) ${digits.slice(2)}`;
-    if (digits.length > 7) formatted = `(${digits.slice(0, 2)}) ${digits.slice(2, 7)}-${digits.slice(7)}`;
-    setPhone(formatted);
-  };
+  const handlePhoneFormat = (val: string) => setPhone(formatPhoneInput(val));
 
   const handleCpfFormat = (val: string) => {
     setCpf(formatCpf(val));

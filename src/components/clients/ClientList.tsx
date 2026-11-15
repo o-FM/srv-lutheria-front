@@ -57,6 +57,8 @@ export const ClientList: React.FC<ClientListProps> = ({ filteredClients, setSele
                 <div className="w-11 h-11 rounded-full bg-canvas border border-line-subtle overflow-hidden flex items-center justify-center shrink-0 text-amber-700 dark:text-amber-500 font-bold">
                   {client.avatarUrl ? (
                     <img
+                      loading="lazy"
+                      decoding="async"
                       src={client.avatarUrl}
                       alt={client.name}
                       className="w-full h-full object-cover"

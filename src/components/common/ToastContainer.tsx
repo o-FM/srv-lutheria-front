@@ -53,7 +53,7 @@ const ToastItem: React.FC<ToastItemProps> = ({ toast, onDismiss, onUndo }) => {
       onBlur={(e) => {
         if (!e.currentTarget.contains(e.relatedTarget as Node | null)) resume();
       }}
-      className="pointer-events-auto flex w-full items-center justify-between gap-3 rounded-xl bg-surface/95 text-ink p-3.5 shadow-xl backdrop-blur-md border border-line/60 transition-all duration-200 animate-in fade-in slide-in-from-bottom-3"
+      className="pointer-events-auto flex w-full items-center justify-between gap-3 rounded-xl bg-surface text-ink p-3.5 shadow-xl border border-line/60 transition-all duration-200 animate-in fade-in slide-in-from-bottom-3"
     >
       <div className="flex items-center gap-3 min-w-0">
         {ICONS[toast.type ?? 'info']}

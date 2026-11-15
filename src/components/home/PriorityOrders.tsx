@@ -55,6 +55,8 @@ export const PriorityOrders: React.FC<{ activeOrders: Order[] }> = ({ activeOrde
                   <div className="w-12 h-12 rounded-xl bg-canvas border border-line-subtle overflow-hidden shrink-0 flex items-center justify-center">
                     {ord.photos[0] ? (
                       <img
+                        loading="lazy"
+                        decoding="async"
                         src={ord.photos[0].url}
                         alt="Foto"
                         className="w-full h-full object-cover"

@@ -56,6 +56,8 @@ export const StepInstrument: React.FC<{ wizard: NewOrderWizardState }> = ({ wiza
                 className="relative w-20 h-20 rounded-xl overflow-hidden border border-line shrink-0"
               >
                 <img
+                  loading="lazy"
+                  decoding="async"
                   src={ph.url}
                   alt="Foto OS"
                   className="w-full h-full object-cover"

@@ -1,5 +1,6 @@
-import { useState, useEffect, useMemo } from 'react';
+import { useState, useEffect, useMemo, useRef } from 'react';
 import { matchesCpfQuery } from '../../../utils/cpfValidator';
+import { formatPhoneInput } from '../../../utils/phone';
 import { useToast } from '../../../context/ToastContext';
 import { useCamera } from '../../../context/CameraContext';
 import { useUi } from '../../../context/UiContext';
@@ -24,6 +25,8 @@ const COMMON_SERVICES = [
 ];
 
 const DRAFT_KEY = 'luthier_os_wizard_draft';
+/** Espera depois da última tecla para gravar o rascunho. */
+const DRAFT_SAVE_DELAY_MS = 500;
 
 interface WizardDraft {
   reportedIssue?: string;
@@ -120,10 +123,23 @@ export function useNewOrderWizard() {
     return selected && !recent.includes(selected) ? [selected, ...recent] : recent;
   }, [clientQuery, clients, orders, selectedClientId]);
 
-  // Auto-save draft
+  // Rascunho gravado 500 ms depois da última mudança. O pendente é gravado ao fechar o wizard
+  // (Escape logo após digitar), exceto quando a OS foi aberta: aí o rascunho foi apagado de propósito.
+  const pendingDraftRef = useRef<WizardDraft | null>(null);
   useEffect(() => {
-    writeJson(DRAFT_KEY, { reportedIssue, selectedClientId });
+    pendingDraftRef.current = { reportedIssue, selectedClientId };
+    const id = setTimeout(() => {
+      if (pendingDraftRef.current) writeJson(DRAFT_KEY, pendingDraftRef.current);
+      pendingDraftRef.current = null;
+    }, DRAFT_SAVE_DELAY_MS);
+    return () => clearTimeout(id);
   }, [reportedIssue, selectedClientId]);
+  useEffect(
+    () => () => {
+      if (pendingDraftRef.current) writeJson(DRAFT_KEY, pendingDraftRef.current);
+    },
+    []
+  );
 
   // Filter instruments belonging to selected client (cliente novo ainda não tem instrumentos)
   const clientInstruments = isAddingNewClient
@@ -139,17 +155,7 @@ export function useNewOrderWizard() {
     setIsAddingNewInstrument(false);
   };
 
-  const handlePhoneChange = (val: string) => {
-    const digits = val.replace(/\D/g, '').slice(0, 11);
-    let formatted = digits;
-    if (digits.length > 2) {
-      formatted = `(${digits.slice(0, 2)}) ${digits.slice(2)}`;
-    }
-    if (digits.length > 7) {
-      formatted = `(${digits.slice(0, 2)}) ${digits.slice(2, 7)}-${digits.slice(7)}`;
-    }
-    setNewClientPhone(formatted);
-  };
+  const handlePhoneChange = (val: string) => setNewClientPhone(formatPhoneInput(val));
 
   const handleVoiceDictation = () => {
     triggerHaptic();
@@ -329,6 +335,7 @@ export function useNewOrderWizard() {
     );
 
     // Clear draft
+    pendingDraftRef.current = null;
     removeKeys([DRAFT_KEY]);
 
     setIsNewOrderWizardOpen(false);

@@ -27,7 +27,13 @@ export const LoginPage: React.FC = () => {
   const [isLoading, setIsLoading] = useState(false);
   const [fieldError, setFieldError] = useState<string | null>(null);
   const [generalError, setGeneralError] = useState<string | null>(null);
-  const [lockedInfo, setLockedInfo] = useState<{ locked: boolean; remainingSeconds: number } | null>(null);
+  // Bloqueio por tentativas: guarda o instante de desbloqueio; o contador é derivado dele.
+  const [lockedUntil, setLockedUntil] = useState<number | null>(null);
+  const [now, setNow] = useState(() => Date.now());
+  const lockedInfo =
+    lockedUntil !== null
+      ? { locked: true, remainingSeconds: Math.max(0, Math.ceil((lockedUntil - now) / 1000)) }
+      : null;
 
   const inputRef = useRef<HTMLInputElement>(null);
 
@@ -36,21 +42,19 @@ export const LoginPage: React.FC = () => {
     inputRef.current?.focus();
   }, []);
 
-  // Countdown timer if locked
+  // Contagem regressiva do bloqueio: um intervalo por bloqueio, não um por segundo.
   useEffect(() => {
-    let timer: ReturnType<typeof setInterval> | undefined;
-    if (lockedInfo?.locked && lockedInfo.remainingSeconds > 0) {
-      timer = setInterval(() => {
-        setLockedInfo((prev) => {
-          if (!prev || prev.remainingSeconds <= 1) {
-            return null;
-          }
-          return { ...prev, remainingSeconds: prev.remainingSeconds - 1 };
-        });
-      }, 1000);
-    }
-    return () => clearInterval(timer);
-  }, [lockedInfo]);
+    if (lockedUntil === null) return;
+    const id = setInterval(() => {
+      const t = Date.now();
+      if (t >= lockedUntil) {
+        setLockedUntil(null);
+        return;
+      }
+      setNow(t);
+    }, 1000);
+    return () => clearInterval(id);
+  }, [lockedUntil]);
 
   // Campo único: e-mail ou CPF (máscara só quando há apenas dígitos)
   const handleIdentifierChange = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -114,7 +118,9 @@ export const LoginPage: React.FC = () => {
     } catch (err: unknown) {
       triggerHaptic();
       if (err instanceof AuthApiError && err.locked) {
-        setLockedInfo({ locked: true, remainingSeconds: err.remainingSeconds ?? 900 });
+        const t = Date.now();
+        setNow(t);
+        setLockedUntil(t + (err.remainingSeconds ?? 900) * 1000);
         setGeneralError(errorMessage(err, 'Conta bloqueada temporariamente.'));
       } else {
         setGeneralError(errorMessage(err, 'E-mail/CPF ou senha incorretos.'));

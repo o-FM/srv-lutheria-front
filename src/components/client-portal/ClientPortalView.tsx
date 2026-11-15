@@ -314,7 +314,7 @@ export const ClientPortalView: React.FC = () => {
           </div>
 
           {/* Aprovar/Recusar fixos no rodapé enquanto o bloco está na tela (zona do polegar). */}
-          <div className="fixed inset-x-0 bottom-0 z-30 pb-safe pt-3 px-4 bg-canvas/95 backdrop-blur-sm border-t border-amber-300 dark:border-amber-800/60">
+          <div className="fixed inset-x-0 bottom-0 z-30 pb-safe pt-3 px-4 bg-canvas border-t border-amber-300 dark:border-amber-800/60">
           <div className="max-w-xl mx-auto flex gap-2">
             <button
               type="button"

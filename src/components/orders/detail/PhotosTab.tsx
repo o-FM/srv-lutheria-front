@@ -39,11 +39,13 @@ export const PhotosTab: React.FC<PhotosTabProps> = ({ order, onAddPhoto }) => (
           >
             <div className="aspect-square relative overflow-hidden">
               <img
+                loading="lazy"
+                decoding="async"
                 src={ph.url}
                 alt={ph.caption}
                 className="w-full h-full object-cover hover:scale-105 transition-transform duration-300"
               />
-              <span className="absolute top-2 left-2 px-2 py-0.5 rounded-md bg-black/70 backdrop-blur-md text-[10px] font-bold uppercase text-amber-300">
+              <span className="absolute top-2 left-2 px-2 py-0.5 rounded-md bg-black/80 text-[10px] font-bold uppercase text-amber-300">
                 {ph.tag}
               </span>
             </div>

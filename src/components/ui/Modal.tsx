@@ -37,7 +37,7 @@ const DEFAULT_WIDTH: Record<ModalVariant, string> = {
 
 // Largura/altura máximas ficam só na variante (duas classes max-w-* no mesmo elemento conflitam).
 const DIALOG_BASE =
-  'p-0 border-0 bg-transparent text-ink max-h-none overflow-visible backdrop:bg-black/80 backdrop:backdrop-blur-sm';
+  'p-0 border-0 bg-transparent text-ink max-h-none overflow-visible backdrop:bg-black/90';
 
 const DIALOG_VARIANT: Record<ModalVariant, string> = {
   sheet: 'mt-auto mb-0 mx-auto w-full sm:mb-auto',

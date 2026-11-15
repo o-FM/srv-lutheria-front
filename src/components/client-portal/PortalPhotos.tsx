@@ -18,6 +18,8 @@ export const PortalPhotos: React.FC<{ photos: Photo[] }> = ({ photos }) => {
           >
             <div className="aspect-square relative overflow-hidden">
               <img
+                loading="lazy"
+                decoding="async"
                 src={ph.url}
                 alt={ph.caption}
                 className="w-full h-full object-cover"

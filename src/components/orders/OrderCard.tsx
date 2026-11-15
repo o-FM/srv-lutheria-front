@@ -53,6 +53,8 @@ export const OrderCard = memo(function OrderCard({
           <div className="w-14 h-14 rounded-xl bg-canvas border border-line-subtle overflow-hidden shrink-0 flex items-center justify-center relative">
             {hasPhoto ? (
               <img
+                loading="lazy"
+                decoding="async"
                 src={ord.photos[0].url}
                 alt="Instrumento"
                 className="w-full h-full object-cover"

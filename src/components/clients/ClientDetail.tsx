@@ -74,6 +74,8 @@ export const ClientDetail: React.FC<ClientDetailProps> = ({ selectedClient, setS
             <div className="w-14 h-14 rounded-full bg-canvas border border-line-subtle overflow-hidden flex items-center justify-center text-amber-700 dark:text-amber-500 font-bold text-xl">
               {selectedClient.avatarUrl ? (
                 <img
+                  loading="lazy"
+                  decoding="async"
                   src={selectedClient.avatarUrl}
                   alt={selectedClient.name}
                   className="w-full h-full object-cover"
