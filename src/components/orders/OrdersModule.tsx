@@ -65,27 +65,27 @@ export const OrdersModule: React.FC = () => {
       {/* Top Bar with Search & View Mode */}
       <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-2.5">
         <div className="flex-1 relative">
-          <Search className="w-4 h-4 text-stone-400 absolute left-3 top-1/2 -translate-y-1/2" />
+          <Search className="w-4 h-4 text-ink-muted absolute left-3 top-1/2 -translate-y-1/2" />
           <input
             type="text"
             value={searchFilter}
             onChange={(e) => setSearchFilter(e.target.value)}
             aria-label="Filtrar OS por número, cliente ou instrumento"
             placeholder="Filtrar por nº de OS, cliente ou instrumento..."
-            className="w-full min-h-target pl-9 pr-3 py-2.5 bg-stone-900 border border-stone-500 rounded-xl text-base text-white placeholder-stone-400 focus:outline-none focus:border-amber-500"
+            className="w-full min-h-target pl-9 pr-3 py-2.5 bg-surface border border-line-strong rounded-xl text-base text-ink-strong placeholder-ink-muted focus:outline-none focus:border-amber-500"
           />
         </div>
 
         <div className="flex items-center gap-2 justify-between sm:justify-end">
           {/* View toggle (List vs Kanban) */}
-          <div className="flex items-center bg-stone-900 border border-stone-800 p-0.5 rounded-xl">
+          <div className="flex items-center bg-surface border border-line-subtle p-0.5 rounded-xl">
             <button aria-pressed={viewMode === 'lista'}
               type="button"
               onClick={() => setViewMode('lista')}
               className={`min-h-11 min-w-11 justify-center px-2.5 rounded-lg text-xs font-semibold flex items-center gap-1 transition-colors ${
                 viewMode === 'lista'
                   ? 'bg-amber-600 text-stone-950 shadow-sm'
-                  : 'text-stone-400 hover:text-white'
+                  : 'text-ink-muted hover:text-white'
               }`}
               title="Visualização em lista corrida"
             >
@@ -98,7 +98,7 @@ export const OrdersModule: React.FC = () => {
               className={`min-h-11 min-w-11 justify-center px-2.5 rounded-lg text-xs font-semibold flex items-center gap-1 transition-colors ${
                 viewMode === 'kanban'
                   ? 'bg-amber-600 text-stone-950 shadow-sm'
-                  : 'text-stone-400 hover:text-white'
+                  : 'text-ink-muted hover:text-white'
               }`}
               title="Visualização Kanban por colunas de status"
             >
@@ -136,8 +136,8 @@ export const OrdersModule: React.FC = () => {
               }}
               className={`min-h-11 px-3 rounded-xl text-xs font-semibold shrink-0 transition-all border ${
                 isActive
-                  ? 'bg-amber-950 border-amber-600 text-amber-200 shadow-sm'
-                  : 'bg-stone-900 border-stone-800 text-stone-400 hover:text-stone-200'
+                  ? 'bg-amber-50 dark:bg-amber-950 border-amber-600 text-amber-900 dark:text-amber-200 shadow-sm'
+                  : 'bg-surface border-line-subtle text-ink-muted hover:text-ink'
               }`}
             >
               {opt.label} <span className="font-mono ml-0.5">({count})</span>
@@ -150,10 +150,10 @@ export const OrdersModule: React.FC = () => {
       {viewMode === 'lista' ? (
         <div className="space-y-3">
           {filteredOrders.length === 0 ? (
-            <div className="p-12 text-center bg-stone-900/40 rounded-2xl border border-stone-800 space-y-2">
-              <ClipboardList className="w-10 h-10 text-stone-400 mx-auto" />
-              <p className="text-sm font-semibold text-stone-300">Nenhuma OS encontrada</p>
-              <p className="text-xs text-stone-400">Tente ajustar seus filtros ou cadastre uma nova OS.</p>
+            <div className="p-12 text-center bg-surface/40 rounded-2xl border border-line-subtle space-y-2">
+              <ClipboardList className="w-10 h-10 text-ink-muted mx-auto" />
+              <p className="text-sm font-semibold text-ink-soft">Nenhuma OS encontrada</p>
+              <p className="text-xs text-ink-muted">Tente ajustar seus filtros ou cadastre uma nova OS.</p>
             </div>
           ) : (
             filteredOrders.map((ord) => {
@@ -167,7 +167,7 @@ export const OrdersModule: React.FC = () => {
               return (
                 <div
                   key={ord.id}
-                  className="p-3.5 rounded-2xl bg-stone-900 border border-stone-800 hover:border-stone-700 transition-all shadow-md space-y-3"
+                  className="p-3.5 rounded-2xl bg-surface border border-line-subtle hover:border-line transition-all shadow-md space-y-3"
                 >
                   <button type="button"
                     onClick={() => {
@@ -178,7 +178,7 @@ export const OrdersModule: React.FC = () => {
                   >
                     {/* Left: Thumbnail & Main info */}
                     <div className="flex items-start gap-3 min-w-0">
-                      <div className="w-14 h-14 rounded-xl bg-stone-950 border border-stone-800 overflow-hidden shrink-0 flex items-center justify-center relative">
+                      <div className="w-14 h-14 rounded-xl bg-canvas border border-line-subtle overflow-hidden shrink-0 flex items-center justify-center relative">
                         {hasPhoto ? (
                           <img
                             src={ord.photos[0].url}
@@ -195,21 +195,21 @@ export const OrdersModule: React.FC = () => {
 
                       <div className="min-w-0">
                         <div className="flex items-center gap-1.5 flex-wrap">
-                          <h3 className="font-bold text-xs text-white truncate">
+                          <h3 className="font-bold text-xs text-ink-strong truncate">
                             {inst?.brand} {inst?.model}
                           </h3>
-                          <span className="text-[10px] text-stone-400">· {client?.name}</span>
+                          <span className="text-[10px] text-ink-muted">· {client?.name}</span>
                         </div>
-                        <p className="text-xs text-stone-300 line-clamp-1 mt-0.5">
+                        <p className="text-xs text-ink-soft line-clamp-1 mt-0.5">
                           {ord.reportedIssue}
                         </p>
-                        <div className="flex items-center gap-2 mt-1 text-[11px] text-stone-400">
+                        <div className="flex items-center gap-2 mt-1 text-[11px] text-ink-muted">
                           <span className="flex items-center gap-1">
-                            <Clock className="w-3 h-3 text-amber-400" />
+                            <Clock className="w-3 h-3 text-amber-700 dark:text-amber-400" />
                             Prazo: {formatShortDate(ord.estimatedDeliveryDate)}
                           </span>
                           <span>·</span>
-                          <span className="font-mono text-amber-300 font-semibold">
+                          <span className="font-mono text-amber-800 dark:text-amber-300 font-semibold">
                             {formatBRL(ord.totalAmount)}
                           </span>
                         </div>
@@ -225,13 +225,13 @@ export const OrdersModule: React.FC = () => {
                   {/* Service Progress Bar */}
                   {totalCount > 0 && (
                     <div className="space-y-1">
-                      <div className="flex justify-between text-[10px] text-stone-400">
+                      <div className="flex justify-between text-[10px] text-ink-muted">
                         <span>
                           Checklist: {doneCount}/{totalCount} serviços
                         </span>
                         <span>{Math.round(progressPct)}%</span>
                       </div>
-                      <div className="w-full bg-stone-950 h-1.5 rounded-full overflow-hidden">
+                      <div className="w-full bg-canvas h-1.5 rounded-full overflow-hidden">
                         <div
                           className="bg-amber-500 h-1.5 rounded-full transition-all duration-300"
                           style={{ width: `${progressPct}%` }}
@@ -241,14 +241,14 @@ export const OrdersModule: React.FC = () => {
                   )}
 
                   {/* Fast Action Buttons on Card */}
-                  <div className="pt-2 border-t border-stone-800 flex items-center justify-between gap-2">
+                  <div className="pt-2 border-t border-line-subtle flex items-center justify-between gap-2">
                     <button
                       type="button"
                       onClick={() => {
                         triggerHaptic();
                         setActiveOrderId(ord.id);
                       }}
-                      className="min-h-target px-4 rounded-lg bg-stone-800 hover:bg-stone-700 text-xs font-semibold text-stone-300 transition-colors"
+                      className="min-h-target px-4 rounded-lg bg-surface-2 hover:bg-surface-3 text-xs font-semibold text-ink-soft transition-colors"
                     >
                       Ver Detalhes
                     </button>
@@ -305,13 +305,13 @@ export const OrdersModule: React.FC = () => {
             return (
               <div
                 key={colStatus}
-                className="w-72 shrink-0 bg-stone-900/80 border border-stone-800 rounded-2xl p-3 flex flex-col max-h-[75vh] snap-center"
+                className="w-72 shrink-0 bg-surface/80 border border-line-subtle rounded-2xl p-3 flex flex-col max-h-[75vh] snap-center"
               >
-                <div className="flex items-center justify-between pb-2 mb-2 border-b border-stone-800">
-                  <h4 className="text-xs font-bold uppercase tracking-wider text-amber-300 capitalize">
+                <div className="flex items-center justify-between pb-2 mb-2 border-b border-line-subtle">
+                  <h4 className="text-xs font-bold uppercase tracking-wider text-amber-800 dark:text-amber-300 capitalize">
                     {STATUS_SHORT_LABEL[colStatus]}
                   </h4>
-                  <span className="text-xs font-mono font-bold bg-stone-800 px-2 py-0.5 rounded-full text-stone-300">
+                  <span className="text-xs font-mono font-bold bg-surface-2 px-2 py-0.5 rounded-full text-ink-soft">
                     {colOrders.length}
                   </span>
                 </div>
@@ -327,27 +327,27 @@ export const OrdersModule: React.FC = () => {
                           triggerHaptic();
                           setActiveOrderId(ord.id);
                         }}
-                        className="w-full text-left block p-3 rounded-xl bg-stone-950 border border-stone-800 hover:border-amber-600/80 cursor-pointer space-y-2 transition-all shadow-sm"
+                        className="w-full text-left block p-3 rounded-xl bg-canvas border border-line-subtle hover:border-amber-600/80 cursor-pointer space-y-2 transition-all shadow-sm"
                       >
                         <div className="flex justify-between items-start">
-                          <span className="font-mono text-[10px] font-bold text-amber-400">
+                          <span className="font-mono text-[10px] font-bold text-amber-700 dark:text-amber-400">
                             OS #{ord.orderNumber}
                           </span>
-                          <span className="text-[10px] text-stone-400">
+                          <span className="text-[10px] text-ink-muted">
                             {formatShortDate(ord.estimatedDeliveryDate)}
                           </span>
                         </div>
-                        <p className="text-xs font-bold text-white truncate">
+                        <p className="text-xs font-bold text-ink-strong truncate">
                           {inst?.brand} {inst?.model}
                         </p>
-                        <p className="text-[11px] text-stone-400 line-clamp-1">
+                        <p className="text-[11px] text-ink-muted line-clamp-1">
                           {client?.name} · {ord.reportedIssue}
                         </p>
                         <div className="flex justify-between items-center pt-1 border-t border-stone-900 text-[10px]">
-                          <span className="text-amber-400 font-semibold font-mono">
+                          <span className="text-amber-700 dark:text-amber-400 font-semibold font-mono">
                             {formatBRL(ord.totalAmount)}
                           </span>
-                          <span className="text-stone-400">
+                          <span className="text-ink-muted">
                             {ord.services.filter((s) => s.done).length}/{ord.services.length} feitos
                           </span>
                         </div>

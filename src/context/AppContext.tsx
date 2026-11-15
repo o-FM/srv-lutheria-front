@@ -219,9 +219,11 @@ export const AppProvider: React.FC<AppProviderProps> = ({
   const [isWorkbenchModeOpen, setIsWorkbenchModeOpen] = useState<boolean>(false);
   const [toasts, setToasts] = useState<ToastMessage[]>([]);
 
-  // Tema: escuro por padrão (mesma regra de public/theme-init.js, que aplica antes da 1ª pintura).
+  // Tema: preferência salva ou a do sistema (mesma regra de public/theme-init.js, aplicada antes da 1ª pintura).
   const [isDarkMode, setIsDarkMode] = useState<boolean>(() => {
-    return readString('luthier_dark_mode') !== 'false';
+    const saved = readString('luthier_dark_mode');
+    if (saved === 'true' || saved === 'false') return saved === 'true';
+    return typeof window !== 'undefined' && window.matchMedia?.('(prefers-color-scheme: dark)').matches === true;
   });
 
   // Modals
@@ -232,7 +234,6 @@ export const AppProvider: React.FC<AppProviderProps> = ({
   const [barcodeCallback, setBarcodeCallback] = useState<((code: string) => void) | null>(null);
 
   useEffect(() => {
-    writeString('luthier_dark_mode', String(isDarkMode));
     if (isDarkMode) {
       document.documentElement.classList.add('dark');
     } else {
@@ -290,10 +291,13 @@ export const AppProvider: React.FC<AppProviderProps> = ({
   useEffect(() => persist('luthier_payments', payments), [persist, payments]);
   useEffect(() => persist('luthier_movements', stockMovements), [persist, stockMovements]);
 
+  // Só a escolha do usuário é gravada; sem ela, o tema segue o do sistema.
   const toggleDarkMode = useCallback(() => {
-    setIsDarkMode((prev) => !prev);
+    const next = !isDarkMode;
+    writeString('luthier_dark_mode', String(next));
+    setIsDarkMode(next);
     triggerHaptic();
-  }, [triggerHaptic]);
+  }, [isDarkMode, triggerHaptic]);
 
   const toggleSyncStatus = useCallback(() => {
     triggerHaptic();

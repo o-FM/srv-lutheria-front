@@ -63,7 +63,7 @@ export const CameraModal: React.FC = () => {
       onClose={closeCamera}
       title={
         <span className="flex items-center gap-2">
-          <Camera className="w-5 h-5 text-amber-500" aria-hidden="true" />
+          <Camera className="w-5 h-5 text-amber-700 dark:text-amber-500" aria-hidden="true" />
           Câmera da Bancada
         </span>
       }
@@ -218,7 +218,7 @@ const CameraContent: React.FC = () => {
         {/* Viewport / Preview Area */}
         <div className="p-4 overflow-y-auto flex-1 space-y-4">
           {/* Main preview or active camera */}
-          <div className="relative aspect-[4/3] bg-stone-950 rounded-2xl overflow-hidden border border-stone-800 flex items-center justify-center">
+          <div className="relative aspect-[4/3] bg-canvas rounded-2xl overflow-hidden border border-line-subtle flex items-center justify-center">
             {selectedPhotoUrl ? (
               <img
                 src={selectedPhotoUrl}
@@ -235,14 +235,14 @@ const CameraContent: React.FC = () => {
               />
             ) : (
               <div className="text-center p-6 space-y-3">
-                <div className="w-16 h-16 rounded-full bg-stone-900 border border-stone-800 mx-auto flex items-center justify-center text-amber-500 shadow-inner">
+                <div className="w-16 h-16 rounded-full bg-surface border border-line-subtle mx-auto flex items-center justify-center text-amber-700 dark:text-amber-500 shadow-inner">
                   <Camera className="w-8 h-8" />
                 </div>
                 <div>
-                  <p className="text-sm font-semibold text-stone-200">
+                  <p className="text-sm font-semibold text-ink">
                     Pronto para fotografar
                   </p>
-                  <p className="text-xs text-stone-400 mt-1 max-w-xs mx-auto">
+                  <p className="text-xs text-ink-muted mt-1 max-w-xs mx-auto">
                     Tire uma foto ao vivo, selecione do aparelho ou use um modelo de exemplo da oficina.
                   </p>
                 </div>
@@ -269,9 +269,9 @@ const CameraContent: React.FC = () => {
               <button
                 type="button"
                 onClick={startWebcam}
-                className="flex items-center justify-center gap-2 py-3 px-3 rounded-xl bg-stone-800 hover:bg-stone-700 text-stone-200 text-xs font-semibold border border-stone-700 active:scale-95 transition-all"
+                className="flex items-center justify-center gap-2 py-3 px-3 rounded-xl bg-surface-2 hover:bg-surface-3 text-ink text-xs font-semibold border border-line active:scale-95 transition-all"
               >
-                <Camera className="w-4 h-4 text-amber-400" />
+                <Camera className="w-4 h-4 text-amber-700 dark:text-amber-400" />
                 Abrir Câmera ao Vivo
               </button>
             ) : (
@@ -282,7 +282,7 @@ const CameraContent: React.FC = () => {
                   streamRef.current = null;
                   setIsWebcamActive(false);
                 }}
-                className="flex items-center justify-center gap-2 py-3 px-3 rounded-xl bg-stone-800 text-stone-300 text-xs font-semibold"
+                className="flex items-center justify-center gap-2 py-3 px-3 rounded-xl bg-surface-2 text-ink-soft text-xs font-semibold"
               >
                 Cancelar Câmera
               </button>
@@ -291,9 +291,9 @@ const CameraContent: React.FC = () => {
             <button
               type="button"
               onClick={() => fileInputRef.current?.click()}
-              className="flex items-center justify-center gap-2 py-3 px-3 rounded-xl bg-stone-800 hover:bg-stone-700 text-stone-200 text-xs font-semibold border border-stone-700 active:scale-95 transition-all"
+              className="flex items-center justify-center gap-2 py-3 px-3 rounded-xl bg-surface-2 hover:bg-surface-3 text-ink text-xs font-semibold border border-line active:scale-95 transition-all"
             >
-              <Upload className="w-4 h-4 text-amber-400" />
+              <Upload className="w-4 h-4 text-amber-700 dark:text-amber-400" />
               Galeria / Arquivo
             </button>
             {/* Galeria: sem `capture`, para o celular oferecer as fotos já tiradas */}
@@ -308,9 +308,9 @@ const CameraContent: React.FC = () => {
             <button
               type="button"
               onClick={() => nativeCameraInputRef.current?.click()}
-              className="col-span-2 flex items-center justify-center gap-2 min-h-target px-3 rounded-xl bg-stone-800 hover:bg-stone-700 text-stone-200 text-xs font-semibold border border-stone-700 active:scale-95 transition-all"
+              className="col-span-2 flex items-center justify-center gap-2 min-h-target px-3 rounded-xl bg-surface-2 hover:bg-surface-3 text-ink text-xs font-semibold border border-line active:scale-95 transition-all"
             >
-              <Camera className="w-4 h-4 text-amber-400" />
+              <Camera className="w-4 h-4 text-amber-700 dark:text-amber-400" />
               Câmera Nativa do Celular
             </button>
             <input
@@ -326,7 +326,7 @@ const CameraContent: React.FC = () => {
           {/* Lutherie Quick Test Presets (Instant Desktop Simulation) */}
           <div className="space-y-2">
             <div className="flex items-center justify-between">
-              <span className="text-[11px] font-bold text-stone-400 uppercase tracking-wider">
+              <span className="text-[11px] font-bold text-ink-muted uppercase tracking-wider">
                 Exemplos Rápidos de Bancada (1 toque)
               </span>
             </div>
@@ -343,8 +343,8 @@ const CameraContent: React.FC = () => {
                   }}
                   className={`text-left p-2 rounded-xl border text-xs transition-all ${
                     selectedPhotoUrl === preset.url
-                      ? 'bg-amber-950/60 border-amber-600 text-amber-200 shadow-sm'
-                      : 'bg-stone-800/80 border-stone-700/60 text-stone-300 hover:bg-stone-800'
+                      ? 'bg-amber-50 dark:bg-amber-950/60 border-amber-600 text-amber-900 dark:text-amber-200 shadow-sm'
+                      : 'bg-surface-2/80 border-line/60 text-ink-soft hover:bg-surface-2'
                   }`}
                 >
                   <p className="font-semibold truncate">{preset.name}</p>
@@ -356,9 +356,9 @@ const CameraContent: React.FC = () => {
 
           {/* Tags & Caption (Only if photo is chosen) */}
           {selectedPhotoUrl && (
-            <div className="space-y-3 pt-2 border-t border-stone-800 animate-in fade-in">
+            <div className="space-y-3 pt-2 border-t border-line-subtle animate-in fade-in">
               <div>
-                <label className="block text-[11px] font-bold text-stone-400 uppercase tracking-wider mb-1.5">
+                <label className="block text-[11px] font-bold text-ink-muted uppercase tracking-wider mb-1.5">
                   Etapa / Categoria da Foto
                 </label>
                 <div className="flex flex-wrap gap-1.5">
@@ -381,7 +381,7 @@ const CameraContent: React.FC = () => {
                       className={`px-2.5 py-1 text-xs rounded-lg font-medium transition-colors ${
                         tag === item.id
                           ? 'bg-amber-600 text-stone-950 font-semibold shadow-sm'
-                          : 'bg-stone-800 text-stone-300 hover:bg-stone-700'
+                          : 'bg-surface-2 text-ink-soft hover:bg-surface-3'
                       }`}
                     >
                       {item.label}
@@ -400,8 +400,8 @@ const CameraContent: React.FC = () => {
                       aria-pressed={isListening}
                       className={`flex items-center gap-1 text-[11px] font-medium px-2 py-0.5 rounded-full transition-colors ${
                         isListening
-                          ? 'bg-rose-900 text-rose-300 motion-safe:animate-pulse'
-                          : 'bg-stone-800 text-amber-400 hover:bg-stone-700'
+                          ? 'bg-rose-100 dark:bg-rose-900 text-rose-800 dark:text-rose-300 motion-safe:animate-pulse'
+                          : 'bg-surface-2 text-amber-700 dark:text-amber-400 hover:bg-surface-3'
                       }`}
                     >
                       <Mic className="w-3 h-3" aria-hidden="true" />
@@ -419,11 +419,11 @@ const CameraContent: React.FC = () => {
         </div>
 
         {/* Footer sticky */}
-        <div className="p-3 border-t border-stone-800 bg-stone-950/80 flex items-center gap-2">
+        <div className="p-3 border-t border-line-subtle bg-canvas/80 flex items-center gap-2">
           <button
             type="button"
             onClick={closeCamera}
-            className="flex-1 min-h-target px-4 rounded-xl bg-stone-800 hover:bg-stone-700 text-stone-300 text-xs font-semibold transition-colors"
+            className="flex-1 min-h-target px-4 rounded-xl bg-surface-2 hover:bg-surface-3 text-ink-soft text-xs font-semibold transition-colors"
           >
             Cancelar
           </button>
@@ -434,7 +434,7 @@ const CameraContent: React.FC = () => {
             className={`flex-1 min-h-target px-4 rounded-xl text-xs font-bold transition-all flex items-center justify-center gap-1.5 shadow-md ${
               selectedPhotoUrl
                 ? 'bg-amber-600 hover:bg-amber-500 text-stone-950 active:scale-95'
-                : 'bg-stone-800 text-stone-400 cursor-not-allowed'
+                : 'bg-surface-2 text-ink-muted cursor-not-allowed'
             }`}
           >
             <Check className="w-4 h-4 stroke-[3]" />

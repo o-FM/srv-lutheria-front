@@ -224,36 +224,36 @@ const OrderDetailContent: React.FC<{ order: Order }> = ({ order }) => {
     <>
       {confirmDialog}
         {/* Header */}
-        <div className="px-4 py-3 bg-stone-950/90 border-b border-stone-800 flex items-center justify-between">
+        <div className="px-4 py-3 bg-canvas/90 border-b border-line-subtle flex items-center justify-between">
           <div className="min-w-0">
             <div className="flex items-center gap-2">
-              <span className="font-mono text-sm font-black text-amber-500">
+              <span className="font-mono text-sm font-black text-amber-700 dark:text-amber-500">
                 OS #{order.orderNumber}
               </span>
-              <span className="text-xs uppercase font-bold px-2 py-0.5 rounded-full bg-stone-800 text-stone-300 border border-stone-700">
+              <span className="text-xs uppercase font-bold px-2 py-0.5 rounded-full bg-surface-2 text-ink-soft border border-line">
                 {order.priority}
               </span>
               {currentRole === 'atendente' ? (
-                <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-sky-950 text-sky-300 border border-sky-800">
+                <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-sky-50 dark:bg-sky-950 text-sky-800 dark:text-sky-300 border border-sky-300 dark:border-sky-800">
                   Recepção · Balcão
                 </span>
               ) : (
-                <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-950 text-amber-300 border border-amber-800">
+                <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-50 dark:bg-amber-950 text-amber-800 dark:text-amber-300 border border-amber-300 dark:border-amber-800">
                   Bancada & Dono (Admin)
                 </span>
               )}
             </div>
-            <h2 id={SHEET_TITLE_ID} className="text-base font-bold text-white truncate mt-0.5">
+            <h2 id={SHEET_TITLE_ID} className="text-base font-bold text-ink-strong truncate mt-0.5">
               {instrument?.brand} {instrument?.model}
             </h2>
-            <p className="text-xs text-stone-400 truncate">
+            <p className="text-xs text-ink-muted truncate">
               Cliente: {client?.name}
               {client?.phone && (
                 <>
                   {' · '}
                   <a
                     href={`tel:${client.phone.replace(/\D/g, '')}`}
-                    className="underline decoration-stone-600 underline-offset-2 hover:text-amber-300"
+                    className="underline decoration-line-strong underline-offset-2 hover:text-amber-800 dark:hover:text-amber-300"
                   >
                     {client.phone}
                   </a>
@@ -273,7 +273,7 @@ const OrderDetailContent: React.FC<{ order: Order }> = ({ order }) => {
         </div>
 
         {/* Status Stepper Scrollable */}
-        <div className="px-4 py-2.5 bg-stone-950/50 border-b border-stone-800 overflow-x-auto">
+        <div className="px-4 py-2.5 bg-canvas/50 border-b border-line-subtle overflow-x-auto">
           <div className="flex items-center gap-2 min-w-max">
             {STATUS_STEPS.map((step, idx) => {
               const isPast = idx < currentStepIndex;
@@ -287,11 +287,11 @@ const OrderDetailContent: React.FC<{ order: Order }> = ({ order }) => {
                       isCurrent
                         ? 'bg-amber-600 text-stone-950 shadow-md'
                         : isPast
-                        ? 'bg-stone-800 text-stone-400 hover:text-stone-200'
-                        : 'bg-stone-900/60 text-stone-400'
+                        ? 'bg-surface-2 text-ink-muted hover:text-ink'
+                        : 'bg-surface/60 text-ink-muted'
                     }`}
                   >
-                    {isPast && <CheckCircle2 className="w-3 h-3 text-emerald-400" />}
+                    {isPast && <CheckCircle2 className="w-3 h-3 text-emerald-700 dark:text-emerald-400" />}
                     <span>{step.label}</span>
                   </button>
                   {idx < STATUS_STEPS.length - 1 && (
@@ -304,7 +304,7 @@ const OrderDetailContent: React.FC<{ order: Order }> = ({ order }) => {
         </div>
 
         {/* Tabs Segmented Control */}
-        <div role="tablist" aria-label="Seções da OS" className="px-4 pt-2 pb-1 bg-stone-900 border-b border-stone-800 flex gap-1">
+        <div role="tablist" aria-label="Seções da OS" className="px-4 pt-2 pb-1 bg-surface border-b border-line-subtle flex gap-1">
           {[
             { id: 'servicos', label: 'Serviços' },
             { id: 'fotos', label: `Fotos (${order.photos.length})` },
@@ -321,8 +321,8 @@ const OrderDetailContent: React.FC<{ order: Order }> = ({ order }) => {
               }}
               className={`flex-1 min-h-target text-xs font-semibold rounded-lg transition-colors text-center ${
                 activeTab === tab.id
-                  ? 'bg-amber-950 text-amber-200 border border-amber-800/80 shadow-sm'
-                  : 'text-stone-400 hover:text-stone-200'
+                  ? 'bg-amber-50 dark:bg-amber-950 text-amber-900 dark:text-amber-200 border border-amber-300 dark:border-amber-800/80 shadow-sm'
+                  : 'text-ink-muted hover:text-ink'
               }`}
             >
               {tab.label}
@@ -336,19 +336,19 @@ const OrderDetailContent: React.FC<{ order: Order }> = ({ order }) => {
           {activeTab === 'servicos' && (
             <div className="space-y-4">
               {/* Defect Overview */}
-              <div className="p-3.5 rounded-2xl bg-stone-950 border border-stone-800 space-y-1">
-                <span className="text-[11px] font-bold text-stone-400 uppercase tracking-wider">
+              <div className="p-3.5 rounded-2xl bg-canvas border border-line-subtle space-y-1">
+                <span className="text-[11px] font-bold text-ink-muted uppercase tracking-wider">
                   Defeito Relatado / Queixa
                 </span>
-                <p className="text-xs text-stone-200 font-medium">
+                <p className="text-xs text-ink font-medium">
                   {order.reportedIssue}
                 </p>
                 {order.diagnosisNotes && (
-                  <div className="pt-2 border-t border-stone-800 mt-2">
-                    <span className="text-[10px] font-bold text-amber-400 uppercase tracking-wider">
+                  <div className="pt-2 border-t border-line-subtle mt-2">
+                    <span className="text-[10px] font-bold text-amber-700 dark:text-amber-400 uppercase tracking-wider">
                       Diagnóstico do Luthier:
                     </span>
-                    <p className="text-xs text-stone-300 mt-0.5">{order.diagnosisNotes}</p>
+                    <p className="text-xs text-ink-soft mt-0.5">{order.diagnosisNotes}</p>
                   </div>
                 )}
               </div>
@@ -356,20 +356,20 @@ const OrderDetailContent: React.FC<{ order: Order }> = ({ order }) => {
               {/* Checklist */}
               <div className="space-y-2">
                 <div className="flex items-center justify-between">
-                  <span className="text-xs font-bold uppercase tracking-wider text-stone-300">
+                  <span className="text-xs font-bold uppercase tracking-wider text-ink-soft">
                     Checklist de Serviços ({order.services.filter((s) => s.done).length}/{order.services.length})
                   </span>
                   {currentRole === 'luthier' ? (
                     <button
                       type="button"
                       onClick={() => setIsAddingService(!isAddingService)}
-                      className="min-h-target px-2 -mr-2 text-xs text-amber-400 font-semibold flex items-center gap-1 hover:text-amber-300"
+                      className="min-h-target px-2 -mr-2 text-xs text-amber-700 dark:text-amber-400 font-semibold flex items-center gap-1 hover:text-amber-800 dark:hover:text-amber-300"
                     >
                       <Plus className="w-3.5 h-3.5" />
                       Adicionar Serviço
                     </button>
                   ) : (
-                    <span className="text-[10px] text-stone-400 font-medium bg-stone-950 px-2 py-0.5 rounded-md border border-stone-800">
+                    <span className="text-[10px] text-ink-muted font-medium bg-canvas px-2 py-0.5 rounded-md border border-line-subtle">
                       Bancada Luthier
                     </span>
                   )}
@@ -378,7 +378,7 @@ const OrderDetailContent: React.FC<{ order: Order }> = ({ order }) => {
                 {isAddingService && currentRole === 'luthier' && (
                   <form
                     onSubmit={handleAddService}
-                    className="p-3 rounded-2xl bg-stone-950 border border-stone-800 space-y-2"
+                    className="p-3 rounded-2xl bg-canvas border border-line-subtle space-y-2"
                   >
                     <TextField
                       label="Descrição do serviço"
@@ -429,14 +429,14 @@ const OrderDetailContent: React.FC<{ order: Order }> = ({ order }) => {
                       }}
                       className={`w-full text-left p-3.5 rounded-2xl border cursor-pointer transition-all flex items-start justify-between gap-3 ${
                         service.done
-                          ? 'bg-emerald-950/30 border-emerald-800/80 text-emerald-200 opacity-80'
-                          : 'bg-stone-950/70 border-stone-800 text-stone-100 hover:border-stone-700'
+                          ? 'bg-emerald-50 dark:bg-emerald-950/30 border-emerald-300 dark:border-emerald-800/80 text-emerald-900 dark:text-emerald-200 opacity-80'
+                          : 'bg-canvas/70 border-line-subtle text-ink hover:border-line'
                       }`}
                     >
                       <div className="min-w-0 flex-1">
                         <p
                           className={`text-xs font-semibold leading-snug ${
-                            service.done ? 'line-through text-stone-400' : 'text-stone-100'
+                            service.done ? 'line-through text-ink-muted' : 'text-ink'
                           }`}
                         >
                           {service.title}
@@ -444,13 +444,13 @@ const OrderDetailContent: React.FC<{ order: Order }> = ({ order }) => {
                         {service.partsUsed.length > 0 && (
                           <div className="mt-1 space-y-0.5">
                             {service.partsUsed.map((p, idx) => (
-                              <p key={idx} className="text-[10px] text-amber-400/90 font-mono">
+                              <p key={idx} className="text-[10px] text-amber-800 dark:text-amber-400/90 font-mono">
                                 • {p.quantity}x {p.stockItemName} (+R$ {p.unitPrice * p.quantity})
                               </p>
                             ))}
                           </div>
                         )}
-                        <span className="text-[11px] font-bold text-amber-500 mt-1 block">
+                        <span className="text-[11px] font-bold text-amber-800 dark:text-amber-500 mt-1 block">
                           Mão de obra: {formatBRL(service.laborPrice)}
                         </span>
                       </div>
@@ -459,7 +459,7 @@ const OrderDetailContent: React.FC<{ order: Order }> = ({ order }) => {
                         className={`w-6 h-6 rounded-lg border flex items-center justify-center shrink-0 ${
                           service.done
                             ? 'bg-emerald-700 border-emerald-500 text-white'
-                            : 'border-stone-600 bg-stone-900'
+                            : 'border-line-strong bg-surface'
                         }`}
                       >
                         {service.done && <CheckCircle2 className="w-4 h-4 stroke-[3]" />}
@@ -475,7 +475,7 @@ const OrderDetailContent: React.FC<{ order: Order }> = ({ order }) => {
           {activeTab === 'fotos' && (
             <div className="space-y-4">
               <div className="flex items-center justify-between">
-                <span className="text-xs font-bold uppercase tracking-wider text-stone-300">
+                <span className="text-xs font-bold uppercase tracking-wider text-ink-soft">
                   Galeria da OS ({order.photos.length} fotos)
                 </span>
                 <button
@@ -489,16 +489,16 @@ const OrderDetailContent: React.FC<{ order: Order }> = ({ order }) => {
               </div>
 
               {order.photos.length === 0 ? (
-                <div className="p-8 rounded-2xl border border-dashed border-stone-800 text-center space-y-2">
-                  <Camera className="w-8 h-8 text-stone-400 mx-auto" />
-                  <p className="text-xs text-stone-400">Nenhuma foto registrada ainda.</p>
+                <div className="p-8 rounded-2xl border border-dashed border-line-subtle text-center space-y-2">
+                  <Camera className="w-8 h-8 text-ink-muted mx-auto" />
+                  <p className="text-xs text-ink-muted">Nenhuma foto registrada ainda.</p>
                 </div>
               ) : (
                 <div className="grid grid-cols-2 gap-3">
                   {order.photos.map((ph) => (
                     <div
                       key={ph.id}
-                      className="rounded-2xl overflow-hidden border border-stone-800 bg-stone-950 space-y-1.5"
+                      className="rounded-2xl overflow-hidden border border-line-subtle bg-canvas space-y-1.5"
                     >
                       <div className="aspect-square relative overflow-hidden">
                         <img
@@ -511,10 +511,10 @@ const OrderDetailContent: React.FC<{ order: Order }> = ({ order }) => {
                         </span>
                       </div>
                       <div className="p-2.5">
-                        <p className="text-xs font-medium text-stone-200 line-clamp-2">
+                        <p className="text-xs font-medium text-ink line-clamp-2">
                           {ph.caption}
                         </p>
-                        <span className="text-[10px] text-stone-400 block mt-1">
+                        <span className="text-[10px] text-ink-muted block mt-1">
                           {formatDateTime(ph.timestamp)}
                         </span>
                       </div>
@@ -529,67 +529,67 @@ const OrderDetailContent: React.FC<{ order: Order }> = ({ order }) => {
           {activeTab === 'orcamento' && (
             <div className="space-y-4">
               {/* Quote Breakdown Card */}
-              <div className="p-4 rounded-2xl bg-stone-950 border border-stone-800 space-y-3">
+              <div className="p-4 rounded-2xl bg-canvas border border-line-subtle space-y-3">
                 <div className="flex items-center justify-between">
-                  <span className="text-xs font-bold uppercase tracking-wider text-stone-400">
+                  <span className="text-xs font-bold uppercase tracking-wider text-ink-muted">
                     Detalhamento Financeiro
                   </span>
                   <span
                     className={`px-2 py-0.5 rounded-full text-[10px] font-bold uppercase ${
                       order.quote?.status === 'aprovado'
-                        ? 'bg-emerald-950 text-emerald-300 border border-emerald-800'
+                        ? 'bg-emerald-50 dark:bg-emerald-950 text-emerald-800 dark:text-emerald-300 border border-emerald-300 dark:border-emerald-800'
                         : order.quote?.status === 'rejeitado'
-                        ? 'bg-rose-950 text-rose-300 border border-rose-800'
-                        : 'bg-amber-950 text-amber-300 border border-amber-800'
+                        ? 'bg-rose-50 dark:bg-rose-950 text-rose-800 dark:text-rose-300 border border-rose-300 dark:border-rose-800'
+                        : 'bg-amber-50 dark:bg-amber-950 text-amber-800 dark:text-amber-300 border border-amber-300 dark:border-amber-800'
                     }`}
                   >
                     {order.quote?.status || 'Pendente'}
                   </span>
                 </div>
 
-                <div className="space-y-1.5 text-xs pt-1 border-t border-stone-800">
+                <div className="space-y-1.5 text-xs pt-1 border-t border-line-subtle">
                   {/* Composição de preço (mão de obra, peças, desconto) só para quem precifica.
                       O balcão vê total, pago e saldo, que precisa para cobrar na entrega. */}
                   {permissions.canViewFinancialTotals && (
                   <>
-                  <div className="flex justify-between text-stone-300">
+                  <div className="flex justify-between text-ink-soft">
                     <span>Mão de Obra ({order.services.length} serviços):</span>
                     <span className="font-semibold">{formatBRL(totals.laborTotal)}</span>
                   </div>
-                  <div className="flex justify-between text-stone-300">
+                  <div className="flex justify-between text-ink-soft">
                     <span>Peças & Insumos Utilizados:</span>
                     <span className="font-semibold">{formatBRL(totals.partsTotal)}</span>
                   </div>
                   {totals.discount > 0 ? (
-                    <div className="flex justify-between text-emerald-400">
+                    <div className="flex justify-between text-emerald-700 dark:text-emerald-400">
                       <span>Desconto Aplicado:</span>
                       <span>- {formatBRL(totals.discount)}</span>
                     </div>
                   ) : null}
                   </>
                   )}
-                  <div className="flex justify-between text-base font-bold text-white pt-2 border-t border-stone-800">
+                  <div className="flex justify-between text-base font-bold text-ink-strong pt-2 border-t border-line-subtle">
                     <span>Valor Total da OS:</span>
-                    <span className="text-amber-400 font-mono">
+                    <span className="text-amber-700 dark:text-amber-400 font-mono">
                       {formatBRL(totals.grandTotal)}
                     </span>
                   </div>
-                  <div className="flex justify-between text-xs text-stone-400 pt-1">
+                  <div className="flex justify-between text-xs text-ink-muted pt-1">
                     <span>Valor Pago até agora:</span>
-                    <span className="text-emerald-400 font-mono font-semibold">
+                    <span className="text-emerald-700 dark:text-emerald-400 font-mono font-semibold">
                       {formatBRL((order.paidAmount || 0))}
                     </span>
                   </div>
-                  <div className="flex justify-between text-xs text-stone-400">
+                  <div className="flex justify-between text-xs text-ink-muted">
                     <span>Saldo Restante:</span>
-                    <span className="text-rose-400 font-mono font-semibold">
+                    <span className="text-rose-700 dark:text-rose-400 font-mono font-semibold">
                       {formatBRL(balanceDue)}
                     </span>
                   </div>
                 </div>
 
                 {/* Quote Action Buttons */}
-                <div className="pt-2 border-t border-stone-800 flex gap-2">
+                <div className="pt-2 border-t border-line-subtle flex gap-2">
                   <button
                     type="button"
                     onClick={handleShareWhatsApp}
@@ -613,9 +613,9 @@ const OrderDetailContent: React.FC<{ order: Order }> = ({ order }) => {
               </div>
 
               {/* Payments Section */}
-              <div className="p-4 rounded-2xl bg-stone-950 border border-stone-800 space-y-3">
+              <div className="p-4 rounded-2xl bg-canvas border border-line-subtle space-y-3">
                 <div className="flex items-center justify-between">
-                  <span className="text-xs font-bold uppercase tracking-wider text-stone-400">
+                  <span className="text-xs font-bold uppercase tracking-wider text-ink-muted">
                     Pagamentos Registrados
                   </span>
                   <button
@@ -624,7 +624,7 @@ const OrderDetailContent: React.FC<{ order: Order }> = ({ order }) => {
                       setPaymentAmount(balanceDue > 0 ? balanceDue.toFixed(2) : '');
                       setIsPaymentModalOpen(true);
                     }}
-                    className="min-h-target px-2 -mr-2 text-xs text-amber-400 font-semibold hover:text-amber-300 flex items-center gap-1"
+                    className="min-h-target px-2 -mr-2 text-xs text-amber-700 dark:text-amber-400 font-semibold hover:text-amber-800 dark:hover:text-amber-300 flex items-center gap-1"
                   >
                     <Plus className="w-3.5 h-3.5" />
                     Registrar Pagamento
@@ -632,7 +632,7 @@ const OrderDetailContent: React.FC<{ order: Order }> = ({ order }) => {
                 </div>
 
                 {isPaymentModalOpen && (
-                  <div className="p-3 rounded-xl bg-stone-900 border border-stone-700 space-y-2.5 animate-in fade-in">
+                  <div className="p-3 rounded-xl bg-surface border border-line space-y-2.5 animate-in fade-in">
                     <div>
                       <TextField label="Valor (R$)"
                         type="number"
@@ -641,7 +641,7 @@ const OrderDetailContent: React.FC<{ order: Order }> = ({ order }) => {
                       />
                     </div>
                     <div>
-                      <label className="text-[10px] uppercase font-bold text-stone-400 block mb-1">
+                      <label className="text-[10px] uppercase font-bold text-ink-muted block mb-1">
                         Forma de Pagamento
                       </label>
                       <div className="grid grid-cols-3 gap-1">
@@ -653,7 +653,7 @@ const OrderDetailContent: React.FC<{ order: Order }> = ({ order }) => {
                             className={`py-1.5 text-xs font-semibold rounded-lg capitalize border ${
                               paymentMethod === m
                                 ? 'bg-amber-600 text-stone-950 border-amber-500'
-                                : 'bg-stone-950 text-stone-400 border-stone-800'
+                                : 'bg-canvas text-ink-muted border-line-subtle'
                             }`}
                           >
                             {PAYMENT_METHOD_LABEL[m]}
@@ -665,7 +665,7 @@ const OrderDetailContent: React.FC<{ order: Order }> = ({ order }) => {
                       <button
                         type="button"
                         onClick={() => setIsPaymentModalOpen(false)}
-                        className="flex-1 py-2 rounded-lg bg-stone-800 text-xs font-semibold text-stone-300"
+                        className="flex-1 py-2 rounded-lg bg-surface-2 text-xs font-semibold text-ink-soft"
                       >
                         Cancelar
                       </button>
@@ -686,25 +686,25 @@ const OrderDetailContent: React.FC<{ order: Order }> = ({ order }) => {
           {/* TAB 4: HISTÓRICO & LINHA DO TEMPO */}
           {activeTab === 'historico' && (
             <div className="space-y-3">
-              <span className="text-xs font-bold uppercase tracking-wider text-stone-400 block">
+              <span className="text-xs font-bold uppercase tracking-wider text-ink-muted block">
                 Linha do Tempo de Acontecimentos
               </span>
 
-              <div className="space-y-3 relative before:absolute before:left-3.5 before:top-2 before:bottom-2 before:w-0.5 before:bg-stone-800">
+              <div className="space-y-3 relative before:absolute before:left-3.5 before:top-2 before:bottom-2 before:w-0.5 before:bg-surface-2">
                 {order.timeline.map((event) => (
                   <div key={event.id} className="flex items-start gap-3 relative">
-                    <div className="w-7 h-7 rounded-full bg-stone-800 border-2 border-stone-700 flex items-center justify-center shrink-0 z-10 text-amber-400">
+                    <div className="w-7 h-7 rounded-full bg-surface-2 border-2 border-line flex items-center justify-center shrink-0 z-10 text-amber-700 dark:text-amber-400">
                       <Clock className="w-3.5 h-3.5" />
                     </div>
-                    <div className="flex-1 p-3 rounded-xl bg-stone-950 border border-stone-800">
+                    <div className="flex-1 p-3 rounded-xl bg-canvas border border-line-subtle">
                       <div className="flex items-center justify-between">
-                        <p className="text-xs font-bold text-white">{event.title}</p>
-                        <span className="text-[10px] text-stone-400">{formatDateTime(event.timestamp)}</span>
+                        <p className="text-xs font-bold text-ink-strong">{event.title}</p>
+                        <span className="text-[10px] text-ink-muted">{formatDateTime(event.timestamp)}</span>
                       </div>
                       {event.description && (
-                        <p className="text-xs text-stone-300 mt-0.5">{event.description}</p>
+                        <p className="text-xs text-ink-soft mt-0.5">{event.description}</p>
                       )}
-                      <span className="text-[10px] text-amber-500/90 font-semibold block mt-1">
+                      <span className="text-[10px] text-amber-800 dark:text-amber-500/90 font-semibold block mt-1">
                         Responsável: {event.user}
                       </span>
                     </div>
@@ -716,14 +716,14 @@ const OrderDetailContent: React.FC<{ order: Order }> = ({ order }) => {
         </div>
 
         {/* Sticky Thumb-Zone Action Bar */}
-        <div className="p-3 border-t border-stone-800 bg-stone-950 flex items-center gap-2">
+        <div className="p-3 border-t border-line-subtle bg-canvas flex items-center gap-2">
           <button
             type="button"
             onClick={handleAddPhoto}
-            className="p-3 rounded-xl bg-stone-800 hover:bg-stone-700 text-stone-200"
+            className="p-3 rounded-xl bg-surface-2 hover:bg-surface-3 text-ink"
             title={currentRole === 'atendente' ? 'Tirar foto de entrada / balcão' : 'Tirar foto rápida da bancada'}
           >
-            <Camera className="w-5 h-5 text-amber-400" />
+            <Camera className="w-5 h-5 text-amber-700 dark:text-amber-400" />
           </button>
 
           {currentRole === 'luthier' ? (
@@ -750,14 +750,14 @@ const OrderDetailContent: React.FC<{ order: Order }> = ({ order }) => {
                 <span>REGISTRAR ENTREGA AO CLIENTE</span>
               </button>
             ) : order.status === 'entregue' ? (
-              <div className="flex-1 py-3 px-4 rounded-xl bg-stone-900 border border-stone-800 text-stone-400 text-xs font-bold flex items-center justify-center gap-2">
-                <CheckCircle2 className="w-4 h-4 text-emerald-400" />
+              <div className="flex-1 py-3 px-4 rounded-xl bg-surface border border-line-subtle text-ink-muted text-xs font-bold flex items-center justify-center gap-2">
+                <CheckCircle2 className="w-4 h-4 text-emerald-700 dark:text-emerald-400" />
                 <span>INSTRUMENTO JÁ ENTREGUE AO CLIENTE</span>
               </div>
             ) : order.status === 'recebido' ? (
               <div className="flex-1 flex gap-2">
-                <div className="flex-1 py-3 px-3 rounded-xl bg-amber-950/40 border border-amber-800/60 text-amber-300 text-[11px] font-bold flex items-center justify-center gap-1.5 truncate">
-                  <Clock className="w-3.5 h-3.5 text-amber-400 shrink-0" />
+                <div className="flex-1 py-3 px-3 rounded-xl bg-amber-50 dark:bg-amber-950/40 border border-amber-300 dark:border-amber-800/60 text-amber-800 dark:text-amber-300 text-[11px] font-bold flex items-center justify-center gap-1.5 truncate">
+                  <Clock className="w-3.5 h-3.5 text-amber-700 dark:text-amber-400 shrink-0" />
                   <span className="truncate">ENTRADA REGISTRADA · BANCADA PENDENTE</span>
                 </div>
                 <IconButton
@@ -778,8 +778,8 @@ const OrderDetailContent: React.FC<{ order: Order }> = ({ order }) => {
               </button>
             ) : (
               <div className="flex-1 flex gap-2">
-                <div className="flex-1 py-3 px-3 rounded-xl bg-stone-900 border border-stone-800 text-stone-400 text-[11px] font-bold flex items-center justify-center gap-1.5 truncate">
-                  <Hammer className="w-3.5 h-3.5 text-amber-400 shrink-0" />
+                <div className="flex-1 py-3 px-3 rounded-xl bg-surface border border-line-subtle text-ink-muted text-[11px] font-bold flex items-center justify-center gap-1.5 truncate">
+                  <Hammer className="w-3.5 h-3.5 text-amber-700 dark:text-amber-400 shrink-0" />
                   <span className="truncate">EM ANDAMENTO NA BANCADA (LUTHIER)</span>
                 </div>
                 <IconButton

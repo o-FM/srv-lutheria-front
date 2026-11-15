@@ -35,7 +35,7 @@ export const BottomTabBar: React.FC = () => {
   return (
     <nav
       aria-label="Navegação Principal"
-      className="fixed bottom-0 left-0 right-0 z-40 bg-stone-900/95 dark:bg-stone-950/95 backdrop-blur-md border-t border-stone-800 text-stone-400 pb-safe shadow-2xl"
+      className="fixed bottom-0 left-0 right-0 z-40 bg-surface/95 dark:bg-stone-950/95 backdrop-blur-md border-t border-line-subtle text-ink-muted pb-safe shadow-2xl"
     >
       <div className="max-w-md mx-auto px-2 flex items-center justify-between h-16 relative">
         {/* Tab 1: Hoje */}
@@ -46,7 +46,7 @@ export const BottomTabBar: React.FC = () => {
             setActiveTab('hoje');
           }}
           className={`flex flex-col items-center justify-center flex-1 h-full min-w-[48px] transition-colors relative ${
-            activeTab === 'hoje' ? 'text-amber-400 font-semibold' : 'text-stone-400 hover:text-stone-200'
+            activeTab === 'hoje' ? 'text-amber-700 dark:text-amber-400 font-semibold' : 'text-ink-muted hover:text-ink'
           }`}
         >
           <Home className="w-5 h-5 mb-0.5" />
@@ -64,7 +64,7 @@ export const BottomTabBar: React.FC = () => {
             setActiveTab('os');
           }}
           className={`flex flex-col items-center justify-center flex-1 h-full min-w-[48px] transition-colors relative ${
-            activeTab === 'os' ? 'text-amber-400 font-semibold' : 'text-stone-400 hover:text-stone-200'
+            activeTab === 'os' ? 'text-amber-700 dark:text-amber-400 font-semibold' : 'text-ink-muted hover:text-ink'
           }`}
         >
           <div className="relative">
@@ -89,7 +89,7 @@ export const BottomTabBar: React.FC = () => {
               triggerHaptic();
               openNewOrderWizard();
             }}
-            className="w-14 h-14 rounded-full bg-gradient-to-tr from-amber-600 via-amber-500 to-amber-400 text-stone-950 flex flex-col items-center justify-center shadow-lg shadow-amber-900/40 hover:scale-105 active:scale-95 transition-all ring-4 ring-stone-900 dark:ring-stone-950 focus:outline-none"
+            className="w-14 h-14 rounded-full bg-gradient-to-tr from-amber-600 via-amber-500 to-amber-400 text-stone-950 flex flex-col items-center justify-center shadow-lg shadow-amber-900/40 hover:scale-105 active:scale-95 transition-all ring-4 ring-surface dark:ring-stone-950 focus:outline-none"
             title="Abrir Nova Ordem de Serviço em 3 passos"
             aria-label="Nova Ordem de Serviço"
           >
@@ -105,7 +105,7 @@ export const BottomTabBar: React.FC = () => {
             setActiveTab('clientes');
           }}
           className={`flex flex-col items-center justify-center flex-1 h-full min-w-[48px] transition-colors relative ${
-            activeTab === 'clientes' ? 'text-amber-400 font-semibold' : 'text-stone-400 hover:text-stone-200'
+            activeTab === 'clientes' ? 'text-amber-700 dark:text-amber-400 font-semibold' : 'text-ink-muted hover:text-ink'
           }`}
         >
           <Users className="w-5 h-5 mb-0.5" />
@@ -124,13 +124,13 @@ export const BottomTabBar: React.FC = () => {
               setActiveTab('estoque');
             }}
             className={`flex flex-col items-center justify-center flex-1 h-full min-w-[48px] transition-colors relative ${
-              activeTab === 'estoque' ? 'text-amber-400 font-semibold' : 'text-stone-400 hover:text-stone-200'
+              activeTab === 'estoque' ? 'text-amber-700 dark:text-amber-400 font-semibold' : 'text-ink-muted hover:text-ink'
             }`}
           >
             <div className="relative">
               <Package className="w-5 h-5 mb-0.5" />
               {lowStockCount > 0 && (
-                <span className="absolute -top-1 -right-2 w-2 h-2 rounded-full bg-rose-500 ring-2 ring-stone-900" />
+                <span className="absolute -top-1 -right-2 w-2 h-2 rounded-full bg-rose-500 ring-2 ring-surface" />
               )}
             </div>
             <span className="text-[11px] leading-tight tracking-tight">Estoque</span>
@@ -147,7 +147,7 @@ export const BottomTabBar: React.FC = () => {
               setActiveTab('mais');
             }}
             className={`flex flex-col items-center justify-center flex-1 h-full min-w-[48px] transition-colors relative ${
-              activeTab === 'mais' ? 'text-amber-400 font-semibold' : 'text-stone-400 hover:text-stone-200'
+              activeTab === 'mais' ? 'text-amber-700 dark:text-amber-400 font-semibold' : 'text-ink-muted hover:text-ink'
             }`}
           >
             <Calendar className="w-5 h-5 mb-0.5" />
@@ -167,7 +167,7 @@ export const BottomTabBar: React.FC = () => {
               setActiveTab('mais');
             }}
             className={`flex flex-col items-center justify-center flex-1 h-full min-w-[48px] transition-colors relative ${
-              activeTab === 'mais' ? 'text-amber-400 font-semibold' : 'text-stone-400 hover:text-stone-200'
+              activeTab === 'mais' ? 'text-amber-700 dark:text-amber-400 font-semibold' : 'text-ink-muted hover:text-ink'
             }`}
           >
             <MoreHorizontal className="w-5 h-5 mb-0.5" />

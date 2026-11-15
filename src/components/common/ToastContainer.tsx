@@ -10,10 +10,10 @@ const TOAST_DURATION_MS = 6000;
 const TOAST_UNDO_DURATION_MS = 10000;
 
 const ICONS = {
-  success: <CheckCircle2 className="w-5 h-5 text-emerald-500 shrink-0" aria-hidden="true" />,
-  warning: <AlertTriangle className="w-5 h-5 text-amber-500 shrink-0" aria-hidden="true" />,
-  error: <XCircle className="w-5 h-5 text-rose-500 shrink-0" aria-hidden="true" />,
-  info: <Info className="w-5 h-5 text-sky-400 shrink-0" aria-hidden="true" />,
+  success: <CheckCircle2 className="w-5 h-5 text-emerald-700 dark:text-emerald-500 shrink-0" aria-hidden="true" />,
+  warning: <AlertTriangle className="w-5 h-5 text-amber-700 dark:text-amber-500 shrink-0" aria-hidden="true" />,
+  error: <XCircle className="w-5 h-5 text-rose-700 dark:text-rose-500 shrink-0" aria-hidden="true" />,
+  info: <Info className="w-5 h-5 text-sky-700 dark:text-sky-400 shrink-0" aria-hidden="true" />,
 };
 
 interface ToastItemProps {
@@ -52,14 +52,14 @@ const ToastItem: React.FC<ToastItemProps> = ({ toast, onDismiss, onUndo }) => {
       onBlur={(e) => {
         if (!e.currentTarget.contains(e.relatedTarget as Node | null)) resume();
       }}
-      className="pointer-events-auto flex w-full items-center justify-between gap-3 rounded-xl bg-stone-900/95 text-stone-100 p-3.5 shadow-xl backdrop-blur-md border border-stone-700/60 transition-all duration-200 animate-in fade-in slide-in-from-bottom-3"
+      className="pointer-events-auto flex w-full items-center justify-between gap-3 rounded-xl bg-surface/95 text-ink p-3.5 shadow-xl backdrop-blur-md border border-line/60 transition-all duration-200 animate-in fade-in slide-in-from-bottom-3"
     >
       <div className="flex items-center gap-3 min-w-0">
         {ICONS[toast.type ?? 'info']}
         <div className="min-w-0 text-left">
-          <p className="text-sm font-semibold line-clamp-3 leading-tight text-white">{toast.title}</p>
+          <p className="text-sm font-semibold line-clamp-3 leading-tight text-ink-strong">{toast.title}</p>
           {toast.description && (
-            <p className="text-xs text-stone-300 line-clamp-3 mt-0.5 leading-snug">{toast.description}</p>
+            <p className="text-xs text-ink-soft line-clamp-3 mt-0.5 leading-snug">{toast.description}</p>
           )}
         </div>
       </div>
@@ -69,7 +69,7 @@ const ToastItem: React.FC<ToastItemProps> = ({ toast, onDismiss, onUndo }) => {
           <button
             type="button"
             onClick={() => onUndo(toast)}
-            className="min-h-11 px-3 text-xs font-bold text-amber-400 hover:text-amber-300 bg-amber-950/70 hover:bg-amber-900/80 rounded-lg border border-amber-600/50 transition-colors uppercase tracking-wider"
+            className="min-h-11 px-3 text-xs font-bold text-amber-700 dark:text-amber-400 hover:text-amber-800 dark:hover:text-amber-300 bg-amber-50 dark:bg-amber-950/70 hover:bg-amber-100 dark:hover:bg-amber-900/80 rounded-lg border border-amber-600/50 transition-colors uppercase tracking-wider"
           >
             {toast.undoLabel || 'Desfazer'}
           </button>
@@ -77,7 +77,7 @@ const ToastItem: React.FC<ToastItemProps> = ({ toast, onDismiss, onUndo }) => {
         <button
           type="button"
           onClick={() => onDismiss(toast.id)}
-          className="size-11 flex items-center justify-center text-stone-400 hover:text-white rounded-lg transition-colors"
+          className="size-11 flex items-center justify-center text-ink-muted hover:text-ink-strong rounded-lg transition-colors"
           aria-label="Fechar notificação"
         >
           <X className="w-4 h-4" aria-hidden="true" />

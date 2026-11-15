@@ -47,7 +47,7 @@ export const AccountSettingsModal: React.FC = () => {
   const closeAccount = () => setIsAccountSettingsOpen(false);
   const accountTitle = (
     <span className="flex items-center gap-2">
-      <User className="w-4 h-4 text-amber-500" aria-hidden="true" />
+      <User className="w-4 h-4 text-amber-700 dark:text-amber-500" aria-hidden="true" />
       Dados da Conta & Segurança
     </span>
   );
@@ -149,17 +149,17 @@ export const AccountSettingsModal: React.FC = () => {
         {/* Content */}
         <div className="p-4 space-y-4 overflow-y-auto">
           {/* Identity info */}
-          <div className="p-3.5 rounded-2xl bg-stone-950 border border-stone-800 flex items-center justify-between">
+          <div className="p-3.5 rounded-2xl bg-canvas border border-line-subtle flex items-center justify-between">
             <div>
-              <p className="text-sm font-bold text-white">{user.name}</p>
-              <p className="text-xs text-amber-400 font-semibold capitalize mt-0.5">
+              <p className="text-sm font-bold text-ink-strong">{user.name}</p>
+              <p className="text-xs text-amber-700 dark:text-amber-400 font-semibold capitalize mt-0.5">
                 Perfil: {user.role}
               </p>
-              <p className="text-[11px] font-mono text-stone-400 mt-0.5">
+              <p className="text-[11px] font-mono text-ink-muted mt-0.5">
                 CPF: {user.maskedCpf} (Protegido por LGPD)
               </p>
             </div>
-            <div className="w-10 h-10 rounded-full bg-amber-950 border border-amber-800 text-amber-400 flex items-center justify-center font-bold">
+            <div className="w-10 h-10 rounded-full bg-amber-50 dark:bg-amber-950 border border-amber-300 dark:border-amber-800 text-amber-700 dark:text-amber-400 flex items-center justify-center font-bold">
               <ShieldCheck className="w-5 h-5" />
             </div>
           </div>
@@ -168,14 +168,14 @@ export const AccountSettingsModal: React.FC = () => {
             <div
               className={`p-3 rounded-xl text-xs flex items-center gap-2 ${
                 statusMsg.type === 'success'
-                  ? 'bg-emerald-950/70 border border-emerald-800 text-emerald-200'
-                  : 'bg-rose-950/70 border border-rose-800 text-rose-200'
+                  ? 'bg-emerald-50 dark:bg-emerald-950/70 border border-emerald-300 dark:border-emerald-800 text-emerald-900 dark:text-emerald-200'
+                  : 'bg-rose-50 dark:bg-rose-950/70 border border-rose-300 dark:border-rose-800 text-rose-900 dark:text-rose-200'
               }`}
             >
               {statusMsg.type === 'success' ? (
-                <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0" />
+                <CheckCircle2 className="w-4 h-4 text-emerald-700 dark:text-emerald-400 shrink-0" />
               ) : (
-                <AlertCircle className="w-4 h-4 text-rose-400 shrink-0" />
+                <AlertCircle className="w-4 h-4 text-rose-700 dark:text-rose-400 shrink-0" />
               )}
               <span>{statusMsg.text}</span>
             </div>
@@ -183,7 +183,7 @@ export const AccountSettingsModal: React.FC = () => {
 
           {!showLogs || user.role !== 'luthier' ? (
             <form onSubmit={handleSave} className="space-y-3.5">
-              <p className="text-xs text-stone-400">
+              <p className="text-xs text-ink-muted">
                 Qualquer alteração em e-mail, telefone ou senha exigirá <strong>reautenticação obrigatória</strong> com identificação e senha atual.
               </p>
 
@@ -245,7 +245,7 @@ export const AccountSettingsModal: React.FC = () => {
                   <button
                     type="button"
                     onClick={loadAuditLogs}
-                    className="min-h-target px-3 rounded-xl bg-stone-800 hover:bg-stone-700 text-stone-300 text-xs font-semibold flex items-center gap-1.5"
+                    className="min-h-target px-3 rounded-xl bg-surface-2 hover:bg-surface-3 text-ink-soft text-xs font-semibold flex items-center gap-1.5"
                   >
                     <FileText className="w-3.5 h-3.5" />
                     Logs de Auditoria
@@ -265,13 +265,13 @@ export const AccountSettingsModal: React.FC = () => {
             /* Audit Logs View for Admin */
             <div className="space-y-3">
               <div className="flex items-center justify-between">
-                <span className="text-xs font-bold uppercase text-stone-400">
+                <span className="text-xs font-bold uppercase text-ink-muted">
                   Logs de Auditoria de Segurança
                 </span>
                 <button
                   type="button"
                   onClick={() => setShowLogs(false)}
-                  className="text-xs text-amber-400 hover:underline"
+                  className="text-xs text-amber-700 dark:text-amber-400 hover:underline"
                 >
                   ← Voltar aos dados
                 </button>
@@ -281,21 +281,21 @@ export const AccountSettingsModal: React.FC = () => {
                 {auditLogs.map((log) => (
                   <div
                     key={log.id}
-                    className="p-2.5 rounded-xl bg-stone-950 border border-stone-800 text-[11px]"
+                    className="p-2.5 rounded-xl bg-canvas border border-line-subtle text-[11px]"
                   >
                     <div className="flex justify-between items-center font-mono">
-                      <span className="font-bold text-amber-400">{log.action}</span>
+                      <span className="font-bold text-amber-700 dark:text-amber-400">{log.action}</span>
                       <span
-                        className={log.result === 'SUCCESS' ? 'text-emerald-400' : 'text-rose-400'}
+                        className={log.result === 'SUCCESS' ? 'text-emerald-700 dark:text-emerald-400' : 'text-rose-700 dark:text-rose-400'}
                       >
                         {log.result}
                       </span>
                     </div>
-                    <p className="text-stone-400 mt-0.5">
+                    <p className="text-ink-muted mt-0.5">
                       Id: {log.maskedIdentifier} · IP: {log.ip}
                     </p>
-                    {log.details && <p className="text-stone-300 mt-0.5">{log.details}</p>}
-                    <span className="text-[10px] text-stone-400 block mt-0.5">
+                    {log.details && <p className="text-ink-soft mt-0.5">{log.details}</p>}
+                    <span className="text-[10px] text-ink-muted block mt-0.5">
                       {log.timestamp}
                     </span>
                   </div>

@@ -39,11 +39,11 @@ export const StockModule: React.FC = () => {
   if (currentRole !== 'luthier') {
     return (
       <div className="p-8 max-w-md mx-auto text-center space-y-4">
-        <div className="w-16 h-16 rounded-3xl bg-rose-950/60 border border-rose-800 text-rose-400 flex items-center justify-center mx-auto shadow-xl">
+        <div className="w-16 h-16 rounded-3xl bg-rose-50 dark:bg-rose-950/60 border border-rose-300 dark:border-rose-800 text-rose-700 dark:text-rose-400 flex items-center justify-center mx-auto shadow-xl">
           <Package className="w-8 h-8" />
         </div>
-        <h2 className="text-lg font-bold text-white">Módulo de Estoque Restrito</h2>
-        <p className="text-xs text-stone-300 leading-relaxed">
+        <h2 className="text-lg font-bold text-ink-strong">Módulo de Estoque Restrito</h2>
+        <p className="text-xs text-ink-soft leading-relaxed">
           O controle de peças, madeiras e insumos é de acesso exclusivo do <strong>Luthier / Dono (Admin)</strong>.
           O perfil de Recepção possui acesso a Clientes, OS e Agenda.
         </p>
@@ -109,14 +109,14 @@ export const StockModule: React.FC = () => {
       {/* Header Search & QR Scanner */}
       <div className="flex items-center gap-2">
         <div className="flex-1 relative">
-          <Search className="w-4 h-4 text-stone-400 absolute left-3 top-1/2 -translate-y-1/2" />
+          <Search className="w-4 h-4 text-ink-muted absolute left-3 top-1/2 -translate-y-1/2" />
           <input
             type="text"
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
             aria-label="Buscar peça, corda, madeira ou SKU"
             placeholder="Buscar peça, corda, madeira ou SKU..."
-            className="w-full min-h-target pl-9 pr-3 py-2.5 bg-stone-900 border border-stone-500 rounded-xl text-base text-white placeholder-stone-400 focus:outline-none focus:border-amber-500"
+            className="w-full min-h-target pl-9 pr-3 py-2.5 bg-surface border border-line-strong rounded-xl text-base text-ink-strong placeholder-ink-muted focus:outline-none focus:border-amber-500"
           />
         </div>
 
@@ -133,14 +133,14 @@ export const StockModule: React.FC = () => {
 
       {/* Critical Stock Warning Alert */}
       {lowStockItems.length > 0 && (
-        <div className="p-3.5 rounded-2xl bg-rose-950/40 border border-rose-800/80 text-rose-200 flex items-center justify-between">
+        <div className="p-3.5 rounded-2xl bg-rose-50 dark:bg-rose-950/40 border border-rose-300 dark:border-rose-800/80 text-rose-900 dark:text-rose-200 flex items-center justify-between">
           <div className="flex items-center gap-2">
-            <AlertTriangle className="w-5 h-5 text-rose-400 shrink-0" />
+            <AlertTriangle className="w-5 h-5 text-rose-700 dark:text-rose-400 shrink-0" />
             <div>
-              <p className="text-xs font-bold text-white">
+              <p className="text-xs font-bold text-ink-strong">
                 {lowStockItems.length} produto(s) abaixo do estoque mínimo
               </p>
-              <p className="text-[11px] text-rose-300">
+              <p className="text-[11px] text-rose-800 dark:text-rose-300">
                 Necessário repor pedidos com distribuidores musicais.
               </p>
             </div>
@@ -152,7 +152,7 @@ export const StockModule: React.FC = () => {
               setSearchTerm('');
               setShowLowOnly(true);
             }}
-            className="min-h-target px-2 -mr-2 text-[11px] font-bold text-amber-400 hover:underline shrink-0"
+            className="min-h-target px-2 -mr-2 text-[11px] font-bold text-amber-700 dark:text-amber-400 hover:underline shrink-0"
           >
             Ver Itens
           </button>
@@ -178,8 +178,8 @@ export const StockModule: React.FC = () => {
               }}
               className={`min-h-11 px-3 rounded-xl text-xs font-semibold shrink-0 transition-all border ${
                 isActive
-                  ? 'bg-amber-950 border-amber-600 text-amber-200 shadow-sm'
-                  : 'bg-stone-900 border-stone-800 text-stone-400 hover:text-stone-200'
+                  ? 'bg-amber-50 dark:bg-amber-950 border-amber-600 text-amber-900 dark:text-amber-200 shadow-sm'
+                  : 'bg-surface border-line-subtle text-ink-muted hover:text-ink'
               }`}
             >
               {cat.label} <span className="font-mono ml-0.5">({count})</span>
@@ -193,7 +193,7 @@ export const StockModule: React.FC = () => {
           type="button"
           aria-pressed="true"
           onClick={() => setShowLowOnly(false)}
-          className="min-h-11 px-3 rounded-xl text-xs font-semibold border bg-rose-950 border-rose-700 text-rose-200 flex items-center gap-1.5"
+          className="min-h-11 px-3 rounded-xl text-xs font-semibold border bg-rose-50 dark:bg-rose-950 border-rose-300 dark:border-rose-700 text-rose-900 dark:text-rose-200 flex items-center gap-1.5"
         >
           Só estoque baixo
           <X className="w-3.5 h-3.5" aria-hidden="true" />
@@ -202,13 +202,13 @@ export const StockModule: React.FC = () => {
       )}
 
       {/* View Selector (Itens vs Movimentações) */}
-      <div role="tablist" aria-label="Seções do estoque" className="flex gap-1 bg-stone-900 p-1 rounded-xl border border-stone-800">
+      <div role="tablist" aria-label="Seções do estoque" className="flex gap-1 bg-surface p-1 rounded-xl border border-line-subtle">
         <button role="tab"
  aria-selected={activeTab === 'itens'}
           type="button"
           onClick={() => setActiveTab('itens')}
           className={`flex-1 min-h-target text-xs font-semibold rounded-lg transition-colors ${
-            activeTab === 'itens' ? 'bg-amber-950 text-amber-200 border border-amber-800' : 'text-stone-400'
+            activeTab === 'itens' ? 'bg-amber-50 dark:bg-amber-950 text-amber-900 dark:text-amber-200 border border-amber-300 dark:border-amber-800' : 'text-ink-muted'
           }`}
         >
           Catálogo de Itens ({filteredStock.length})
@@ -219,8 +219,8 @@ export const StockModule: React.FC = () => {
           onClick={() => setActiveTab('historico')}
           className={`flex-1 min-h-target text-xs font-semibold rounded-lg transition-colors ${
             activeTab === 'historico'
-              ? 'bg-amber-950 text-amber-200 border border-amber-800'
-              : 'text-stone-400'
+              ? 'bg-amber-50 dark:bg-amber-950 text-amber-900 dark:text-amber-200 border border-amber-300 dark:border-amber-800'
+              : 'text-ink-muted'
           }`}
         >
           Histórico de Baixas ({stockMovements.length})
@@ -236,49 +236,49 @@ export const StockModule: React.FC = () => {
             return (
               <div
                 key={item.id}
-                className={`p-3.5 rounded-2xl bg-stone-900 border transition-all shadow-md space-y-2 ${
-                  isLow ? 'border-rose-700/80 bg-rose-950/20' : 'border-stone-800'
+                className={`p-3.5 rounded-2xl bg-surface border transition-all shadow-md space-y-2 ${
+                  isLow ? 'border-rose-300 dark:border-rose-700/80 bg-rose-50 dark:bg-rose-950/20' : 'border-line-subtle'
                 }`}
               >
                 <div className="flex items-start justify-between gap-2">
                   <div className="min-w-0">
                     <div className="flex items-center gap-2">
-                      <span className="font-bold text-xs text-white truncate">
+                      <span className="font-bold text-xs text-ink-strong truncate">
                         {item.name}
                       </span>
                       {isLow && (
-                        <span className="px-1.5 py-0.5 rounded bg-rose-950 text-rose-300 border border-rose-800 text-[10px] font-bold uppercase shrink-0">
+                        <span className="px-1.5 py-0.5 rounded bg-rose-50 dark:bg-rose-950 text-rose-800 dark:text-rose-300 border border-rose-300 dark:border-rose-800 text-[10px] font-bold uppercase shrink-0">
                           Estoque Baixo
                         </span>
                       )}
                     </div>
-                    <p className="text-[11px] text-stone-400 mt-0.5">
+                    <p className="text-[11px] text-ink-muted mt-0.5">
                       {item.brand} · {item.location} · SKU: <span className="font-mono">{item.sku}</span>
                     </p>
                   </div>
 
                   <div className="text-right shrink-0">
-                    <span className="font-mono text-xs font-bold text-amber-400">
+                    <span className="font-mono text-xs font-bold text-amber-700 dark:text-amber-400">
                       {formatBRL(item.salePrice)}
                     </span>
-                    <span className="text-[10px] text-stone-400 block">
+                    <span className="text-[10px] text-ink-muted block">
                       Custo: {formatBRL(item.costPrice)}
                     </span>
                   </div>
                 </div>
 
                 {/* Stock Level & Thumb Touch Stepper */}
-                <div className="pt-2 border-t border-stone-800/80 flex items-center justify-between">
+                <div className="pt-2 border-t border-line-subtle/80 flex items-center justify-between">
                   <div className="text-xs">
-                    <span className="text-stone-400">Em estoque: </span>
+                    <span className="text-ink-muted">Em estoque: </span>
                     <span
                       className={`font-mono font-bold text-sm ${
-                        isLow ? 'text-rose-400' : 'text-emerald-400'
+                        isLow ? 'text-rose-700 dark:text-rose-400' : 'text-emerald-700 dark:text-emerald-400'
                       }`}
                     >
                       {item.currentQuantity} {item.unit}
                     </span>
-                    <span className="text-[10px] text-stone-400 ml-1">
+                    <span className="text-[10px] text-ink-muted ml-1">
                       (mínimo: {item.minQuantity})
                     </span>
                   </div>
@@ -314,25 +314,25 @@ export const StockModule: React.FC = () => {
           {stockMovements.map((mov) => (
             <div
               key={mov.id}
-              className="p-3 rounded-xl bg-stone-900 border border-stone-800 flex items-center justify-between"
+              className="p-3 rounded-xl bg-surface border border-line-subtle flex items-center justify-between"
             >
               <div className="min-w-0 pr-2">
                 <div className="flex items-center gap-2">
                   {mov.type === 'entrada' ? (
-                    <TrendingUp className="w-4 h-4 text-emerald-400 shrink-0" />
+                    <TrendingUp className="w-4 h-4 text-emerald-700 dark:text-emerald-400 shrink-0" />
                   ) : (
-                    <TrendingDown className="w-4 h-4 text-rose-400 shrink-0" />
+                    <TrendingDown className="w-4 h-4 text-rose-700 dark:text-rose-400 shrink-0" />
                   )}
-                  <p className="text-xs font-bold text-white truncate">
+                  <p className="text-xs font-bold text-ink-strong truncate">
                     {mov.stockItemName}
                   </p>
                 </div>
-                <p className="text-[11px] text-stone-400 mt-0.5">{mov.reason}</p>
-                <span className="text-[10px] text-stone-400">{formatDateTime(mov.date)}</span>
+                <p className="text-[11px] text-ink-muted mt-0.5">{mov.reason}</p>
+                <span className="text-[10px] text-ink-muted">{formatDateTime(mov.date)}</span>
               </div>
               <span
                 className={`font-mono text-xs font-bold shrink-0 ${
-                  mov.type === 'entrada' ? 'text-emerald-400' : 'text-rose-400'
+                  mov.type === 'entrada' ? 'text-emerald-700 dark:text-emerald-400' : 'text-rose-700 dark:text-rose-400'
                 }`}
               >
                 {mov.type === 'entrada' ? '+' : '-'}

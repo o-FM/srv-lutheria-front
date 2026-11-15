@@ -117,10 +117,10 @@ export const MoreModule: React.FC = () => {
       {/* Section Header with role context */}
       <div className="flex items-center justify-between px-1">
         <div>
-          <h2 className="text-sm font-bold text-white">
+          <h2 className="text-sm font-bold text-ink-strong">
             {currentRole === 'luthier' ? 'Central de Gestão & Oficina (Admin)' : 'Recepção · Prazos & Mensagens'}
           </h2>
-          <p className="text-[11px] text-stone-400">
+          <p className="text-[11px] text-ink-muted">
             {currentRole === 'luthier'
               ? 'Acesso total a relatórios financeiros, agenda, avisos e configurações'
               : 'Agenda de entregas e modelos de notificação para o balcão'}
@@ -128,15 +128,15 @@ export const MoreModule: React.FC = () => {
         </div>
         <span className={`text-[10px] font-bold px-2 py-0.5 rounded uppercase tracking-wider ${
           currentRole === 'luthier'
-            ? 'bg-amber-950 text-amber-300 border border-amber-800'
-            : 'bg-sky-950 text-sky-300 border border-sky-800'
+            ? 'bg-amber-50 dark:bg-amber-950 text-amber-800 dark:text-amber-300 border border-amber-300 dark:border-amber-800'
+            : 'bg-sky-50 dark:bg-sky-950 text-sky-800 dark:text-sky-300 border border-sky-300 dark:border-sky-800'
         }`}>
           {currentRole === 'luthier' ? 'Admin' : 'Balcão'}
         </span>
       </div>
 
       {/* Sub-navigation tabs */}
-      <div role="tablist" aria-label="Seções de Mais" className={`grid gap-1.5 bg-stone-900 p-1 rounded-2xl border border-stone-800 ${
+      <div role="tablist" aria-label="Seções de Mais" className={`grid gap-1.5 bg-surface p-1 rounded-2xl border border-line-subtle ${
         navItems.length === 2 ? 'grid-cols-2' : 'grid-cols-4'
       }`}>
         {navItems.map((item) => {
@@ -153,8 +153,8 @@ export const MoreModule: React.FC = () => {
               }}
               className={`py-2 px-1 rounded-xl text-xs font-semibold flex flex-col items-center gap-1 transition-all ${
                 isActive
-                  ? 'bg-amber-950 text-amber-200 border border-amber-800/80 shadow-sm'
-                  : 'text-stone-400 hover:text-stone-200'
+                  ? 'bg-amber-50 dark:bg-amber-950 text-amber-900 dark:text-amber-200 border border-amber-300 dark:border-amber-800/80 shadow-sm'
+                  : 'text-ink-muted hover:text-ink'
               }`}
             >
               <Icon className="w-4 h-4" />
@@ -168,7 +168,7 @@ export const MoreModule: React.FC = () => {
       {activeSubSection === 'agenda' && (
         <div className="space-y-3 animate-in fade-in">
           <div className="flex items-center justify-between">
-            <span className="text-[11px] font-bold text-stone-400 uppercase tracking-wider">
+            <span className="text-[11px] font-bold text-ink-muted uppercase tracking-wider">
               Prazos de Entrega e Retiradas
             </span>
             <div className="flex gap-1">
@@ -181,7 +181,7 @@ export const MoreModule: React.FC = () => {
                   className={`min-h-11 px-3 rounded-lg text-xs font-semibold capitalize border ${
                     agendaFilter === f
                       ? 'bg-amber-600 text-stone-950 border-amber-500'
-                      : 'bg-stone-900 border-stone-800 text-stone-400'
+                      : 'bg-surface border-line-subtle text-ink-muted'
                   }`}
                 >
                   {AGENDA_FILTER_LABEL[f]}
@@ -192,7 +192,7 @@ export const MoreModule: React.FC = () => {
 
           <div className="space-y-2.5">
             {agenda.length === 0 && (
-              <p className="p-4 text-center text-sm text-stone-400">Nenhuma OS com prazo nesse período.</p>
+              <p className="p-4 text-center text-sm text-ink-muted">Nenhuma OS com prazo nesse período.</p>
             )}
             {agenda.map((ord) => {
               const isOverdue = ord.estimatedDeliveryDate < today;
@@ -205,10 +205,10 @@ export const MoreModule: React.FC = () => {
                     triggerHaptic();
                     setActiveOrderId(ord.id);
                   }}
-                  className="w-full text-left p-3.5 rounded-2xl bg-stone-900 border border-stone-800 hover:border-amber-600/60 cursor-pointer flex items-center justify-between gap-3 shadow-md transition-all"
+                  className="w-full text-left p-3.5 rounded-2xl bg-surface border border-line-subtle hover:border-amber-600/60 cursor-pointer flex items-center justify-between gap-3 shadow-md transition-all"
                 >
                   <div className="flex items-center gap-3 min-w-0">
-                    <div className="w-10 h-10 rounded-xl bg-amber-950 text-amber-400 border border-amber-800 flex flex-col items-center justify-center shrink-0">
+                    <div className="w-10 h-10 rounded-xl bg-amber-50 dark:bg-amber-950 text-amber-700 dark:text-amber-400 border border-amber-300 dark:border-amber-800 flex flex-col items-center justify-center shrink-0">
                       <span className="text-[10px] font-bold uppercase leading-none">
                         {shortMonth(ord.estimatedDeliveryDate)}
                       </span>
@@ -219,14 +219,14 @@ export const MoreModule: React.FC = () => {
 
                     <div className="min-w-0">
                       <div className="flex items-center gap-2">
-                        <span className="font-bold text-xs text-white truncate">
+                        <span className="font-bold text-xs text-ink-strong truncate">
                           {inst?.brand} {inst?.model}
                         </span>
-                        <span className="font-mono text-[10px] text-amber-400">
+                        <span className="font-mono text-[10px] text-amber-700 dark:text-amber-400">
                           OS #{ord.orderNumber}
                         </span>
                       </div>
-                      <p className="text-[11px] text-stone-400 truncate mt-0.5">
+                      <p className="text-[11px] text-ink-muted truncate mt-0.5">
                         {client?.name} · {ord.reportedIssue}
                       </p>
                     </div>
@@ -235,7 +235,7 @@ export const MoreModule: React.FC = () => {
                   <div className="flex flex-col items-end gap-1 shrink-0">
                     <StatusBadge status={ord.status} />
                     {isOverdue && (
-                      <span className="text-[11px] font-bold text-rose-300">Atrasada</span>
+                      <span className="text-[11px] font-bold text-rose-800 dark:text-rose-300">Atrasada</span>
                     )}
                   </div>
                 </button>
@@ -249,29 +249,29 @@ export const MoreModule: React.FC = () => {
       {activeSubSection === 'financeiro' && (
         <div className="space-y-4 animate-in fade-in">
           {/* Revenue Card */}
-          <div className="p-4 rounded-3xl bg-stone-900 border border-stone-800 shadow-xl space-y-3">
-            <span className="text-[11px] font-bold text-stone-400 uppercase tracking-wider block">
+          <div className="p-4 rounded-3xl bg-surface border border-line-subtle shadow-xl space-y-3">
+            <span className="text-[11px] font-bold text-ink-muted uppercase tracking-wider block">
               Receitas Realizadas (Mês Atual)
             </span>
             <div className="flex items-baseline gap-2">
-              <span className="text-2xl sm:text-3xl font-black font-mono text-white">
+              <span className="text-2xl sm:text-3xl font-black font-mono text-ink-strong">
                 {formatBRL(month.total)}
               </span>
-              <span className="text-xs text-stone-400">
+              <span className="text-xs text-ink-muted">
                 {month.count} pagamento{month.count === 1 ? '' : 's'} no mês
               </span>
             </div>
 
-            <div className="grid grid-cols-2 gap-2 pt-2 border-t border-stone-800 text-xs">
+            <div className="grid grid-cols-2 gap-2 pt-2 border-t border-line-subtle text-xs">
               <div>
-                <span className="text-[10px] text-stone-400 block">Ticket médio por pagamento</span>
-                <span className="font-mono font-bold text-stone-200">
+                <span className="text-[10px] text-ink-muted block">Ticket médio por pagamento</span>
+                <span className="font-mono font-bold text-ink">
                   {month.count ? formatBRL(month.averageTicket) : '—'}
                 </span>
               </div>
               <div>
-                <span className="text-[10px] text-stone-400 block">Forma Mais Usada</span>
-                <span className="font-bold text-amber-400">
+                <span className="text-[10px] text-ink-muted block">Forma Mais Usada</span>
+                <span className="font-bold text-amber-700 dark:text-amber-400">
                   {month.topMethod
                     ? `${PAYMENT_METHOD_LABEL[month.topMethod.method]} (${month.topMethod.share}%)`
                     : '—'}
@@ -282,33 +282,33 @@ export const MoreModule: React.FC = () => {
 
           {/* Payments List */}
           <div className="space-y-2">
-            <span className="text-xs font-bold uppercase tracking-wider text-stone-400 block">
+            <span className="text-xs font-bold uppercase tracking-wider text-ink-muted block">
               Últimos Pagamentos Recebidos
             </span>
             <div className="space-y-2">
               {payments.map((p) => (
                 <div
                   key={p.id}
-                  className="p-3.5 rounded-2xl bg-stone-900 border border-stone-800 flex items-center justify-between"
+                  className="p-3.5 rounded-2xl bg-surface border border-line-subtle flex items-center justify-between"
                 >
                   <div>
                     <div className="flex items-center gap-2">
-                      <span className="text-xs font-bold text-white">{p.clientName}</span>
-                      <span className="font-mono text-[10px] text-stone-400">
+                      <span className="text-xs font-bold text-ink-strong">{p.clientName}</span>
+                      <span className="font-mono text-[10px] text-ink-muted">
                         {p.receiptNumber}
                       </span>
                     </div>
-                    <p className="text-[11px] text-stone-400 mt-0.5">
+                    <p className="text-[11px] text-ink-muted mt-0.5">
                       {p.instrumentDescription} · OS #{p.orderNumber}
                     </p>
-                    <span className="text-[10px] text-stone-400">{formatDateTime(p.date)}</span>
+                    <span className="text-[10px] text-ink-muted">{formatDateTime(p.date)}</span>
                   </div>
 
                   <div className="text-right">
-                    <span className="font-mono text-sm font-black text-emerald-400">
+                    <span className="font-mono text-sm font-black text-emerald-700 dark:text-emerald-400">
                       {formatBRL(p.amount)}
                     </span>
-                    <span className="text-[10px] uppercase font-bold text-stone-400 block mt-0.5">
+                    <span className="text-[10px] uppercase font-bold text-ink-muted block mt-0.5">
                       {PAYMENT_METHOD_LABEL[p.method]}
                     </span>
                   </div>
@@ -327,7 +327,7 @@ export const MoreModule: React.FC = () => {
             <SelectField label="Selecione a Ordem de Serviço para Notificar:"
               value={selectedTemplateOrder}
               onChange={(e) => setSelectedTemplateOrder(e.target.value)}
-              className="w-full px-3 py-2.5 rounded-xl bg-stone-900 border border-stone-800 text-xs text-white"
+              className="w-full px-3 py-2.5 rounded-xl bg-surface border border-line-subtle text-xs text-ink-strong"
             >
               {orders.map((ord) => {
                 const c = clients.find((cl) => cl.id === ord.clientId);
@@ -364,14 +364,14 @@ export const MoreModule: React.FC = () => {
               return (
                 <div
                   key={tmpl.id}
-                  className="p-3.5 rounded-2xl bg-stone-900 border border-stone-800 space-y-2.5"
+                  className="p-3.5 rounded-2xl bg-surface border border-line-subtle space-y-2.5"
                 >
                   <div>
-                    <h4 className="text-xs font-bold text-white">{tmpl.title}</h4>
-                    <p className="text-[11px] text-stone-400">{tmpl.desc}</p>
+                    <h4 className="text-xs font-bold text-ink-strong">{tmpl.title}</h4>
+                    <p className="text-[11px] text-ink-muted">{tmpl.desc}</p>
                   </div>
 
-                  <div className="p-2.5 rounded-xl bg-stone-950 border border-stone-800 font-mono text-[11px] text-stone-300 whitespace-pre-line">
+                  <div className="p-2.5 rounded-xl bg-canvas border border-line-subtle font-mono text-[11px] text-ink-soft whitespace-pre-line">
                     {text}
                   </div>
 
@@ -379,7 +379,7 @@ export const MoreModule: React.FC = () => {
                     <button
                       type="button"
                       onClick={() => handleCopyText(text)}
-                      className="flex-1 py-2 px-3 rounded-xl bg-stone-800 hover:bg-stone-700 text-stone-200 text-xs font-semibold"
+                      className="flex-1 py-2 px-3 rounded-xl bg-surface-2 hover:bg-surface-3 text-ink text-xs font-semibold"
                     >
                       Copiar Texto
                     </button>
@@ -402,34 +402,34 @@ export const MoreModule: React.FC = () => {
       {/* 4. CONFIGURAÇÕES MODULE */}
       {activeSubSection === 'config' && (
         <div className="space-y-4 animate-in fade-in">
-          <div className="p-4 rounded-3xl bg-stone-900 border border-stone-800 space-y-3">
-            <h3 className="font-bold text-sm text-white">Dados da Oficina</h3>
-            <div className="space-y-2 text-xs text-stone-300">
+          <div className="p-4 rounded-3xl bg-surface border border-line-subtle space-y-3">
+            <h3 className="font-bold text-sm text-ink-strong">Dados da Oficina</h3>
+            <div className="space-y-2 text-xs text-ink-soft">
               <p>
-                <strong className="text-stone-400">Nome:</strong> Luthieria Artesanal & Oficina de Cordas
+                <strong className="text-ink-muted">Nome:</strong> Luthieria Artesanal & Oficina de Cordas
               </p>
               <p>
-                <strong className="text-stone-400">Responsável Técnico:</strong> Armando Luthier (20 anos de bancada)
+                <strong className="text-ink-muted">Responsável Técnico:</strong> Armando Luthier (20 anos de bancada)
               </p>
               <p>
-                <strong className="text-stone-400">Endereço:</strong> Rua Harmonia, Pinheiros - São Paulo, SP
+                <strong className="text-ink-muted">Endereço:</strong> Rua Harmonia, Pinheiros - São Paulo, SP
               </p>
               <p>
-                <strong className="text-stone-400">Armazenamento:</strong> Neste aparelho (localStorage); sincronização com servidor ainda não implementada
+                <strong className="text-ink-muted">Armazenamento:</strong> Neste aparelho (localStorage); sincronização com servidor ainda não implementada
               </p>
             </div>
           </div>
 
-          <div className="p-4 rounded-3xl bg-stone-900 border border-stone-800 space-y-2">
-            <h3 className="font-bold text-sm text-white">Demonstração & Testes</h3>
-            <p className="text-xs text-stone-400">
+          <div className="p-4 rounded-3xl bg-surface border border-line-subtle space-y-2">
+            <h3 className="font-bold text-sm text-ink-strong">Demonstração & Testes</h3>
+            <p className="text-xs text-ink-muted">
               Caso queira reiniciar o banco de dados com os dados padrão originais:
             </p>
             {permissions.canResetDemoData && (
             <button
               type="button"
               onClick={() => void confirmAndReset()}
-              className="py-2.5 px-4 rounded-xl bg-stone-800 hover:bg-stone-700 text-amber-400 text-xs font-bold flex items-center gap-1.5"
+              className="py-2.5 px-4 rounded-xl bg-surface-2 hover:bg-surface-3 text-amber-700 dark:text-amber-400 text-xs font-bold flex items-center gap-1.5"
             >
               <RotateCcw className="w-4 h-4" />
               Restaurar Dados Iniciais

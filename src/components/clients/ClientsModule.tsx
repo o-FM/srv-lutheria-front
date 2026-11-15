@@ -150,14 +150,14 @@ export const ClientsModule: React.FC = () => {
       {/* Header with Search and New Client */}
       <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-2.5">
         <div className="flex-1 relative">
-          <Search className="w-4 h-4 text-stone-400 absolute left-3 top-1/2 -translate-y-1/2" />
+          <Search className="w-4 h-4 text-ink-muted absolute left-3 top-1/2 -translate-y-1/2" />
           <input
             type="text"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             aria-label="Buscar cliente por nome, telefone ou CPF"
             placeholder="Buscar por nome, telefone ou CPF..."
-            className="w-full min-h-target pl-9 pr-3 py-2.5 bg-stone-900 border border-stone-500 rounded-xl text-base text-white placeholder-stone-400 focus:outline-none focus:border-amber-500"
+            className="w-full min-h-target pl-9 pr-3 py-2.5 bg-surface border border-line-strong rounded-xl text-base text-ink-strong placeholder-ink-muted focus:outline-none focus:border-amber-500"
           />
         </div>
         <button
@@ -174,7 +174,7 @@ export const ClientsModule: React.FC = () => {
       {!selectedClientId ? (
         <div className="space-y-3">
           <div className="flex items-center justify-between">
-            <span className="text-[11px] font-bold text-stone-400 uppercase tracking-wider">
+            <span className="text-[11px] font-bold text-ink-muted uppercase tracking-wider">
               Clientes Cadastrados ({filteredClients.length})
             </span>
           </div>
@@ -187,7 +187,7 @@ export const ClientsModule: React.FC = () => {
               return (
                 <div
                   key={client.id}
-                  className="p-3.5 rounded-2xl bg-stone-900 border border-stone-800 hover:border-stone-700 transition-all shadow-md flex items-center justify-between gap-3"
+                  className="p-3.5 rounded-2xl bg-surface border border-line-subtle hover:border-line transition-all shadow-md flex items-center justify-between gap-3"
                 >
                   <button type="button"
                     onClick={() => {
@@ -196,7 +196,7 @@ export const ClientsModule: React.FC = () => {
                     }}
                     className="w-full text-left flex items-center gap-3 min-w-0 cursor-pointer flex-1"
                   >
-                    <div className="w-11 h-11 rounded-full bg-stone-950 border border-stone-800 overflow-hidden flex items-center justify-center shrink-0 text-amber-500 font-bold">
+                    <div className="w-11 h-11 rounded-full bg-canvas border border-line-subtle overflow-hidden flex items-center justify-center shrink-0 text-amber-700 dark:text-amber-500 font-bold">
                       {client.avatarUrl ? (
                         <img
                           src={client.avatarUrl}
@@ -209,11 +209,11 @@ export const ClientsModule: React.FC = () => {
                     </div>
 
                     <div className="min-w-0">
-                      <h3 className="font-bold text-xs text-white truncate">{client.name}</h3>
-                      <p className="text-[11px] text-stone-400 truncate mt-0.5">
+                      <h3 className="font-bold text-xs text-ink-strong truncate">{client.name}</h3>
+                      <p className="text-[11px] text-ink-muted truncate mt-0.5">
                         {client.phone} · {client.address || 'São Paulo'}
                       </p>
-                      <p className="text-[10px] text-amber-400/90 font-medium mt-0.5">
+                      <p className="text-[10px] text-amber-700 dark:text-amber-400/90 font-medium mt-0.5">
                         {insts.length} instrumento(s) · {osCount} OS no histórico
                       </p>
                     </div>
@@ -263,7 +263,7 @@ export const ClientsModule: React.FC = () => {
               <button
                 type="button"
                 onClick={() => setSelectedClientId(null)}
-                className="text-xs font-semibold text-amber-400 hover:text-amber-300 flex items-center gap-1"
+                className="text-xs font-semibold text-amber-700 dark:text-amber-400 hover:text-amber-800 dark:hover:text-amber-300 flex items-center gap-1"
               >
                 ← Voltar para lista de clientes
               </button>
@@ -275,7 +275,7 @@ export const ClientsModule: React.FC = () => {
                       showToast({ title: 'Cliente sem telefone cadastrado', type: 'warning' });
                     }
                   }}
-                  className="flex items-center gap-1 px-3 py-1.5 rounded-xl bg-emerald-950 text-emerald-300 border border-emerald-800 text-xs font-semibold"
+                  className="flex items-center gap-1 px-3 py-1.5 rounded-xl bg-emerald-50 dark:bg-emerald-950 text-emerald-800 dark:text-emerald-300 border border-emerald-300 dark:border-emerald-800 text-xs font-semibold"
                 >
                   <MessageCircle className="w-3.5 h-3.5" />
                   WhatsApp
@@ -286,7 +286,7 @@ export const ClientsModule: React.FC = () => {
                     const clean = selectedClient.phone.replace(/\D/g, '');
                     window.location.href = `tel:${clean}`;
                   }}
-                  className="flex items-center gap-1 px-3 py-1.5 rounded-xl bg-stone-800 text-stone-200 text-xs font-semibold"
+                  className="flex items-center gap-1 px-3 py-1.5 rounded-xl bg-surface-2 text-ink text-xs font-semibold"
                 >
                   <Phone className="w-3.5 h-3.5" />
                   Ligar
@@ -295,10 +295,10 @@ export const ClientsModule: React.FC = () => {
             </div>
 
             {/* Profile Card */}
-            <div className="p-4 rounded-3xl bg-stone-900 border border-stone-800 shadow-xl space-y-3">
+            <div className="p-4 rounded-3xl bg-surface border border-line-subtle shadow-xl space-y-3">
               <div className="flex items-start justify-between">
                 <div className="flex items-center gap-3">
-                  <div className="w-14 h-14 rounded-full bg-stone-950 border border-stone-800 overflow-hidden flex items-center justify-center text-amber-500 font-bold text-xl">
+                  <div className="w-14 h-14 rounded-full bg-canvas border border-line-subtle overflow-hidden flex items-center justify-center text-amber-700 dark:text-amber-500 font-bold text-xl">
                     {selectedClient.avatarUrl ? (
                       <img
                         src={selectedClient.avatarUrl}
@@ -310,10 +310,10 @@ export const ClientsModule: React.FC = () => {
                     )}
                   </div>
                   <div>
-                    <h2 className="text-base font-black text-white">{selectedClient.name}</h2>
-                    <p className="text-xs text-stone-400">{selectedClient.email}</p>
+                    <h2 className="text-base font-black text-ink-strong">{selectedClient.name}</h2>
+                    <p className="text-xs text-ink-muted">{selectedClient.email}</p>
                     {selectedClient.cpf && (
-                      <p className="text-[11px] text-stone-400 font-mono mt-0.5">
+                      <p className="text-[11px] text-ink-muted font-mono mt-0.5">
                         CPF: {maskCpf(selectedClient.cpf)}
                       </p>
                     )}
@@ -322,8 +322,8 @@ export const ClientsModule: React.FC = () => {
               </div>
 
               {selectedClient.notes && (
-                <div className="p-2.5 rounded-xl bg-stone-950/70 border border-stone-800 text-xs text-stone-300">
-                  <span className="text-[10px] uppercase font-bold text-amber-400 block mb-0.5">
+                <div className="p-2.5 rounded-xl bg-canvas/70 border border-line-subtle text-xs text-ink-soft">
+                  <span className="text-[10px] uppercase font-bold text-amber-700 dark:text-amber-400 block mb-0.5">
                     Preferências do Músico:
                   </span>
                   {selectedClient.notes}
@@ -334,13 +334,13 @@ export const ClientsModule: React.FC = () => {
             {/* Client Instruments Section */}
             <div className="space-y-2.5">
               <div className="flex items-center justify-between">
-                <span className="text-xs font-bold uppercase tracking-wider text-stone-400">
+                <span className="text-xs font-bold uppercase tracking-wider text-ink-muted">
                   Instrumentos Registrados ({clientInstruments.length})
                 </span>
                 <button
                   type="button"
                   onClick={() => setIsNewInstOpen(true)}
-                  className="text-xs text-amber-400 hover:text-amber-300 font-semibold flex items-center gap-1"
+                  className="text-xs text-amber-700 dark:text-amber-400 hover:text-amber-800 dark:hover:text-amber-300 font-semibold flex items-center gap-1"
                 >
                   <Plus className="w-3.5 h-3.5" />
                   Adicionar Instrumento
@@ -350,30 +350,30 @@ export const ClientsModule: React.FC = () => {
               {clientInstruments.map((inst) => (
                 <div
                   key={inst.id}
-                  className="p-3.5 rounded-2xl bg-stone-900 border border-stone-800 space-y-2"
+                  className="p-3.5 rounded-2xl bg-surface border border-line-subtle space-y-2"
                 >
                   <div className="flex justify-between items-start">
                     <div>
-                      <h4 className="font-bold text-xs text-white">
+                      <h4 className="font-bold text-xs text-ink-strong">
                         {inst.brand} {inst.model}
                       </h4>
-                      <p className="text-[11px] text-stone-400 capitalize">
+                      <p className="text-[11px] text-ink-muted capitalize">
                         {INSTRUMENT_TYPE_LABEL[inst.type]} · {inst.year || 'Ano N/I'} · {inst.finishColor || 'Acabamento Original'}
                       </p>
                     </div>
                     {inst.serialNumber && (
-                      <span className="font-mono text-[10px] text-amber-400 bg-stone-950 px-2 py-0.5 rounded border border-stone-800">
+                      <span className="font-mono text-[10px] text-amber-700 dark:text-amber-400 bg-canvas px-2 py-0.5 rounded border border-line-subtle">
                         S/N: {inst.serialNumber}
                       </span>
                     )}
                   </div>
 
-                  <div className="grid grid-cols-2 gap-2 text-[11px] text-stone-300 pt-1 border-t border-stone-800">
+                  <div className="grid grid-cols-2 gap-2 text-[11px] text-ink-soft pt-1 border-t border-line-subtle">
                     <div>
-                      <span className="text-stone-400">Calibre:</span> {inst.stringsGauge || 'Padrão'}
+                      <span className="text-ink-muted">Calibre:</span> {inst.stringsGauge || 'Padrão'}
                     </div>
                     <div>
-                      <span className="text-stone-400">Afinação:</span> {inst.tuningPreference || 'E Standard'}
+                      <span className="text-ink-muted">Afinação:</span> {inst.tuningPreference || 'E Standard'}
                     </div>
                   </div>
                 </div>
@@ -383,7 +383,7 @@ export const ClientsModule: React.FC = () => {
             {/* Client OS History Section */}
             <div className="space-y-2.5">
               <div className="flex items-center justify-between">
-                <span className="text-xs font-bold uppercase tracking-wider text-stone-400">
+                <span className="text-xs font-bold uppercase tracking-wider text-ink-muted">
                   Histórico de Serviços ({clientOrders.length})
                 </span>
                 <button
@@ -392,7 +392,7 @@ export const ClientsModule: React.FC = () => {
                     triggerHaptic();
                     openNewOrderWizard(selectedClient.id);
                   }}
-                  className="text-xs text-amber-400 hover:text-amber-300 font-semibold flex items-center gap-1"
+                  className="text-xs text-amber-700 dark:text-amber-400 hover:text-amber-800 dark:hover:text-amber-300 font-semibold flex items-center gap-1"
                 >
                   <Plus className="w-3.5 h-3.5" />
                   Abrir Nova OS
@@ -406,18 +406,18 @@ export const ClientsModule: React.FC = () => {
                     triggerHaptic();
                     setActiveOrderId(ord.id);
                   }}
-                  className="w-full text-left p-3 rounded-xl bg-stone-900 border border-stone-800 hover:border-amber-600/60 cursor-pointer flex items-center justify-between"
+                  className="w-full text-left p-3 rounded-xl bg-surface border border-line-subtle hover:border-amber-600/60 cursor-pointer flex items-center justify-between"
                 >
                   <div>
                     <div className="flex items-center gap-2">
-                      <span className="font-mono text-xs font-bold text-amber-400">
+                      <span className="font-mono text-xs font-bold text-amber-700 dark:text-amber-400">
                         OS #{ord.orderNumber}
                       </span>
-                      <span className="text-xs text-white font-semibold">
+                      <span className="text-xs text-ink-strong font-semibold">
                         {ord.reportedIssue}
                       </span>
                     </div>
-                    <p className="text-[11px] text-stone-400 mt-0.5">
+                    <p className="text-[11px] text-ink-muted mt-0.5">
                       Entrada: {formatShortDate(ord.entryDate)} · Total: {formatBRL(ord.totalAmount)}
                     </p>
                   </div>
@@ -495,11 +495,11 @@ export const ClientsModule: React.FC = () => {
               />
             </div>
 
-            <div className="flex gap-2 pt-2 border-t border-stone-800">
+            <div className="flex gap-2 pt-2 border-t border-line-subtle">
               <button
                 type="button"
                 onClick={() => setIsNewClientOpen(false)}
-                className="flex-1 min-h-target rounded-xl bg-stone-800 text-xs font-semibold text-stone-300"
+                className="flex-1 min-h-target rounded-xl bg-surface-2 text-xs font-semibold text-ink-soft"
               >
                 Cancelar
               </button>
@@ -525,7 +525,7 @@ export const ClientsModule: React.FC = () => {
               <SelectField label="Tipo"
                 value={instType}
                 onChange={(e) => setInstType(e.target.value as any)}
-                className="w-full px-3 py-2 bg-stone-950 border border-stone-700 rounded-xl text-xs text-white"
+                className="w-full px-3 py-2 bg-canvas border border-line rounded-xl text-xs text-ink-strong"
               >
                 <option value="guitarra">Guitarra</option>
                 <option value="violao_aco">Violão de Aço</option>
@@ -578,11 +578,11 @@ export const ClientsModule: React.FC = () => {
               </div>
             </div>
 
-            <div className="flex gap-2 pt-2 border-t border-stone-800">
+            <div className="flex gap-2 pt-2 border-t border-line-subtle">
               <button
                 type="button"
                 onClick={() => setIsNewInstOpen(false)}
-                className="flex-1 min-h-target rounded-xl bg-stone-800 text-xs font-semibold text-stone-300"
+                className="flex-1 min-h-target rounded-xl bg-surface-2 text-xs font-semibold text-ink-soft"
               >
                 Cancelar
               </button>

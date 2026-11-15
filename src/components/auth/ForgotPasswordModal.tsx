@@ -48,7 +48,7 @@ export const ForgotPasswordModal: React.FC = () => {
       onClose={closeForgot}
       title={
         <span className="flex items-center gap-2">
-          <KeyRound className="w-4 h-4 text-amber-500" aria-hidden="true" />
+          <KeyRound className="w-4 h-4 text-amber-700 dark:text-amber-500" aria-hidden="true" />
           Recuperação de Senha
         </span>
       }
@@ -57,30 +57,30 @@ export const ForgotPasswordModal: React.FC = () => {
         <div className="p-4 space-y-3.5">
           {successMsg ? (
             <div className="space-y-3 py-2 text-center">
-              <div className="w-12 h-12 rounded-full bg-emerald-950 border border-emerald-800 text-emerald-400 flex items-center justify-center mx-auto">
+              <div className="w-12 h-12 rounded-full bg-emerald-50 dark:bg-emerald-950 border border-emerald-300 dark:border-emerald-800 text-emerald-700 dark:text-emerald-400 flex items-center justify-center mx-auto">
                 <CheckCircle2 className="w-6 h-6" />
               </div>
-              <p className="text-xs text-stone-200 leading-relaxed">{successMsg}</p>
+              <p className="text-xs text-ink leading-relaxed">{successMsg}</p>
               <button
                 type="button"
                 onClick={() => {
                   setIsForgotPasswordOpen(false);
                   setSuccessMsg(null);
                 }}
-                className="w-full min-h-target rounded-xl bg-stone-800 hover:bg-stone-700 text-xs font-semibold text-white mt-2"
+                className="w-full min-h-target rounded-xl bg-surface-2 hover:bg-surface-3 text-xs font-semibold text-ink-strong mt-2"
               >
                 Voltar para o Login
               </button>
             </div>
           ) : (
             <form onSubmit={handleSubmit} className="space-y-3">
-              <p className="text-xs text-stone-300">
+              <p className="text-xs text-ink-soft">
                 Digite seu e-mail ou CPF cadastrado. Enviaremos um link de uso único com expiração em 15 minutos.
               </p>
 
               {errorMsg && (
-                <div className="p-2.5 rounded-xl bg-rose-950/70 border border-rose-800 text-rose-200 text-xs flex items-center gap-2">
-                  <AlertCircle className="w-4 h-4 text-rose-400 shrink-0" />
+                <div className="p-2.5 rounded-xl bg-rose-50 dark:bg-rose-950/70 border border-rose-300 dark:border-rose-800 text-rose-900 dark:text-rose-200 text-xs flex items-center gap-2">
+                  <AlertCircle className="w-4 h-4 text-rose-700 dark:text-rose-400 shrink-0" />
                   <span>{errorMsg}</span>
                 </div>
               )}
@@ -104,7 +104,7 @@ export const ForgotPasswordModal: React.FC = () => {
                 <button
                   type="button"
                   onClick={() => setIsForgotPasswordOpen(false)}
-                  className="flex-1 min-h-target rounded-xl bg-stone-800 text-xs font-semibold text-stone-300"
+                  className="flex-1 min-h-target rounded-xl bg-surface-2 text-xs font-semibold text-ink-soft"
                 >
                   Cancelar
                 </button>

@@ -82,8 +82,8 @@ export const ClientPortalView: React.FC = () => {
 
   if (!currentClient) {
     return (
-      <div role="status" className="p-8 text-center text-stone-300 space-y-2">
-        <p className="font-semibold text-white">Conta ainda não vinculada</p>
+      <div role="status" className="p-8 text-center text-ink-soft space-y-2">
+        <p className="font-semibold text-ink-strong">Conta ainda não vinculada</p>
         <p className="text-sm">
           Sua conta ainda não está vinculada a um cadastro de cliente. Fale com a oficina.
         </p>
@@ -93,7 +93,7 @@ export const ClientPortalView: React.FC = () => {
 
   if (!order) {
     return (
-      <div className="p-8 text-center text-stone-400">
+      <div className="p-8 text-center text-ink-muted">
         Nenhum instrumento em ordem de serviço no momento.
       </div>
     );
@@ -153,9 +153,9 @@ export const ClientPortalView: React.FC = () => {
       {confirmDialog}
       {/* Atalho de demonstração para voltar ao painel: só em desenvolvimento. */}
       {import.meta.env.DEV && (
-      <div className="p-3 rounded-2xl bg-amber-950/40 border border-amber-800/60 flex items-center justify-between text-xs text-amber-200">
+      <div className="p-3 rounded-2xl bg-amber-50 dark:bg-amber-950/40 border border-amber-300 dark:border-amber-800/60 flex items-center justify-between text-xs text-amber-900 dark:text-amber-200">
         <span className="flex items-center gap-1.5 font-medium">
-          <ShieldCheck className="w-4 h-4 text-amber-400 shrink-0" />
+          <ShieldCheck className="w-4 h-4 text-amber-700 dark:text-amber-400 shrink-0" />
           Você está vendo o Portal do Cliente (sem senha)
         </span>
         <button
@@ -182,7 +182,7 @@ export const ClientPortalView: React.FC = () => {
       {/* Switch between client's own instruments if they have multiple */}
       {clientOrders.length > 1 && (
         <div className="space-y-1.5">
-          <label className="text-[11px] font-bold text-stone-400 uppercase tracking-wider block">
+          <label className="text-[11px] font-bold text-ink-muted uppercase tracking-wider block">
             Meus Instrumentos na Oficina:
           </label>
           <div className="flex gap-2 overflow-x-auto pb-1">
@@ -199,11 +199,11 @@ export const ClientPortalView: React.FC = () => {
                   }}
                   className={`px-3 py-2 rounded-xl text-xs font-semibold shrink-0 transition-all border ${
                     isSelected
-                      ? 'bg-amber-950 border-amber-600 text-amber-200 shadow-md ring-1 ring-amber-500'
-                      : 'bg-stone-900 border-stone-800 text-stone-400 hover:text-stone-200'
+                      ? 'bg-amber-50 dark:bg-amber-950 border-amber-600 text-amber-900 dark:text-amber-200 shadow-md ring-1 ring-amber-500'
+                      : 'bg-surface border-line-subtle text-ink-muted hover:text-ink'
                   }`}
                 >
-                  <span className="font-mono text-amber-400 font-bold mr-1">OS #{ord.orderNumber}</span>
+                  <span className="font-mono text-amber-700 dark:text-amber-400 font-bold mr-1">OS #{ord.orderNumber}</span>
                   <span>{inst?.brand} {inst?.model}</span>
                 </button>
               );
@@ -213,41 +213,41 @@ export const ClientPortalView: React.FC = () => {
       )}
 
       {/* Main Instrument Card */}
-      <div className="p-5 rounded-3xl bg-stone-900 border border-stone-800 shadow-2xl space-y-4">
+      <div className="p-5 rounded-3xl bg-surface border border-line-subtle shadow-2xl space-y-4">
         <div className="flex items-start justify-between">
           <div>
-            <span className="font-mono text-xs font-bold text-amber-400">
+            <span className="font-mono text-xs font-bold text-amber-700 dark:text-amber-400">
               CÓDIGO DE ACOMPANHAMENTO: {order.clientTrackingToken}
             </span>
-            <h1 className="text-xl font-black text-white mt-0.5">
+            <h1 className="text-xl font-black text-ink-strong mt-0.5">
               {instrument?.brand} {instrument?.model}
             </h1>
-            <p className="text-xs text-stone-400 mt-0.5">
-              Proprietário: <span className="text-stone-200 font-semibold">{client?.name}</span>
+            <p className="text-xs text-ink-muted mt-0.5">
+              Proprietário: <span className="text-ink font-semibold">{client?.name}</span>
             </p>
           </div>
           <StatusBadge status={order.status} className="text-xs px-3 py-1" />
         </div>
 
         {/* Estimated Date */}
-        <div className="p-3 rounded-2xl bg-stone-950/80 border border-stone-800 flex items-center justify-between text-xs">
-          <div className="flex items-center gap-2 text-stone-300">
-            <Clock className="w-4 h-4 text-amber-400" />
+        <div className="p-3 rounded-2xl bg-canvas/80 border border-line-subtle flex items-center justify-between text-xs">
+          <div className="flex items-center gap-2 text-ink-soft">
+            <Clock className="w-4 h-4 text-amber-700 dark:text-amber-400" />
             <span>Previsão de Entrega:</span>
           </div>
-          <span className="font-bold text-white font-mono">
+          <span className="font-bold text-ink-strong font-mono">
             {order.estimatedDeliveryDate}
           </span>
         </div>
 
         {/* Status Timeline */}
         <div className="space-y-2 pt-2">
-          <h3 id="portal-progress" className="text-[11px] font-bold text-stone-400 uppercase tracking-wider block">
+          <h3 id="portal-progress" className="text-[11px] font-bold text-ink-muted uppercase tracking-wider block">
             Progresso do Instrumento na Oficina
           </h3>
           <ol
             aria-labelledby="portal-progress"
-            className="space-y-3 relative before:absolute before:left-3 before:top-2 before:bottom-2 before:w-0.5 before:bg-stone-800"
+            className="space-y-3 relative before:absolute before:left-3 before:top-2 before:bottom-2 before:w-0.5 before:bg-surface-2"
           >
             {steps.map((st, idx) => {
               const isDone = idx < currentStepIdx;
@@ -264,7 +264,7 @@ export const ClientPortalView: React.FC = () => {
                         ? 'bg-emerald-700 border-emerald-500 text-white'
                         : isCurrent
                         ? 'bg-amber-600 border-amber-500 text-stone-950'
-                        : 'bg-stone-900 border-stone-700 text-stone-400'
+                        : 'bg-surface border-line text-ink-muted'
                     }`}
                   >
                     {isDone ? <CheckCircle2 className="w-3.5 h-3.5" /> : idx + 1}
@@ -272,13 +272,13 @@ export const ClientPortalView: React.FC = () => {
                   <div>
                     <p
                       className={`text-xs font-bold ${
-                        isCurrent ? 'text-amber-400' : isDone ? 'text-stone-200' : 'text-stone-400'
+                        isCurrent ? 'text-amber-700 dark:text-amber-400' : isDone ? 'text-ink' : 'text-ink-muted'
                       }`}
                     >
                       {st.label}
                       {isDone && <span className="sr-only"> (concluído)</span>}
                     </p>
-                    <p className="text-[11px] text-stone-400">{st.desc}</p>
+                    <p className="text-[11px] text-ink-muted">{st.desc}</p>
                   </div>
                 </li>
               );
@@ -289,48 +289,48 @@ export const ClientPortalView: React.FC = () => {
 
       {/* Orçamento pendente: detalhamento aqui e ações fixas no rodapé da tela. */}
       {isQuotePending && (
-        <div className="p-5 rounded-3xl bg-gradient-to-br from-amber-950/80 via-stone-900 to-stone-950 border-2 border-amber-600 shadow-2xl space-y-4 animate-in fade-in">
+        <div className="p-5 rounded-3xl bg-gradient-to-br from-amber-950/80 via-surface to-canvas border-2 border-amber-600 shadow-2xl space-y-4 animate-in fade-in">
           <div className="flex items-center gap-2">
-            <Sparkles className="w-5 h-5 text-amber-400" />
-            <h3 className="font-black text-sm text-white uppercase tracking-tight">
+            <Sparkles className="w-5 h-5 text-amber-700 dark:text-amber-400" />
+            <h3 className="font-black text-sm text-ink-strong uppercase tracking-tight">
               Aprovação de Orçamento Pendente
             </h3>
           </div>
-          <p className="text-xs text-stone-300">
+          <p className="text-xs text-ink-soft">
             O diagnóstico técnico da bancada foi concluído. Confira os serviços recomendados e autorize em 1 toque:
           </p>
 
-          <div className="p-3 rounded-2xl bg-stone-950 border border-stone-800 space-y-2 text-xs">
+          <div className="p-3 rounded-2xl bg-canvas border border-line-subtle space-y-2 text-xs">
             {/* Mão de obra + peças por serviço: a soma bate com o total (antes só mostrava a mão de obra) */}
             {order.services.map((s) => (
-              <div key={s.id} className="flex justify-between text-stone-300">
+              <div key={s.id} className="flex justify-between text-ink-soft">
                 <span className="truncate pr-2">• {s.title}</span>
-                <span className="font-semibold text-white">
+                <span className="font-semibold text-ink-strong">
                   {formatBRL((s.laborPrice + servicePartsTotal(s)))}
                 </span>
               </div>
             ))}
             {quoteTotals.discount > 0 && (
-              <div className="flex justify-between text-emerald-400">
+              <div className="flex justify-between text-emerald-700 dark:text-emerald-400">
                 <span>Desconto:</span>
                 <span>- {formatBRL(quoteTotals.discount)}</span>
               </div>
             )}
-            <div className="pt-2 border-t border-stone-800 flex justify-between font-black text-sm text-white">
+            <div className="pt-2 border-t border-line-subtle flex justify-between font-black text-sm text-ink-strong">
               <span>Total Orçado:</span>
-              <span className="text-amber-400 font-mono">
+              <span className="text-amber-700 dark:text-amber-400 font-mono">
                 {formatBRL(quoteTotals.grandTotal)}
               </span>
             </div>
           </div>
 
           {/* Aprovar/Recusar fixos no rodapé enquanto o bloco está na tela (zona do polegar). */}
-          <div className="fixed inset-x-0 bottom-0 z-30 pb-safe pt-3 px-4 bg-stone-950/95 backdrop-blur-sm border-t border-amber-800/60">
+          <div className="fixed inset-x-0 bottom-0 z-30 pb-safe pt-3 px-4 bg-canvas/95 backdrop-blur-sm border-t border-amber-300 dark:border-amber-800/60">
           <div className="max-w-xl mx-auto flex gap-2">
             <button
               type="button"
               onClick={() => setIsRejectOpen(true)}
-              className="min-h-14 px-4 rounded-2xl bg-stone-800 hover:bg-stone-700 text-stone-100 font-bold text-sm border border-stone-600"
+              className="min-h-14 px-4 rounded-2xl bg-surface-2 hover:bg-surface-3 text-ink font-bold text-sm border border-line-strong"
             >
               Recusar
             </button>
@@ -348,7 +348,7 @@ export const ClientPortalView: React.FC = () => {
       )}
 
       {order.status === 'aguardando_aprovacao' && order.quote?.status === 'rejeitado' && (
-        <div role="status" className="p-4 rounded-2xl bg-stone-900 border border-stone-700 text-sm text-stone-200">
+        <div role="status" className="p-4 rounded-2xl bg-surface border border-line text-sm text-ink">
           Você recusou este orçamento. A oficina vai entrar em contato para ajustar os serviços.
         </div>
       )}
@@ -385,14 +385,14 @@ export const ClientPortalView: React.FC = () => {
       {/* Photos Timeline for Client */}
       {order.photos.length > 0 && (
         <div className="space-y-3">
-          <span className="text-xs font-bold uppercase tracking-wider text-stone-400 block">
+          <span className="text-xs font-bold uppercase tracking-wider text-ink-muted block">
             Fotos do seu Instrumento na Oficina ({order.photos.length})
           </span>
           <div className="grid grid-cols-2 gap-3">
             {order.photos.map((ph) => (
               <div
                 key={ph.id}
-                className="rounded-2xl overflow-hidden border border-stone-800 bg-stone-900 space-y-1.5 shadow-md"
+                className="rounded-2xl overflow-hidden border border-line-subtle bg-surface space-y-1.5 shadow-md"
               >
                 <div className="aspect-square relative overflow-hidden">
                   <img
@@ -405,7 +405,7 @@ export const ClientPortalView: React.FC = () => {
                   </span>
                 </div>
                 <div className="p-2.5">
-                  <p className="text-xs text-stone-200 line-clamp-2">{ph.caption}</p>
+                  <p className="text-xs text-ink line-clamp-2">{ph.caption}</p>
                 </div>
               </div>
             ))}
@@ -414,10 +414,10 @@ export const ClientPortalView: React.FC = () => {
       )}
 
       {/* Direct Contact with Workshop */}
-      <div className="p-4 rounded-2xl bg-stone-900 border border-stone-800 flex items-center justify-between">
+      <div className="p-4 rounded-2xl bg-surface border border-line-subtle flex items-center justify-between">
         <div>
-          <p className="text-xs font-bold text-white">Dúvidas sobre o reparo?</p>
-          <p className="text-[11px] text-stone-400">Fale direto com o luthier da sua OS.</p>
+          <p className="text-xs font-bold text-ink-strong">Dúvidas sobre o reparo?</p>
+          <p className="text-[11px] text-ink-muted">Fale direto com o luthier da sua OS.</p>
         </div>
         <button
           type="button"

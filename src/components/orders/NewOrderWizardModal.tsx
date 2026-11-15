@@ -395,14 +395,14 @@ const NewOrderWizardContent: React.FC = () => {
   return (
     <>
         {/* Header with 60-Second Badge */}
-        <div className="flex items-center justify-between px-4 py-3 border-b border-stone-800 bg-stone-950/80">
+        <div className="flex items-center justify-between px-4 py-3 border-b border-line-subtle bg-canvas/80">
           <div>
             <div className="flex items-center gap-2">
-              <h2 id={WIZARD_TITLE_ID} className="font-bold text-sm text-white">
+              <h2 id={WIZARD_TITLE_ID} className="font-bold text-sm text-ink-strong">
                 Nova Ordem de Serviço
               </h2>
             </div>
-            <p className="text-[11px] text-stone-400 mt-0.5">
+            <p className="text-[11px] text-ink-muted mt-0.5">
               Passo {step} de 3 · {step === 1 ? 'Cliente' : step === 2 ? 'Instrumento & Foto' : 'Serviços & Prazo'}
             </p>
           </div>
@@ -410,7 +410,7 @@ const NewOrderWizardContent: React.FC = () => {
         </div>
 
         {/* Stepper Progress Bar */}
-        <div className="w-full bg-stone-800 h-1">
+        <div className="w-full bg-surface-2 h-1">
           <div
             className="bg-amber-500 h-1 transition-all duration-300"
             style={{ width: `${(step / 3) * 100}%` }}
@@ -423,7 +423,7 @@ const NewOrderWizardContent: React.FC = () => {
           {step === 1 && (
             <div className="space-y-4 animate-in fade-in">
               <div className="flex items-center justify-between">
-                <span className="text-xs font-bold uppercase tracking-wider text-stone-300">
+                <span className="text-xs font-bold uppercase tracking-wider text-ink-soft">
                   1. Quem é o Músico / Cliente?
                 </span>
                 <button
@@ -433,7 +433,7 @@ const NewOrderWizardContent: React.FC = () => {
                     setSelectedInstrumentId('');
                     setIsAddingNewInstrument(false);
                   }}
-                  className="min-h-target px-2 -mr-2 text-xs text-amber-400 hover:text-amber-300 font-semibold flex items-center gap-1"
+                  className="min-h-target px-2 -mr-2 text-xs text-amber-700 dark:text-amber-400 hover:text-amber-800 dark:hover:text-amber-300 font-semibold flex items-center gap-1"
                 >
                   <Plus className="w-3.5 h-3.5" />
                   {isAddingNewClient ? 'Escolher Existente' : 'Cadastrar Novo'}
@@ -441,7 +441,7 @@ const NewOrderWizardContent: React.FC = () => {
               </div>
 
               {isAddingNewClient ? (
-                <div className="p-3.5 rounded-2xl bg-stone-950 border border-stone-800 space-y-3">
+                <div className="p-3.5 rounded-2xl bg-canvas border border-line-subtle space-y-3">
                   <div>
                     <TextField label="Nome Completo" error={fieldErrors.clientName}
  required
@@ -471,7 +471,7 @@ const NewOrderWizardContent: React.FC = () => {
                     onChange={(e) => setClientQuery(e.target.value)}
                     placeholder="Nome, telefone ou CPF"
                   />
-                  <p className="text-xs text-stone-400">
+                  <p className="text-xs text-ink-muted">
                     {clientQuery.trim()
                       ? `${visibleClients.length} cliente(s) encontrado(s)`
                       : 'Atendidos recentemente:'}
@@ -486,15 +486,15 @@ const NewOrderWizardContent: React.FC = () => {
                           onClick={() => handleSelectClient(cli.id)}
                           className={`w-full flex items-center justify-between p-3 rounded-xl border text-left transition-all ${
                             isSelected
-                              ? 'bg-amber-950/60 border-amber-500 text-amber-100 shadow-md ring-1 ring-amber-500'
-                              : 'bg-stone-800/80 border-stone-700/60 text-stone-300 hover:bg-stone-800'
+                              ? 'bg-amber-50 dark:bg-amber-950/60 border-amber-500 text-amber-100 shadow-md ring-1 ring-amber-500'
+                              : 'bg-surface-2/80 border-line/60 text-ink-soft hover:bg-surface-2'
                           }`}
                         >
                           <div>
-                            <p className="text-xs font-bold text-white">{cli.name}</p>
-                            <p className="text-[11px] text-stone-400">{cli.phone} · {cli.address || 'São Paulo'}</p>
+                            <p className="text-xs font-bold text-ink-strong">{cli.name}</p>
+                            <p className="text-[11px] text-ink-muted">{cli.phone} · {cli.address || 'São Paulo'}</p>
                           </div>
-                          {isSelected && <CheckCircle2 className="w-5 h-5 text-amber-400 shrink-0" />}
+                          {isSelected && <CheckCircle2 className="w-5 h-5 text-amber-700 dark:text-amber-400 shrink-0" />}
                         </button>
                       );
                     })}
@@ -508,14 +508,14 @@ const NewOrderWizardContent: React.FC = () => {
           {step === 2 && (
             <div className="space-y-4 animate-in fade-in">
               <div className="flex items-center justify-between">
-                <span className="text-xs font-bold uppercase tracking-wider text-stone-300">
+                <span className="text-xs font-bold uppercase tracking-wider text-ink-soft">
                   2. Instrumento & Fotos de Entrada
                 </span>
                 {clientInstruments.length > 0 && (
                   <button
                     type="button"
                     onClick={() => setIsAddingNewInstrument(!isAddingNewInstrument)}
-                    className="min-h-target px-2 -mr-2 text-xs text-amber-400 hover:text-amber-300 font-semibold flex items-center gap-1"
+                    className="min-h-target px-2 -mr-2 text-xs text-amber-700 dark:text-amber-400 hover:text-amber-800 dark:hover:text-amber-300 font-semibold flex items-center gap-1"
                   >
                     <Plus className="w-3.5 h-3.5" />
                     {isAddingNewInstrument ? 'Instrumento Salvo' : 'Outro Instrumento'}
@@ -526,13 +526,13 @@ const NewOrderWizardContent: React.FC = () => {
               {/* Photos Capture (Fluxo Foto Primeiro) */}
               <div className="space-y-2">
                 <div className="flex items-center justify-between">
-                  <label className="text-[11px] font-bold text-stone-400 uppercase tracking-wider">
+                  <label className="text-[11px] font-bold text-ink-muted uppercase tracking-wider">
                     Fotos de Entrada ({photos.length})
                   </label>
                   <button
                     type="button"
                     onClick={handleTakePhoto}
-                    className="flex items-center gap-1.5 min-h-target px-3 text-xs font-bold text-amber-400 hover:text-amber-300 bg-amber-950/70 px-2.5 py-1 rounded-lg border border-amber-800"
+                    className="flex items-center gap-1.5 min-h-target px-3 text-xs font-bold text-amber-700 dark:text-amber-400 hover:text-amber-800 dark:hover:text-amber-300 bg-amber-50 dark:bg-amber-950/70 px-2.5 py-1 rounded-lg border border-amber-300 dark:border-amber-800"
                   >
                     <Camera className="w-3.5 h-3.5" />
                     Fotografar Agora
@@ -544,7 +544,7 @@ const NewOrderWizardContent: React.FC = () => {
                     {photos.map((ph, idx) => (
                       <div
                         key={idx}
-                        className="relative w-20 h-20 rounded-xl overflow-hidden border border-stone-700 shrink-0"
+                        className="relative w-20 h-20 rounded-xl overflow-hidden border border-line shrink-0"
                       >
                         <img
                           src={ph.url}
@@ -566,10 +566,10 @@ const NewOrderWizardContent: React.FC = () => {
                 ) : (
                   <button type="button"
                     onClick={handleTakePhoto}
-                    className="w-full block p-4 rounded-xl border border-dashed border-stone-700 bg-stone-950/40 text-center cursor-pointer hover:border-amber-500 transition-colors"
+                    className="w-full block p-4 rounded-xl border border-dashed border-line bg-canvas/40 text-center cursor-pointer hover:border-amber-500 transition-colors"
                   >
-                    <Camera className="w-6 h-6 text-stone-400 mx-auto mb-1" />
-                    <p className="text-xs text-stone-400">
+                    <Camera className="w-6 h-6 text-ink-muted mx-auto mb-1" />
+                    <p className="text-xs text-ink-muted">
                       Toque para registrar fotos do estado de entrada
                     </p>
                   </button>
@@ -579,7 +579,7 @@ const NewOrderWizardContent: React.FC = () => {
               {/* Existing instrument of this client or create */}
               {!isNewInstrument ? (
                 <div className="space-y-2">
-                  <p className="text-xs text-stone-400">Instrumentos deste cliente:</p>
+                  <p className="text-xs text-ink-muted">Instrumentos deste cliente:</p>
                   <div className="space-y-2">
                     {clientInstruments.map((inst) => {
                       const isSelected = inst.id === selectedInstrumentId;
@@ -593,28 +593,28 @@ const NewOrderWizardContent: React.FC = () => {
                           }}
                           className={`w-full flex items-center justify-between p-3 rounded-xl border text-left transition-all ${
                             isSelected
-                              ? 'bg-amber-950/60 border-amber-500 text-amber-100 ring-1 ring-amber-500'
-                              : 'bg-stone-800/80 border-stone-700/60 text-stone-300'
+                              ? 'bg-amber-50 dark:bg-amber-950/60 border-amber-500 text-amber-100 ring-1 ring-amber-500'
+                              : 'bg-surface-2/80 border-line/60 text-ink-soft'
                           }`}
                         >
                           <div>
-                            <p className="text-xs font-bold text-white">
+                            <p className="text-xs font-bold text-ink-strong">
                               {inst.brand} {inst.model}
                             </p>
-                            <p className="text-[11px] text-stone-400 capitalize">
+                            <p className="text-[11px] text-ink-muted capitalize">
                               {INSTRUMENT_TYPE_LABEL[inst.type]} · {inst.finishColor || 'Original'}
                             </p>
                           </div>
-                          {isSelected && <CheckCircle2 className="w-5 h-5 text-amber-400" />}
+                          {isSelected && <CheckCircle2 className="w-5 h-5 text-amber-700 dark:text-amber-400" />}
                         </button>
                       );
                     })}
                   </div>
                 </div>
               ) : (
-                <div className="p-3.5 rounded-2xl bg-stone-950 border border-stone-800 space-y-3">
+                <div className="p-3.5 rounded-2xl bg-canvas border border-line-subtle space-y-3">
                   <div>
-                    <label className="text-[11px] font-bold text-stone-400 uppercase tracking-wider block mb-1.5">
+                    <label className="text-[11px] font-bold text-ink-muted uppercase tracking-wider block mb-1.5">
                       Tipo de Instrumento
                     </label>
                     <div className="grid grid-cols-3 gap-1.5">
@@ -635,7 +635,7 @@ const NewOrderWizardContent: React.FC = () => {
                           className={`py-2 px-1 text-[11px] font-semibold rounded-lg border text-center transition-colors ${
                             instType === t.id
                               ? 'bg-amber-600 text-stone-950 border-amber-500'
-                              : 'bg-stone-900 border-stone-800 text-stone-300 hover:bg-stone-800'
+                              : 'bg-surface border-line-subtle text-ink-soft hover:bg-surface-2'
                           }`}
                         >
                           {t.label}
@@ -677,8 +677,8 @@ const NewOrderWizardContent: React.FC = () => {
                     aria-pressed={isListening}
                     className={`flex items-center gap-1 text-[11px] font-medium px-2 py-0.5 rounded-full transition-colors ${
                       isListening
-                        ? 'bg-rose-900 text-rose-300 motion-safe:animate-pulse'
-                        : 'bg-stone-800 text-amber-400 hover:bg-stone-700'
+                        ? 'bg-rose-100 dark:bg-rose-900 text-rose-800 dark:text-rose-300 motion-safe:animate-pulse'
+                        : 'bg-surface-2 text-amber-700 dark:text-amber-400 hover:bg-surface-3'
                     }`}
                   >
                     <Mic className="w-3 h-3" aria-hidden="true" />
@@ -696,13 +696,13 @@ const NewOrderWizardContent: React.FC = () => {
           {/* STEP 3: SERVIÇOS & PRAZO & CONFIRMAÇÃO */}
           {step === 3 && (
             <div className="space-y-4 animate-in fade-in">
-              <span className="text-xs font-bold uppercase tracking-wider text-stone-300 block">
+              <span className="text-xs font-bold uppercase tracking-wider text-ink-soft block">
                 3. Serviços & Prazo de Entrega
               </span>
 
               {/* Quick Services Checkboxes */}
               <div className="space-y-1.5">
-                <label className="text-[11px] font-bold text-stone-400 uppercase tracking-wider block">
+                <label className="text-[11px] font-bold text-ink-muted uppercase tracking-wider block">
                   Serviços Sugeridos (Selecione os aplicáveis):
                 </label>
                 <div className="space-y-1.5 max-h-48 overflow-y-auto pr-1">
@@ -720,20 +720,20 @@ const NewOrderWizardContent: React.FC = () => {
                       }}
                       className={`w-full flex items-center justify-between min-h-target px-3 py-2 rounded-xl border text-left text-xs transition-colors ${
                         svc.selected
-                          ? 'bg-amber-950/60 border-amber-500 text-amber-100'
-                          : 'bg-stone-950 border-stone-800 text-stone-300 hover:bg-stone-850'
+                          ? 'bg-amber-50 dark:bg-amber-950/60 border-amber-500 text-amber-100'
+                          : 'bg-canvas border-line-subtle text-ink-soft hover:bg-stone-850'
                       }`}
                     >
                       <span className="truncate pr-2 font-medium">{svc.title}</span>
                       <div className="flex items-center gap-2 shrink-0">
-                        <span className="font-bold text-amber-400">
+                        <span className="font-bold text-amber-700 dark:text-amber-400">
                           R$ {svc.laborPrice}
                         </span>
                         <div
                           className={`w-4 h-4 rounded border flex items-center justify-center ${
                             svc.selected
                               ? 'bg-amber-600 border-amber-500 text-stone-950'
-                              : 'border-stone-600'
+                              : 'border-line-strong'
                           }`}
                         >
                           {svc.selected && <CheckCircle2 className="w-3.5 h-3.5" />}
@@ -747,7 +747,7 @@ const NewOrderWizardContent: React.FC = () => {
               {/* Delivery Days & Priority */}
               <div className="grid grid-cols-2 gap-3 pt-2">
                 <div>
-                  <label className="text-[11px] font-bold text-stone-400 uppercase tracking-wider block mb-1">
+                  <label className="text-[11px] font-bold text-ink-muted uppercase tracking-wider block mb-1">
                     Prazo Estimado
                   </label>
                   <div className="flex items-center gap-1">
@@ -759,7 +759,7 @@ const NewOrderWizardContent: React.FC = () => {
                         className={`flex-1 min-h-target text-xs font-semibold rounded-lg border ${
                           estimatedDeliveryDays === days
                             ? 'bg-amber-600 text-stone-950 border-amber-500'
-                            : 'bg-stone-900 border-stone-800 text-stone-400'
+                            : 'bg-surface border-line-subtle text-ink-muted'
                         }`}
                       >
                         {days} dias
@@ -769,7 +769,7 @@ const NewOrderWizardContent: React.FC = () => {
                 </div>
 
                 <div>
-                  <label className="text-[11px] font-bold text-stone-400 uppercase tracking-wider block mb-1">
+                  <label className="text-[11px] font-bold text-ink-muted uppercase tracking-wider block mb-1">
                     Prioridade
                   </label>
                   <div className="flex items-center gap-1">
@@ -783,7 +783,7 @@ const NewOrderWizardContent: React.FC = () => {
                             ? p === 'urgente'
                               ? 'bg-rose-700 text-white border-rose-500'
                               : 'bg-amber-600 text-stone-950 border-amber-500'
-                            : 'bg-stone-900 border-stone-800 text-stone-400'
+                            : 'bg-surface border-line-subtle text-ink-muted'
                         }`}
                       >
                         {p}
@@ -794,13 +794,13 @@ const NewOrderWizardContent: React.FC = () => {
               </div>
 
               {/* Resumo antes de abrir */}
-              <div className="p-3 rounded-xl bg-stone-950 border border-stone-700 text-xs space-y-1">
-                <p className="text-stone-400 uppercase font-bold tracking-wider text-[11px]">Resumo</p>
-                <p className="text-stone-200">
+              <div className="p-3 rounded-xl bg-canvas border border-line text-xs space-y-1">
+                <p className="text-ink-muted uppercase font-bold tracking-wider text-[11px]">Resumo</p>
+                <p className="text-ink">
                   {summaryServiceCount} serviço{summaryServiceCount > 1 ? 's' : ''} · prazo de{' '}
                   {estimatedDeliveryDays} dias · prioridade {priority}
                 </p>
-                <p className="text-base font-black text-amber-400">
+                <p className="text-base font-black text-amber-700 dark:text-amber-400">
                   Total estimado: {formatBRL(summaryTotal)}
                 </p>
               </div>
@@ -809,7 +809,7 @@ const NewOrderWizardContent: React.FC = () => {
         </div>
 
         {/* Footer Navigation */}
-        <div className="p-3 border-t border-stone-800 bg-stone-950/90 flex items-center gap-2">
+        <div className="p-3 border-t border-line-subtle bg-canvas/90 flex items-center gap-2">
           {step > 1 && (
             <button
               type="button"
@@ -817,7 +817,7 @@ const NewOrderWizardContent: React.FC = () => {
                 triggerHaptic();
                 setStep((s) => (s - 1) as any);
               }}
-              className="min-h-target px-4 rounded-xl bg-stone-800 hover:bg-stone-700 text-stone-300 text-xs font-semibold flex items-center gap-1"
+              className="min-h-target px-4 rounded-xl bg-surface-2 hover:bg-surface-3 text-ink-soft text-xs font-semibold flex items-center gap-1"
             >
               <ChevronLeft className="w-4 h-4" /> Voltar
             </button>
@@ -829,7 +829,7 @@ const NewOrderWizardContent: React.FC = () => {
               <button
                 type="button"
                 onClick={handleNextStep}
-                className="min-h-target px-3 rounded-xl bg-stone-800 hover:bg-stone-700 text-stone-200 text-xs font-semibold flex items-center gap-1"
+                className="min-h-target px-3 rounded-xl bg-surface-2 hover:bg-surface-3 text-ink text-xs font-semibold flex items-center gap-1"
               >
                 Serviços
                 <ChevronRight className="w-4 h-4" aria-hidden="true" />

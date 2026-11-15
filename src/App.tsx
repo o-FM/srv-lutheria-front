@@ -34,7 +34,7 @@ const MainLayout: React.FC = () => {
   }, [currentRole, activeTab, setActiveTab]);
 
   return (
-    <div className="min-h-screen bg-stone-950 text-stone-100 flex flex-col font-sans transition-colors">
+    <div className="min-h-screen bg-canvas text-ink flex flex-col font-sans transition-colors">
       {/* Top Header */}
       <Header />
 
