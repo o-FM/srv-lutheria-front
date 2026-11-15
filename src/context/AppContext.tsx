@@ -209,9 +209,9 @@ export const AppProvider: React.FC<AppProviderProps> = ({
   const [isWorkbenchModeOpen, setIsWorkbenchModeOpen] = useState<boolean>(false);
   const [toasts, setToasts] = useState<ToastMessage[]>([]);
 
-  // Dark mode
+  // Tema: escuro por padrão (mesma regra de public/theme-init.js, que aplica antes da 1ª pintura).
   const [isDarkMode, setIsDarkMode] = useState<boolean>(() => {
-    return readString('luthier_dark_mode') === 'true';
+    return readString('luthier_dark_mode') !== 'false';
   });
 
   // Modals
