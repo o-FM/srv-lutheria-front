@@ -15,7 +15,6 @@ import {
   UserCheck,
   ChevronDown,
   RotateCcw,
-  Sparkles,
   LogOut,
 } from 'lucide-react';
 import { UserRole } from '../../types';
@@ -23,7 +22,7 @@ import { usePermissions } from '../../hooks/usePermissions';
 import { useConfirmedReset } from '../../hooks/useConfirmedReset';
 
 export const Header: React.FC = () => {
-  const { user, logout, requestReauthentication, setIsAccountSettingsOpen } = useAuth();
+  const { logout, requestReauthentication, setIsAccountSettingsOpen } = useAuth();
   const {
     currentRole,
     syncStatus,

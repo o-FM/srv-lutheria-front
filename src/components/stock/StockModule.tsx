@@ -10,13 +10,10 @@ import {
   Minus,
   QrCode,
   AlertTriangle,
-  Layers,
-  History,
   TrendingDown,
   TrendingUp,
   X,
 } from 'lucide-react';
-import { StockCategory, StockItem } from '../../types';
 
 export const StockModule: React.FC = () => {
   const {

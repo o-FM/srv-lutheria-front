@@ -6,20 +6,21 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 Mobile-first front-end for luthier workshops ("Oficina Luthier"): service orders (OS) with photos and quotes, customers and instruments, stock with barcode scanning, a workbench mode and a password-less customer portal. React 19 + TypeScript + Vite + Tailwind CSS v4. UI text, docs and comments are in Portuguese (pt-BR). The backend lives in a separate repo (`srv-lutheria`, Spring Boot), but **this front-end is not wired to it yet** (see "Backend integration status").
 
-The project started as a Google AI Studio prototype. That explains the package name (`react-example`), `metadata.json`, the `DISABLE_HMR` switch in `vite.config.ts` (do not remove it) and the unused `@google/genai` dependency / `GEMINI_API_KEY` in `.env.example`.
+The project started as a Google AI Studio prototype. That explains the package name (`react-example`) and the `DISABLE_HMR` switch in `vite.config.ts` (do not remove it). The AI Studio leftovers (`metadata.json`, `@google/genai`, `GEMINI_API_KEY`) and `bun.lock` were removed.
 
 ## Commands
 
 ```bash
-npm ci              # install (package-lock.json is the source of truth; bun.lock also exists)
+npm ci              # install (package-lock.json is the only lockfile)
 npm run dev         # tsx server.ts → Express + Vite middleware on http://localhost:3000
 npm run lint        # tsc --noEmit — the only static check (no ESLint, no Prettier)
+npm test            # vitest run (unit tests under src/**/*.test.ts)
 npm run build       # vite build → dist/
 npm start           # same as dev; with NODE_ENV=production it serves dist/ instead of Vite
 ```
 
-- There is **no test runner and no tests** yet. Before adding tests, pick a runner (Vitest fits the Vite setup) and add the script; do not assume one exists.
-- "Done" today means `npm run lint` and `npm run build` both pass.
+- Tests use **Vitest** (`vitest.config.ts`, `npm test`; `npm run test:watch` while developing). Pure logic lives in `src/domain` and `src/utils` so it can be tested without React.
+- "Done" today means `npm run lint`, `npm test` and `npm run build` all pass. `tsconfig.json` has `noUnusedLocals`/`noUnusedParameters` on.
 
 ### Demo users (seeded in `server.ts`, in memory, reset on restart)
 
@@ -58,7 +59,7 @@ Login also accepts the CPF (digits or masked).
 - **Permissions exist twice:** the client-side `ROLE_PERMISSIONS` (drives the UI) and the server's `/api/auth/permissions` + `/api/auth/validate-action`. Keep them in sync when changing a rule. Hiding something in the UI is not access control.
 - **Sensitive actions require re-authentication** (`ReauthBottomSheet` → ticket → `/switch-profile` or `/sensitive-update`). Follow that flow for any new sensitive action.
 - **State updates are immutable** (`setOrders(prev => prev.map(...))`). Keep it that way.
-- **Styling:** Tailwind v4 utility classes (`@tailwindcss/vite`, entry `src/index.css`), `lucide-react` icons, `motion` for animations, `canvas-confetti` for celebrations. Dark stone/amber palette.
+- **Styling:** Tailwind v4 utility classes (`@tailwindcss/vite`, entry `src/index.css`), `lucide-react` icons, `canvas-confetti` for celebrations. Dark stone/amber palette.
 - **Mobile ergonomics are requirements, not polish** (see `README.md`): touch targets ≥ 48 px (≥ 64 px in workbench mode), primary actions in the lower half of the screen (thumb zone), opening an OS in under 60 s in 3 steps.
 - CPF is masked in output (`***.982.247-**`), as in the backend.
 - Path alias `@/` points to the **repo root**, not `src/`. Existing code uses relative imports.
@@ -66,7 +67,6 @@ Login also accepts the CPF (digits or masked).
 ### Known debt
 
 - `AppContext.tsx` (~930 lines), `OrderDetailSheet.tsx` (~760) and `NewOrderWizardModal.tsx` (~740) are at or over the 800-line soft ceiling in the rules. Prefer extracting pieces (e.g. per-domain hooks or contexts) over growing them further.
-- `@google/genai` is a dependency but is not imported anywhere.
 
 ## Backend integration status
 

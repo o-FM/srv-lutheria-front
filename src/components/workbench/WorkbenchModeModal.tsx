@@ -9,18 +9,13 @@ import { useApp } from '../../context/AppContext';
 import {
   X,
   Camera,
-  Mic,
   CheckCircle2,
   ChevronRight,
   Clock,
   Play,
   Pause,
   RotateCcw,
-  Sparkles,
-  Volume2,
-  Guitar,
 } from 'lucide-react';
-import { Order } from '../../types';
 
 const WORKBENCH_TITLE_ID = 'workbench-title';
 

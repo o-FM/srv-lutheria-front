@@ -12,7 +12,6 @@ import {
   EyeOff,
   AlertCircle,
   ShieldCheck,
-  CheckCircle2,
   Clock,
 } from 'lucide-react';
 

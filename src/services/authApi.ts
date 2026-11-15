@@ -179,30 +179,5 @@ export const authApi = {
     const data = await res.json();
     return data.logs;
   },
-
-  async getPermissions(token: string): Promise<any> {
-    const res = await fetch('/api/auth/permissions', {
-      headers: { Authorization: `Bearer ${token}` },
-    });
-    if (!res.ok) throw new Error('Falha ao obter permissões.');
-    const data = await res.json();
-    return data.permissions;
-  },
-
-  async validateAction(token: string, action: string): Promise<boolean> {
-    const res = await fetch('/api/auth/validate-action', {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        Authorization: `Bearer ${token}`,
-      },
-      body: JSON.stringify({ action }),
-    });
-    if (!res.ok) {
-      const errData = await res.json().catch(() => ({}));
-      throw new Error(errData.error || 'Ação não permitida para o seu perfil.');
-    }
-    return true;
-  },
 };
 

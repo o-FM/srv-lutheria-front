@@ -62,7 +62,6 @@ interface AppContextType {
   syncStatus: SyncStatus;
   offlineQueueCount: number;
   activeTab: string;
-  searchQuery: string;
   recentSearches: string[];
   isSearchOpen: boolean;
   activeOrderId: string | null;
@@ -86,7 +85,6 @@ interface AppContextType {
 
   // Actions
   setActiveTab: (tab: string) => void;
-  setSearchQuery: (query: string) => void;
   addRecentSearch: (query: string) => void;
   clearRecentSearches: () => void;
   setIsSearchOpen: (open: boolean) => void;
@@ -107,7 +105,6 @@ interface AppContextType {
 
   // Domain Actions
   advanceOrderStatus: (orderId: string, specificStatus?: OrderStatus, note?: string) => void;
-  updateOrder: (orderId: string, updates: Partial<Order>) => void;
   createOrder: (orderData: Partial<Order>, clientId: string, instrumentId: string) => Order;
   addServiceItem: (orderId: string, service: Omit<ServiceItem, 'id'>) => void;
   toggleServiceDone: (orderId: string, serviceId: string) => void;
@@ -199,7 +196,6 @@ export const AppProvider: React.FC<AppProviderProps> = ({
   const [syncStatus, setSyncStatus] = useState<SyncStatus>('online');
   const [offlineQueueCount, setOfflineQueueCount] = useState<number>(0);
   const [activeTab, setActiveTab] = useState<string>('hoje');
-  const [searchQuery, setSearchQuery] = useState<string>('');
   const [recentSearches, setRecentSearches] = useState<string[]>([
     'Stratocaster',
     'Lucas Silveira',
@@ -574,13 +570,6 @@ export const AppProvider: React.FC<AppProviderProps> = ({
       advanceOrderStatus(orderId, 'entregue', note);
     },
     [advanceOrderStatus, denyUnless, permissions.canRegisterDelivery]
-  );
-
-  const updateOrder = useCallback(
-    (orderId: string, updates: Partial<Order>) => {
-      mutateOrder(orderId, (o) => ({ ...o, ...updates }));
-    },
-    [mutateOrder]
   );
 
   const addServiceItem = useCallback(
@@ -967,7 +956,6 @@ export const AppProvider: React.FC<AppProviderProps> = ({
         syncStatus,
         offlineQueueCount,
         activeTab,
-        searchQuery,
         recentSearches,
         isSearchOpen,
         activeOrderId,
@@ -982,7 +970,6 @@ export const AppProvider: React.FC<AppProviderProps> = ({
         isBarcodeModalOpen,
         barcodeCallback,
         setActiveTab,
-        setSearchQuery,
         addRecentSearch,
         clearRecentSearches,
         setIsSearchOpen,
@@ -996,7 +983,6 @@ export const AppProvider: React.FC<AppProviderProps> = ({
         showToast,
         dismissToast,
         advanceOrderStatus,
-        updateOrder,
         createOrder,
         addServiceItem,
         toggleServiceDone,

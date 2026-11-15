@@ -23,7 +23,7 @@ import { ForgotPasswordModal } from './components/auth/ForgotPasswordModal';
 import { getRolePermissions } from './utils/permissions';
 
 const MainLayout: React.FC = () => {
-  const { activeTab, setActiveTab, currentRole, activeOrderId } = useApp();
+  const { activeTab, setActiveTab, currentRole } = useApp();
   const { user } = useAuth();
 
   // Redirect away from restricted tabs

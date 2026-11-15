@@ -10,17 +10,12 @@ import { StatusBadge } from '../ui/StatusBadge';
 import { useApp } from '../../context/AppContext';
 import { useAuth } from '../../context/AuthContext';
 import {
-  Guitar,
   Clock,
   CheckCircle2,
-  Camera,
   MessageCircle,
   ThumbsUp,
-  AlertCircle,
   Sparkles,
-  ChevronRight,
   ShieldCheck,
-  ArrowLeft,
 } from 'lucide-react';
 import { OrderStatus } from '../../types';
 import { canApproveQuote } from '../../domain/orderRules';
@@ -50,7 +45,6 @@ export const ClientPortalView: React.FC = () => {
     approveQuote,
     rejectQuote,
     triggerHaptic,
-    showToast,
   } = useApp();
 
   // Fechado por padrão: só mostra OS do cadastro com o mesmo e-mail do usuário logado.

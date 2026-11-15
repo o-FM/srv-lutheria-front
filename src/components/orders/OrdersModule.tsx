@@ -8,7 +8,6 @@ import {
   ClipboardList,
   Guitar,
   Search,
-  Filter,
   CheckCircle2,
   Clock,
   ChevronRight,
@@ -16,10 +15,7 @@ import {
   Kanban,
   List,
   Plus,
-  AlertTriangle,
-  Camera,
 } from 'lucide-react';
-import { OrderStatus } from '../../types';
 import { openWhatsApp } from '../../utils/whatsapp';
 
 export const OrdersModule: React.FC = () => {

@@ -9,21 +9,13 @@ import { useApp } from '../../context/AppContext';
 import { formatCpf, isValidCpf, maskCpf, matchesCpfQuery } from '../../utils/cpfValidator';
 import { openWhatsApp } from '../../utils/whatsapp';
 import {
-  Users,
   Search,
   Plus,
   Phone,
   MessageCircle,
-  Guitar,
-  ClipboardList,
   ChevronRight,
-  ExternalLink,
-  X,
-  CheckCircle2,
-  Calendar,
-  Sparkles,
 } from 'lucide-react';
-import { Client, Instrument, InstrumentType } from '../../types';
+import { InstrumentType } from '../../types';
 
 export const ClientsModule: React.FC = () => {
   const {
@@ -33,7 +25,6 @@ export const ClientsModule: React.FC = () => {
     createClient,
     createInstrument,
     setActiveOrderId,
-    setActiveTab,
     openNewOrderWizard,
     triggerHaptic,
     showToast,
@@ -60,7 +51,6 @@ export const ClientsModule: React.FC = () => {
   const [instModel, setInstModel] = useState('');
   const [instSerial, setInstSerial] = useState('');
   const [instGauge, setInstGauge] = useState('0.10');
-  const [instNotes, setInstNotes] = useState('');
 
   const filteredClients = clients.filter((c) => {
     if (!search.trim()) return true;
@@ -136,12 +126,11 @@ export const ClientsModule: React.FC = () => {
       serialNumber: instSerial.trim(),
       stringsGauge: instGauge.trim(),
       tuningPreference: 'Padrão E (440Hz)',
-      conditionNotes: instNotes.trim(),
+      conditionNotes: '',
     });
     setInstBrand('');
     setInstModel('');
     setInstSerial('');
-    setInstNotes('');
     setIsNewInstOpen(false);
   };
 

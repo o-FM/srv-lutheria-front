@@ -6,14 +6,9 @@ import { downscaleToDataUrl } from '../../utils/image';
 import type { PhotoTag } from '../../types';
 import {
   Camera,
-  X,
-  FlipHorizontal,
-  Sparkles,
   Check,
   Upload,
   Mic,
-  Tag,
-  Image as ImageIcon,
 } from 'lucide-react';
 
 const PRESET_PHOTOS = [

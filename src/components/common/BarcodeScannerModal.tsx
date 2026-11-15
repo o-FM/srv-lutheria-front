@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { useApp } from '../../context/AppContext';
-import { QrCode, Sparkles, Volume2 } from 'lucide-react';
+import { QrCode } from 'lucide-react';
 import { TextField } from '../ui/Field';
 import { Modal } from '../ui/Modal';
 

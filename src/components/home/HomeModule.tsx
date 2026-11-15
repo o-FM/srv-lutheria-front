@@ -13,10 +13,7 @@ import {
   Plus,
   Camera,
   Hammer,
-  ArrowRight,
-  TrendingUp,
   ChevronRight,
-  DollarSign,
   Users,
   MessageCircle,
 } from 'lucide-react';

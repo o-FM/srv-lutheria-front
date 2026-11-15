@@ -7,27 +7,15 @@ import { TextField } from '../ui/Field';
 import { useApp } from '../../context/AppContext';
 import {
   X,
-  Phone,
   MessageCircle,
   Camera,
   CheckCircle2,
   Clock,
-  Calendar,
-  Share2,
   Plus,
-  DollarSign,
-  User,
-  Guitar,
-  AlertCircle,
-  FileText,
   ChevronRight,
-  ExternalLink,
-  Sparkles,
-  Layers,
   Hammer,
-  ShieldAlert,
 } from 'lucide-react';
-import { Order, OrderStatus, ServiceItem } from '../../types';
+import { Order, OrderStatus } from '../../types';
 import { useConfirm } from '../ui/ConfirmDialog';
 import { Modal } from '../ui/Modal';
 import { canApproveQuote, remainingBalance } from '../../domain/orderRules';
@@ -70,7 +58,6 @@ const OrderDetailContent: React.FC<{ order: Order }> = ({ order }) => {
     orders,
     instruments,
     clients,
-    stock,
     currentRole,
     advanceOrderStatus,
     toggleServiceDone,

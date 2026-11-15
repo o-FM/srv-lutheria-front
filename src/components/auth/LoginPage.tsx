@@ -6,13 +6,9 @@ import { formatIdentifierInput, isEmailIdentifier } from '../../utils/identifier
 import {
   Eye,
   EyeOff,
-  Lock,
-  User,
   AlertCircle,
   WifiOff,
   Clock,
-  Sparkles,
-  ChevronRight,
   ShieldCheck,
 } from 'lucide-react';
 

@@ -6,19 +6,12 @@ import { TextField, TextAreaField } from '../ui/Field';
 import { useApp } from '../../context/AppContext';
 import {
   X,
-  User,
-  Guitar,
   Camera,
-  Calendar,
   CheckCircle2,
   ChevronRight,
   ChevronLeft,
   Plus,
   Mic,
-  Clock,
-  Sparkles,
-  Phone,
-  Tag,
 } from 'lucide-react';
 import { InstrumentType, Photo, ServiceItem } from '../../types';
 import { Modal } from '../ui/Modal';
@@ -366,7 +359,7 @@ const NewOrderWizardContent: React.FC = () => {
 
     const finalServices: ServiceItem[] = selectedServices
       .filter((s) => s.selected)
-      .map((s, idx) => ({
+      .map((s) => ({
         id: newId('srv'),
         title: s.title,
         laborPrice: s.laborPrice,

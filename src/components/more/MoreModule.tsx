@@ -17,15 +17,7 @@ import {
   DollarSign,
   MessageCircle,
   Settings,
-  Share2,
-  Clock,
-  CheckCircle2,
-  Phone,
-  FileText,
   RotateCcw,
-  Sparkles,
-  ChevronRight,
-  TrendingUp,
 } from 'lucide-react';
 
 export const MoreModule: React.FC = () => {

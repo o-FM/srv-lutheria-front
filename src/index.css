@@ -32,11 +32,6 @@
 
 @layer base {
   :root {
-    --sat: env(safe-area-inset-top, 0px);
-    --sab: env(safe-area-inset-bottom, 0px);
-    --sal: env(safe-area-inset-left, 0px);
-    --sar: env(safe-area-inset-right, 0px);
-
     /* Tema claro (contrastes AA calculados sobre `surface`). */
     --theme-canvas: var(--color-stone-100);
     --theme-surface: var(--color-white);
@@ -126,7 +121,4 @@
 /* Safe area padding utilities */
 .pb-safe {
   padding-bottom: max(16px, env(safe-area-inset-bottom));
-}
-.pt-safe {
-  padding-top: max(12px, env(safe-area-inset-top));
 }

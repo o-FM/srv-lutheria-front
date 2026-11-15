@@ -4,7 +4,7 @@ import { useAuth } from '../../context/AuthContext';
 import { authApi } from '../../services/authApi';
 import { formatIdentifierInput } from '../../utils/identifier';
 import { Modal } from '../ui/Modal';
-import { KeyRound, X, Mail, CheckCircle2, AlertCircle } from 'lucide-react';
+import { KeyRound, CheckCircle2, AlertCircle } from 'lucide-react';
 
 export const ForgotPasswordModal: React.FC = () => {
   const { isForgotPasswordOpen, setIsForgotPasswordOpen } = useAuth();

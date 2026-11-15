@@ -6,7 +6,6 @@ import { Modal } from '../ui/Modal';
 import { authApi } from '../../services/authApi';
 import {
   User,
-  X,
   ShieldCheck,
   Lock,
   Mail,
