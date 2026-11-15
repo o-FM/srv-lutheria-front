@@ -1,3 +1,4 @@
+import { Modal } from '../ui/Modal';
 import { IconButton } from '../ui/IconButton';
 import React, { useState } from 'react';
 import { useApp } from '../../context/AppContext';
@@ -426,23 +427,13 @@ export const ClientsModule: React.FC = () => {
       )}
 
       {/* New Client Modal */}
-      {isNewClientOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 backdrop-blur-sm p-4 animate-in fade-in">
-          <form
-            onSubmit={handleCreateClient}
-            className="w-full max-w-md bg-stone-900 border border-stone-800 rounded-2xl p-4 shadow-2xl space-y-3 text-stone-100"
-          >
-            <div className="flex items-center justify-between pb-2 border-b border-stone-800">
-              <span className="font-bold text-sm text-white">Cadastrar Novo Cliente</span>
-              <button
-                type="button"
-                onClick={() => setIsNewClientOpen(false)}
-                className="p-1 text-stone-400 hover:text-white"
-              >
-                <X className="w-5 h-5" />
-              </button>
-            </div>
-
+      <Modal
+        open={isNewClientOpen}
+        onClose={() => setIsNewClientOpen(false)}
+        title="Cadastrar Novo Cliente"
+        dismissible={false}
+      >
+          <form onSubmit={handleCreateClient} className="p-4 space-y-3 overflow-y-auto">
             <div>
               <label className="text-[11px] uppercase font-bold text-stone-400 block mb-1">
                 Nome Completo *
@@ -541,27 +532,16 @@ export const ClientsModule: React.FC = () => {
               </button>
             </div>
           </form>
-        </div>
-      )}
+      </Modal>
 
       {/* New Instrument Modal */}
-      {isNewInstOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 backdrop-blur-sm p-4 animate-in fade-in">
-          <form
-            onSubmit={handleCreateInstrument}
-            className="w-full max-w-md bg-stone-900 border border-stone-800 rounded-2xl p-4 shadow-2xl space-y-3 text-stone-100"
-          >
-            <div className="flex items-center justify-between pb-2 border-b border-stone-800">
-              <span className="font-bold text-sm text-white">Cadastrar Instrumento</span>
-              <button
-                type="button"
-                onClick={() => setIsNewInstOpen(false)}
-                className="p-1 text-stone-400 hover:text-white"
-              >
-                <X className="w-5 h-5" />
-              </button>
-            </div>
-
+      <Modal
+        open={isNewInstOpen}
+        onClose={() => setIsNewInstOpen(false)}
+        title="Cadastrar Instrumento"
+        dismissible={false}
+      >
+          <form onSubmit={handleCreateInstrument} className="p-4 space-y-3 overflow-y-auto">
             <div>
               <label className="text-[11px] uppercase font-bold text-stone-400 block mb-1">
                 Tipo
@@ -654,8 +634,7 @@ export const ClientsModule: React.FC = () => {
               </button>
             </div>
           </form>
-        </div>
-      )}
+      </Modal>
     </div>
   );
 };
