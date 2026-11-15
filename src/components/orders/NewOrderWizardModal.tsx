@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { TextField, TextAreaField } from '../ui/Field';
 import { useApp } from '../../context/AppContext';
 import {
   X,
@@ -62,6 +63,8 @@ const isWizardDraft = (value: unknown): value is WizardDraft =>
 
 const WIZARD_TITLE_ID = 'new-order-wizard-title';
 
+type WizardFieldErrors = Partial<Record<'clientName' | 'instBrand' | 'instModel' | 'reportedIssue', string>>;
+
 // Casca sempre montada (o <dialog> devolve o foco ao fechar). O conteúdo é montado
 // a cada abertura, então o passo e os campos começam do zero.
 // Clique no fundo não fecha (dados digitados); Escape fecha e o rascunho fica salvo.
@@ -101,6 +104,7 @@ const NewOrderWizardContent: React.FC = () => {
   const [draft] = useState<WizardDraft>(() => readJson<WizardDraft>(DRAFT_KEY, {}, isWizardDraft));
 
   const [step, setStep] = useState<1 | 2 | 3>(1);
+  const [fieldErrors, setFieldErrors] = useState<WizardFieldErrors>({});
 
   // Client Selection / Quick Add
   const [selectedClientId, setSelectedClientId] = useState<string>(() =>
@@ -216,20 +220,30 @@ const NewOrderWizardContent: React.FC = () => {
 
   // Os passos 1 e 2 só validam. Cliente e instrumento novos são criados apenas em
   // "Abrir OS" (handleFinishOrder): abandonar o wizard não deixa registros órfãos.
+  // Erro aparece no próprio campo (e também no toast); recalculado a cada "Próximo".
   const handleNextStep = () => {
     triggerHaptic();
     if (step === 1) {
       if (isAddingNewClient && !newClientName.trim()) {
+        setFieldErrors({ clientName: 'Informe o nome do cliente.' });
         showToast({ title: 'Informe o nome do cliente', type: 'warning' });
         return;
       }
       if (!isAddingNewClient && !selectedClientId) {
+        setFieldErrors({});
         showToast({ title: 'Selecione ou cadastre um cliente', type: 'warning' });
         return;
       }
+      setFieldErrors({});
       setStep(2);
     } else if (step === 2) {
-      if (isNewInstrument && (!instBrand.trim() || !instModel.trim())) {
+      const errors: WizardFieldErrors = {};
+      if (isNewInstrument && !instBrand.trim()) errors.instBrand = 'Informe a marca.';
+      if (isNewInstrument && !instModel.trim()) errors.instModel = 'Informe o modelo.';
+      if (!reportedIssue.trim()) errors.reportedIssue = 'Descreva o defeito ou o serviço pedido.';
+      setFieldErrors(errors);
+
+      if (errors.instBrand || errors.instModel) {
         showToast({ title: 'Informe marca e modelo do instrumento', type: 'warning' });
         return;
       }
@@ -237,8 +251,7 @@ const NewOrderWizardContent: React.FC = () => {
         showToast({ title: 'Selecione o instrumento ou cadastre outro', type: 'warning' });
         return;
       }
-
-      if (!reportedIssue.trim()) {
+      if (errors.reportedIssue) {
         showToast({ title: 'Informe o defeito relatado ou serviço', type: 'warning' });
         return;
       }
@@ -381,28 +394,21 @@ const NewOrderWizardContent: React.FC = () => {
               {isAddingNewClient ? (
                 <div className="p-3.5 rounded-2xl bg-stone-950 border border-stone-800 space-y-3">
                   <div>
-                    <label className="text-[11px] font-bold text-stone-400 uppercase tracking-wider block mb-1">
-                      Nome Completo *
-                    </label>
-                    <input
+                    <TextField label="Nome Completo" error={fieldErrors.clientName}
+ required
                       type="text"
                       autoFocus
                       value={newClientName}
                       onChange={(e) => setNewClientName(e.target.value)}
                       placeholder="Ex: João Silva ou Banda Sol"
-                      className="w-full px-3 py-2.5 rounded-xl bg-stone-900 border border-stone-700 text-xs text-white placeholder-stone-500 focus:outline-none focus:border-amber-500"
                     />
                   </div>
                   <div>
-                    <label className="text-[11px] font-bold text-stone-400 uppercase tracking-wider block mb-1">
-                      WhatsApp / Celular
-                    </label>
-                    <input
+                    <TextField label="WhatsApp / Celular"
                       type="tel"
                       value={newClientPhone}
                       onChange={(e) => handlePhoneChange(e.target.value)}
                       placeholder="(11) 98765-4321"
-                      className="w-full px-3 py-2.5 rounded-xl bg-stone-900 border border-stone-700 text-xs text-white placeholder-stone-500 focus:outline-none focus:border-amber-500"
                     />
                   </div>
                 </div>
@@ -528,27 +534,19 @@ const NewOrderWizardContent: React.FC = () => {
 
                   <div className="grid grid-cols-2 gap-2">
                     <div>
-                      <label className="text-[11px] font-bold text-stone-400 uppercase tracking-wider block mb-1">
-                        Marca
-                      </label>
-                      <input
+                      <TextField label="Marca" error={fieldErrors.instBrand}
                         type="text"
                         value={instBrand}
                         onChange={(e) => setInstBrand(e.target.value)}
                         placeholder="Ex: Fender, Martin, Rozini"
-                        className="w-full px-3 py-2 rounded-xl bg-stone-900 border border-stone-700 text-xs text-white"
                       />
                     </div>
                     <div>
-                      <label className="text-[11px] font-bold text-stone-400 uppercase tracking-wider block mb-1">
-                        Modelo
-                      </label>
-                      <input
+                      <TextField label="Modelo" error={fieldErrors.instModel}
                         type="text"
                         value={instModel}
                         onChange={(e) => setInstModel(e.target.value)}
                         placeholder="Ex: Stratocaster, D-28"
-                        className="w-full px-3 py-2 rounded-xl bg-stone-900 border border-stone-700 text-xs text-white"
                       />
                     </div>
                   </div>
@@ -609,32 +607,30 @@ const NewOrderWizardContent: React.FC = () => {
               </div>
 
               {/* Defeito Relatado with Voice Dictation */}
-              <div>
-                <div className="flex items-center justify-between mb-1">
-                  <label className="text-[11px] font-bold text-stone-400 uppercase tracking-wider">
-                    Defeito Relatado / Queixa do Cliente *
-                  </label>
+              <TextAreaField
+                label="Defeito Relatado / Queixa do Cliente"
+                required
+                error={fieldErrors.reportedIssue}
+                labelAction={
                   <button
                     type="button"
                     onClick={handleVoiceDictation}
+                    aria-pressed={isListening}
                     className={`flex items-center gap-1 text-[11px] font-medium px-2 py-0.5 rounded-full transition-colors ${
                       isListening
                         ? 'bg-rose-900 text-rose-300 animate-pulse'
                         : 'bg-stone-800 text-amber-400 hover:bg-stone-700'
                     }`}
                   >
-                    <Mic className="w-3 h-3" />
+                    <Mic className="w-3 h-3" aria-hidden="true" />
                     {isListening ? 'Ouvindo...' : 'Falar'}
                   </button>
-                </div>
-                <textarea
-                  rows={2}
-                  value={reportedIssue}
-                  onChange={(e) => setReportedIssue(e.target.value)}
-                  placeholder="Ex: Trastejando na 7ª casa, ação muito alta, ruído no jack..."
-                  className="w-full px-3 py-2 rounded-xl bg-stone-950 border border-stone-700 text-xs text-white placeholder-stone-500 focus:outline-none focus:border-amber-500"
-                />
-              </div>
+                }
+                rows={2}
+                value={reportedIssue}
+                onChange={(e) => setReportedIssue(e.target.value)}
+                placeholder="Ex: Trastejando na 7ª casa, ação muito alta, ruído no jack..."
+              />
             </div>
           )}
 

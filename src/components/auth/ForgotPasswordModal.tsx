@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { TextField } from '../ui/Field';
 import { useAuth } from '../../context/AuthContext';
 import { authApi } from '../../services/authApi';
 import { formatIdentifierInput } from '../../utils/identifier';
@@ -85,10 +86,7 @@ export const ForgotPasswordModal: React.FC = () => {
               )}
 
               <div>
-                <label className="text-[11px] uppercase font-bold text-stone-400 block mb-1">
-                  E-mail ou CPF
-                </label>
-                <input
+                <TextField label="E-mail ou CPF"
                   type="text"
                   inputMode="email"
                   autoComplete="username"
@@ -99,7 +97,6 @@ export const ForgotPasswordModal: React.FC = () => {
                   value={identifier}
                   onChange={handleIdentifierChange}
                   placeholder="seu.email@exemplo.com ou 000.000.000-00"
-                  className="w-full px-3 py-2.5 bg-stone-950 border border-stone-800 rounded-xl text-xs text-white focus:outline-none focus:border-amber-500"
                 />
               </div>
 

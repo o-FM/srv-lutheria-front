@@ -73,8 +73,9 @@ export const OrdersModule: React.FC = () => {
             type="text"
             value={searchFilter}
             onChange={(e) => setSearchFilter(e.target.value)}
+            aria-label="Filtrar OS por número, cliente ou instrumento"
             placeholder="Filtrar por nº de OS, cliente ou instrumento..."
-            className="w-full pl-9 pr-3 py-2.5 bg-stone-900 border border-stone-800 rounded-xl text-xs text-white placeholder-stone-500 focus:outline-none focus:border-amber-500"
+            className="w-full min-h-target pl-9 pr-3 py-2.5 bg-stone-900 border border-stone-500 rounded-xl text-base text-white placeholder-stone-400 focus:outline-none focus:border-amber-500"
           />
         </div>
 

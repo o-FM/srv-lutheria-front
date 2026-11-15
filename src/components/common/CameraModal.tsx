@@ -1,4 +1,5 @@
 import React, { useState, useRef, useEffect } from 'react';
+import { TextField } from '../ui/Field';
 import { Modal } from '../ui/Modal';
 import { useApp } from '../../context/AppContext';
 import { downscaleToDataUrl } from '../../utils/image';
@@ -390,29 +391,27 @@ const CameraContent: React.FC = () => {
               </div>
 
               <div>
-                <div className="flex items-center justify-between mb-1">
-                  <label className="text-[11px] font-bold text-stone-400 uppercase tracking-wider">
-                    Legenda Técnica
-                  </label>
-                  <button
-                    type="button"
-                    onClick={handleVoiceDictation}
-                    className={`flex items-center gap-1 text-[11px] font-medium px-2 py-0.5 rounded-full transition-colors ${
-                      isListening
-                        ? 'bg-rose-900 text-rose-300 animate-pulse'
-                        : 'bg-stone-800 text-amber-400 hover:bg-stone-700'
-                    }`}
-                  >
-                    <Mic className="w-3 h-3" />
-                    {isListening ? 'Ouvindo...' : 'Ditado por voz'}
-                  </button>
-                </div>
-                <input
+                <TextField
+                  label="Legenda Técnica"
+                  labelAction={
+                    <button
+                      type="button"
+                      onClick={handleVoiceDictation}
+                      aria-pressed={isListening}
+                      className={`flex items-center gap-1 text-[11px] font-medium px-2 py-0.5 rounded-full transition-colors ${
+                        isListening
+                          ? 'bg-rose-900 text-rose-300 animate-pulse'
+                          : 'bg-stone-800 text-amber-400 hover:bg-stone-700'
+                      }`}
+                    >
+                      <Mic className="w-3 h-3" aria-hidden="true" />
+                      {isListening ? 'Ouvindo...' : 'Ditado por voz'}
+                    </button>
+                  }
                   type="text"
                   value={caption}
                   onChange={(e) => setCaption(e.target.value)}
                   placeholder="Ex: Fissura de 3cm no cavalete após limpeza..."
-                  className="w-full px-3 py-2 rounded-xl bg-stone-950 border border-stone-700 text-xs text-white placeholder-stone-500 focus:outline-none focus:border-amber-500"
                 />
               </div>
             </div>

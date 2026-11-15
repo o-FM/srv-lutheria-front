@@ -109,8 +109,9 @@ export const StockModule: React.FC = () => {
             type="text"
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
+            aria-label="Buscar peça, corda, madeira ou SKU"
             placeholder="Buscar peça, corda, madeira ou SKU..."
-            className="w-full pl-9 pr-3 py-2.5 bg-stone-900 border border-stone-800 rounded-xl text-xs text-white placeholder-stone-500 focus:outline-none focus:border-amber-500"
+            className="w-full min-h-target pl-9 pr-3 py-2.5 bg-stone-900 border border-stone-500 rounded-xl text-base text-white placeholder-stone-400 focus:outline-none focus:border-amber-500"
           />
         </div>
 

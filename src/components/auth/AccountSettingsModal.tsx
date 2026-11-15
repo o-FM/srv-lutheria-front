@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { useAuth } from '../../context/AuthContext';
 import { useApp } from '../../context/AppContext';
+import { Field } from '../ui/Field';
 import { Modal } from '../ui/Modal';
 import { authApi } from '../../services/authApi';
 import {
@@ -186,58 +187,58 @@ export const AccountSettingsModal: React.FC = () => {
                 Qualquer alteração em e-mail, telefone ou senha exigirá <strong>reautenticação obrigatória</strong> com identificação e senha atual.
               </p>
 
-              <div>
-                <label className="block text-xs font-bold text-stone-400 uppercase tracking-wider mb-1">
-                  E-mail
-                </label>
-                <div className="relative">
-                  <input
-                    type="email"
-                    value={email}
-                    onChange={(e) => setEmail(e.target.value)}
-                    readOnly={isEmailLocked}
-                    aria-describedby={isEmailLocked ? 'email-locked-hint' : undefined}
-                    className="w-full pl-3.5 pr-10 py-2.5 bg-stone-950 border border-stone-800 rounded-xl text-xs text-white focus:outline-none focus:border-amber-500 read-only:text-stone-400"
-                  />
-                  <Mail className="w-4 h-4 text-stone-500 absolute right-3 top-1/2 -translate-y-1/2" />
-                </div>
-                {isEmailLocked && (
-                  <p id="email-locked-hint" className="mt-1 text-[11px] text-stone-500">
-                    Para trocar o e-mail, fale com a oficina.
-                  </p>
+              <Field
+                label="E-mail"
+                hint={isEmailLocked ? 'Para trocar o e-mail, fale com a oficina.' : undefined}
+              >
+                {(control) => (
+                  <div className="relative">
+                    <input
+                      {...control}
+                      type="email"
+                      autoComplete="email"
+                      value={email}
+                      onChange={(e) => setEmail(e.target.value)}
+                      readOnly={isEmailLocked}
+                      className={`${control.className} pr-10 read-only:text-ink-muted`}
+                    />
+                    <Mail className="w-4 h-4 text-ink-muted absolute right-3 top-1/2 -translate-y-1/2" aria-hidden="true" />
+                  </div>
                 )}
-              </div>
+              </Field>
 
-              <div>
-                <label className="block text-xs font-bold text-stone-400 uppercase tracking-wider mb-1">
-                  Telefone de Contato
-                </label>
-                <div className="relative">
-                  <input
-                    type="tel"
-                    value={phone}
-                    onChange={(e) => setPhone(e.target.value)}
-                    className="w-full pl-3.5 pr-10 py-2.5 bg-stone-950 border border-stone-800 rounded-xl text-xs text-white focus:outline-none focus:border-amber-500"
-                  />
-                  <Phone className="w-4 h-4 text-stone-500 absolute right-3 top-1/2 -translate-y-1/2" />
-                </div>
-              </div>
+              <Field label="Telefone de Contato">
+                {(control) => (
+                  <div className="relative">
+                    <input
+                      {...control}
+                      type="tel"
+                      autoComplete="tel"
+                      value={phone}
+                      onChange={(e) => setPhone(e.target.value)}
+                      className={`${control.className} pr-10`}
+                    />
+                    <Phone className="w-4 h-4 text-ink-muted absolute right-3 top-1/2 -translate-y-1/2" aria-hidden="true" />
+                  </div>
+                )}
+              </Field>
 
-              <div>
-                <label className="block text-xs font-bold text-stone-400 uppercase tracking-wider mb-1">
-                  Nova Senha (deixe em branco se não desejar alterar)
-                </label>
-                <div className="relative">
-                  <input
-                    type="password"
-                    value={newPassword}
-                    onChange={(e) => setNewPassword(e.target.value)}
-                    placeholder="Mínimo de 8 caracteres"
-                    className="w-full pl-3.5 pr-10 py-2.5 bg-stone-950 border border-stone-800 rounded-xl text-xs text-white focus:outline-none focus:border-amber-500"
-                  />
-                  <Key className="w-4 h-4 text-stone-500 absolute right-3 top-1/2 -translate-y-1/2" />
-                </div>
-              </div>
+              <Field label="Nova Senha" hint="Deixe em branco se não quiser alterar.">
+                {(control) => (
+                  <div className="relative">
+                    <input
+                      {...control}
+                      type="password"
+                      autoComplete="new-password"
+                      value={newPassword}
+                      onChange={(e) => setNewPassword(e.target.value)}
+                      placeholder="Mínimo de 8 caracteres"
+                      className={`${control.className} pr-10`}
+                    />
+                    <Key className="w-4 h-4 text-ink-muted absolute right-3 top-1/2 -translate-y-1/2" aria-hidden="true" />
+                  </div>
+                )}
+              </Field>
 
               <div className="pt-2 flex items-center justify-between gap-2">
                 {user.role === 'luthier' && (

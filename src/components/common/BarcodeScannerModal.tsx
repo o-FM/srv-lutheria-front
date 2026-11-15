@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { useApp } from '../../context/AppContext';
 import { QrCode, Sparkles, Volume2 } from 'lucide-react';
+import { TextField } from '../ui/Field';
 import { Modal } from '../ui/Modal';
 
 export const BarcodeScannerModal: React.FC = () => {
@@ -99,23 +100,31 @@ export const BarcodeScannerModal: React.FC = () => {
           </div>
 
           {/* Manual input fallback */}
-          <div className="pt-2 border-t border-stone-800 flex gap-2">
-            <input
+          {/* <form>: Enter envia o código digitado. */}
+          <form
+            className="pt-2 border-t border-stone-800 flex items-end gap-2"
+            onSubmit={(e) => {
+              e.preventDefault();
+              if (manualCode.trim()) handleScanCode(manualCode.trim());
+            }}
+          >
+            <TextField
+              label="Código manual"
+              className="flex-1"
               type="text"
+              autoComplete="off"
               value={manualCode}
               onChange={(e) => setManualCode(e.target.value)}
-              placeholder="Digitar código manualmente..."
-              className="flex-1 px-3 py-2 bg-stone-950 border border-stone-700 rounded-xl text-xs text-stone-100 focus:outline-none focus:border-amber-500"
+              placeholder="Código de barras ou SKU"
             />
             <button
-              type="button"
+              type="submit"
               disabled={!manualCode.trim()}
-              onClick={() => handleScanCode(manualCode.trim())}
-              className="px-3 py-2 bg-amber-600 hover:bg-amber-500 disabled:opacity-50 text-white text-xs font-semibold rounded-xl"
+              className="min-h-target px-4 bg-amber-600 hover:bg-amber-500 disabled:opacity-50 text-stone-950 text-sm font-bold rounded-xl"
             >
               OK
             </button>
-          </div>
+          </form>
         </div>
     </Modal>
   );

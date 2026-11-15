@@ -1,6 +1,7 @@
 import { Modal } from '../ui/Modal';
 import { IconButton } from '../ui/IconButton';
 import React, { useState } from 'react';
+import { TextField, TextAreaField, SelectField } from '../ui/Field';
 import { useApp } from '../../context/AppContext';
 import { formatCpf, isValidCpf, maskCpf, matchesCpfQuery } from '../../utils/cpfValidator';
 import { openWhatsApp } from '../../utils/whatsapp';
@@ -151,8 +152,9 @@ export const ClientsModule: React.FC = () => {
             type="text"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
+            aria-label="Buscar cliente por nome, telefone ou CPF"
             placeholder="Buscar por nome, telefone ou CPF..."
-            className="w-full pl-9 pr-3 py-2.5 bg-stone-900 border border-stone-800 rounded-xl text-xs text-white placeholder-stone-500 focus:outline-none focus:border-amber-500"
+            className="w-full min-h-target pl-9 pr-3 py-2.5 bg-stone-900 border border-stone-500 rounded-xl text-base text-white placeholder-stone-400 focus:outline-none focus:border-amber-500"
           />
         </div>
         <button
@@ -435,84 +437,60 @@ export const ClientsModule: React.FC = () => {
       >
           <form onSubmit={handleCreateClient} className="p-4 space-y-3 overflow-y-auto">
             <div>
-              <label className="text-[11px] uppercase font-bold text-stone-400 block mb-1">
-                Nome Completo *
-              </label>
-              <input
+              <TextField label="Nome Completo"
                 type="text"
                 required
                 autoFocus
                 value={name}
                 onChange={(e) => setName(e.target.value)}
                 placeholder="Ex: Carlos Eduardo ou Conservatório Villa-Lobos"
-                className="w-full px-3 py-2 bg-stone-950 border border-stone-700 rounded-xl text-xs text-white"
               />
             </div>
 
             <div className="grid grid-cols-2 gap-2">
               <div>
-                <label className="text-[11px] uppercase font-bold text-stone-400 block mb-1">
-                  Celular / WhatsApp *
-                </label>
-                <input
+                <TextField label="Celular / WhatsApp"
                   type="tel"
                   required
                   value={phone}
                   onChange={(e) => handlePhoneFormat(e.target.value)}
                   placeholder="(11) 98765-4321"
-                  className="w-full px-3 py-2 bg-stone-950 border border-stone-700 rounded-xl text-xs text-white"
                 />
               </div>
               <div>
-                <label className="text-[11px] uppercase font-bold text-stone-400 block mb-1">
-                  CPF
-                </label>
-                <input
+                <TextField label="CPF"
                   type="text"
                   value={cpf}
                   onChange={(e) => handleCpfFormat(e.target.value)}
                   placeholder="000.000.000-00"
-                  className="w-full px-3 py-2 bg-stone-950 border border-stone-700 rounded-xl text-xs text-white"
                 />
               </div>
             </div>
 
             <div>
-              <label className="text-[11px] uppercase font-bold text-stone-400 block mb-1">
-                E-mail
-              </label>
-              <input
+              <TextField label="E-mail"
                 type="email"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 placeholder="email@dominio.com"
-                className="w-full px-3 py-2 bg-stone-950 border border-stone-700 rounded-xl text-xs text-white"
               />
             </div>
 
             <div>
-              <label className="text-[11px] uppercase font-bold text-stone-400 block mb-1">
-                Bairro / Cidade
-              </label>
-              <input
+              <TextField label="Bairro / Cidade"
                 type="text"
                 value={address}
                 onChange={(e) => setAddress(e.target.value)}
                 placeholder="Ex: Pinheiros, São Paulo - SP"
-                className="w-full px-3 py-2 bg-stone-950 border border-stone-700 rounded-xl text-xs text-white"
               />
             </div>
 
             <div>
-              <label className="text-[11px] uppercase font-bold text-stone-400 block mb-1">
-                Observações de Músico
-              </label>
-              <textarea
+              <TextAreaField label="Observações de Músico"
                 rows={2}
                 value={notes}
                 onChange={(e) => setNotes(e.target.value)}
                 placeholder="Ex: Toca violino em orquestra; afinação barroca..."
-                className="w-full px-3 py-2 bg-stone-950 border border-stone-700 rounded-xl text-xs text-white"
               />
             </div>
 
@@ -543,10 +521,7 @@ export const ClientsModule: React.FC = () => {
       >
           <form onSubmit={handleCreateInstrument} className="p-4 space-y-3 overflow-y-auto">
             <div>
-              <label className="text-[11px] uppercase font-bold text-stone-400 block mb-1">
-                Tipo
-              </label>
-              <select
+              <SelectField label="Tipo"
                 value={instType}
                 onChange={(e) => setInstType(e.target.value as any)}
                 className="w-full px-3 py-2 bg-stone-950 border border-stone-700 rounded-xl text-xs text-white"
@@ -559,61 +534,45 @@ export const ClientsModule: React.FC = () => {
                 <option value="violino">Violino</option>
                 <option value="viola">Viola Caipira</option>
                 <option value="outro">Outro Instrumento</option>
-              </select>
+              </SelectField>
             </div>
 
             <div className="grid grid-cols-2 gap-2">
               <div>
-                <label className="text-[11px] uppercase font-bold text-stone-400 block mb-1">
-                  Marca *
-                </label>
-                <input
+                <TextField label="Marca"
                   type="text"
                   required
                   value={instBrand}
                   onChange={(e) => setInstBrand(e.target.value)}
                   placeholder="Ex: Fender, Gibson, Rozini"
-                  className="w-full px-3 py-2 bg-stone-950 border border-stone-700 rounded-xl text-xs text-white"
                 />
               </div>
               <div>
-                <label className="text-[11px] uppercase font-bold text-stone-400 block mb-1">
-                  Modelo *
-                </label>
-                <input
+                <TextField label="Modelo"
                   type="text"
                   required
                   value={instModel}
                   onChange={(e) => setInstModel(e.target.value)}
                   placeholder="Ex: Stratocaster, Les Paul"
-                  className="w-full px-3 py-2 bg-stone-950 border border-stone-700 rounded-xl text-xs text-white"
                 />
               </div>
             </div>
 
             <div className="grid grid-cols-2 gap-2">
               <div>
-                <label className="text-[11px] uppercase font-bold text-stone-400 block mb-1">
-                  Nº de Série
-                </label>
-                <input
+                <TextField label="Nº de Série"
                   type="text"
                   value={instSerial}
                   onChange={(e) => setInstSerial(e.target.value)}
                   placeholder="Ex: US2109841"
-                  className="w-full px-3 py-2 bg-stone-950 border border-stone-700 rounded-xl text-xs text-white"
                 />
               </div>
               <div>
-                <label className="text-[11px] uppercase font-bold text-stone-400 block mb-1">
-                  Calibre Cordas
-                </label>
-                <input
+                <TextField label="Calibre Cordas"
                   type="text"
                   value={instGauge}
                   onChange={(e) => setInstGauge(e.target.value)}
                   placeholder="0.10, 0.11, etc."
-                  className="w-full px-3 py-2 bg-stone-950 border border-stone-700 rounded-xl text-xs text-white"
                 />
               </div>
             </div>

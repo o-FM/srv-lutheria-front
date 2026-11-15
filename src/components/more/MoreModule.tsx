@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { SelectField } from '../ui/Field';
 import { useApp } from '../../context/AppContext';
 import { usePermissions } from '../../hooks/usePermissions';
 import { openWhatsApp } from '../../utils/whatsapp';
@@ -303,10 +304,7 @@ export const MoreModule: React.FC = () => {
         <div className="space-y-4 animate-in fade-in">
           {/* Pick Order */}
           <div className="space-y-1.5">
-            <label className="text-[11px] font-bold text-stone-400 uppercase tracking-wider block">
-              Selecione a Ordem de Serviço para Notificar:
-            </label>
-            <select
+            <SelectField label="Selecione a Ordem de Serviço para Notificar:"
               value={selectedTemplateOrder}
               onChange={(e) => setSelectedTemplateOrder(e.target.value)}
               className="w-full px-3 py-2.5 rounded-xl bg-stone-900 border border-stone-800 text-xs text-white"
@@ -320,7 +318,7 @@ export const MoreModule: React.FC = () => {
                   </option>
                 );
               })}
-            </select>
+            </SelectField>
           </div>
 
           {/* Pre-made Templates */}

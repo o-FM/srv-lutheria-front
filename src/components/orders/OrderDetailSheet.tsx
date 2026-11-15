@@ -1,5 +1,6 @@
 import { IconButton } from '../ui/IconButton';
 import React, { useState, useEffect } from 'react';
+import { TextField } from '../ui/Field';
 import { useApp } from '../../context/AppContext';
 import {
   X,
@@ -356,28 +357,28 @@ const OrderDetailContent: React.FC<{ order: Order }> = ({ order }) => {
                     onSubmit={handleAddService}
                     className="p-3 rounded-2xl bg-stone-950 border border-stone-800 space-y-2"
                   >
-                    <input
+                    <TextField
+                      label="Descrição do serviço"
                       type="text"
                       autoFocus
-                      placeholder="Descrição do serviço (ex: Troca de captador ponte)..."
+                      placeholder="Ex: Troca de captador ponte"
                       value={newServiceTitle}
                       onChange={(e) => setNewServiceTitle(e.target.value)}
-                      className="w-full px-3 py-2 bg-stone-900 border border-stone-700 rounded-xl text-xs text-white"
                     />
-                    <div className="flex gap-2">
-                      <div className="flex-1 flex items-center gap-1 bg-stone-900 border border-stone-700 rounded-xl px-3 py-1.5 text-xs">
-                        <span className="text-stone-400">R$</span>
-                        <input
-                          type="number"
-                          placeholder="Mão de obra"
-                          value={newServiceLabor}
-                          onChange={(e) => setNewServiceLabor(e.target.value)}
-                          className="w-full bg-transparent text-white focus:outline-none"
-                        />
-                      </div>
+                    <div className="flex items-end gap-2">
+                      <TextField
+                        label="Mão de obra (R$)"
+                        className="flex-1"
+                        type="number"
+                        inputMode="decimal"
+                        min="0"
+                        step="0.01"
+                        value={newServiceLabor}
+                        onChange={(e) => setNewServiceLabor(e.target.value)}
+                      />
                       <button
                         type="submit"
-                        className="px-4 py-2 bg-amber-600 hover:bg-amber-500 text-white text-xs font-bold rounded-xl"
+                        className="min-h-target px-4 py-2 bg-amber-600 hover:bg-amber-500 text-stone-950 text-sm font-bold rounded-xl"
                       >
                         Salvar
                       </button>
@@ -608,14 +609,10 @@ const OrderDetailContent: React.FC<{ order: Order }> = ({ order }) => {
                 {isPaymentModalOpen && (
                   <div className="p-3 rounded-xl bg-stone-900 border border-stone-700 space-y-2.5 animate-in fade-in">
                     <div>
-                      <label className="text-[10px] uppercase font-bold text-stone-400 block mb-1">
-                        Valor (R$)
-                      </label>
-                      <input
+                      <TextField label="Valor (R$)"
                         type="number"
                         value={paymentAmount}
                         onChange={(e) => setPaymentAmount(e.target.value)}
-                        className="w-full px-3 py-2 bg-stone-950 border border-stone-700 rounded-xl text-xs text-white"
                       />
                     </div>
                     <div>
