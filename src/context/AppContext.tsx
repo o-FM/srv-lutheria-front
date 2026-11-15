@@ -244,12 +244,8 @@ export const AppProvider: React.FC<AppProviderProps> = ({
   const showToast = useCallback((toast: Omit<ToastMessage, 'id'>) => {
     const id = 'toast-' + Math.random().toString(36).substring(2, 9);
     const newToast: ToastMessage = { ...toast, id };
+    // A remoção automática fica no ToastContainer (pausa com mouse/foco, 6 s ou 10 s com Desfazer).
     setToasts((prev) => [...prev, newToast]);
-
-    const duration = toast.duration ?? 4500;
-    setTimeout(() => {
-      setToasts((prev) => prev.filter((t) => t.id !== id));
-    }, duration);
   }, []);
 
   const dismissToast = useCallback((id: string) => {
