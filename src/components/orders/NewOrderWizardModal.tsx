@@ -19,6 +19,7 @@ import { IconButton } from '../ui/IconButton';
 import { newId } from '../../utils/ids';
 import { addDays, nowTimestamp } from '../../utils/dates';
 import { isPlainObject, readJson, removeKeys, writeJson } from '../../utils/storage';
+import { getSpeechRecognition } from '../../utils/browserApis';
 
 const DEFAULT_SERVICE = { title: 'Diagnóstico e Regulagem Padrão', laborPrice: 150 };
 const RECENT_CLIENTS_COUNT = 3;
@@ -235,15 +236,15 @@ const NewOrderWizardContent: React.FC = () => {
     }
 
     try {
-      const SpeechRecognition =
-        (window as any).SpeechRecognition || (window as any).webkitSpeechRecognition;
+      const SpeechRecognition = getSpeechRecognition();
+      if (!SpeechRecognition) return;
       const recognition = new SpeechRecognition();
       recognition.lang = 'pt-BR';
       recognition.continuous = false;
       recognition.onstart = () => setIsListening(true);
       recognition.onend = () => setIsListening(false);
       recognition.onerror = () => setIsListening(false);
-      recognition.onresult = (event: any) => {
+      recognition.onresult = (event) => {
         const transcript = event.results[0][0].transcript;
         setReportedIssue((prev) => (prev ? `${prev}. ${transcript}` : transcript));
         triggerHaptic();
@@ -818,7 +819,7 @@ const NewOrderWizardContent: React.FC = () => {
               type="button"
               onClick={() => {
                 triggerHaptic();
-                setStep((s) => (s - 1) as any);
+                setStep((s) => (s === 3 ? 2 : 1));
               }}
               className="min-h-target px-4 rounded-xl bg-surface-2 hover:bg-surface-3 text-ink-soft text-xs font-semibold flex items-center gap-1"
             >

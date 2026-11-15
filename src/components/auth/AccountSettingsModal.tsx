@@ -3,7 +3,7 @@ import { useAuth } from '../../context/AuthContext';
 import { useApp } from '../../context/AppContext';
 import { Field } from '../ui/Field';
 import { Modal } from '../ui/Modal';
-import { authApi } from '../../services/authApi';
+import { authApi, type AuditLogItem } from '../../services/authApi';
 import {
   User,
   ShieldCheck,
@@ -41,7 +41,7 @@ export const AccountSettingsModal: React.FC = () => {
 
   // Audit logs tab for Admin
   const [showLogs, setShowLogs] = useState(false);
-  const [auditLogs, setAuditLogs] = useState<any[]>([]);
+  const [auditLogs, setAuditLogs] = useState<AuditLogItem[]>([]);
 
   const closeAccount = () => setIsAccountSettingsOpen(false);
   const accountTitle = (
@@ -114,9 +114,9 @@ export const AccountSettingsModal: React.FC = () => {
         description: 'Alterações registradas com reautenticação válida.',
         type: 'success',
       });
-    } catch (err: any) {
+    } catch (err: unknown) {
       // If user canceled the reauth sheet, do nothing
-      if (err?.message) {
+      if (err instanceof Error && err.message) {
         setStatusMsg({ type: 'error', text: err.message });
       }
     } finally {

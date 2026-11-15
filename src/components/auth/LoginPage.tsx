@@ -3,6 +3,8 @@ import { useAuth } from '../../context/AuthContext';
 import { useApp } from '../../context/AppContext';
 import { isValidCpf, isValidEmail, cleanCpf } from '../../utils/cpfValidator';
 import { formatIdentifierInput, isEmailIdentifier } from '../../utils/identifier';
+import { errorMessage } from '../../utils/errors';
+import { AuthApiError } from '../../services/authApi';
 import {
   Eye,
   EyeOff,
@@ -35,7 +37,7 @@ export const LoginPage: React.FC = () => {
 
   // Countdown timer if locked
   useEffect(() => {
-    let timer: NodeJS.Timeout;
+    let timer: ReturnType<typeof setInterval> | undefined;
     if (lockedInfo?.locked && lockedInfo.remainingSeconds > 0) {
       timer = setInterval(() => {
         setLockedInfo((prev) => {
@@ -108,13 +110,13 @@ export const LoginPage: React.FC = () => {
 
     try {
       await login(identifier, password, rememberMe);
-    } catch (err: any) {
+    } catch (err: unknown) {
       triggerHaptic();
-      if (err.locked) {
-        setLockedInfo({ locked: true, remainingSeconds: err.remainingSeconds || 900 });
-        setGeneralError(err.message || 'Conta bloqueada temporariamente.');
+      if (err instanceof AuthApiError && err.locked) {
+        setLockedInfo({ locked: true, remainingSeconds: err.remainingSeconds ?? 900 });
+        setGeneralError(errorMessage(err, 'Conta bloqueada temporariamente.'));
       } else {
-        setGeneralError(err.message || 'E-mail/CPF ou senha incorretos.');
+        setGeneralError(errorMessage(err, 'E-mail/CPF ou senha incorretos.'));
       }
     } finally {
       setIsLoading(false);

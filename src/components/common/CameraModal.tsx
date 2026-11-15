@@ -4,6 +4,7 @@ import { Modal } from '../ui/Modal';
 import { useApp } from '../../context/AppContext';
 import { downscaleToDataUrl } from '../../utils/image';
 import type { PhotoTag } from '../../types';
+import { getSpeechRecognition } from '../../utils/browserApis';
 import {
   Camera,
   Check,
@@ -186,8 +187,8 @@ const CameraContent: React.FC = () => {
     }
 
     try {
-      const SpeechRecognition =
-        (window as any).SpeechRecognition || (window as any).webkitSpeechRecognition;
+      const SpeechRecognition = getSpeechRecognition();
+      if (!SpeechRecognition) return;
       const recognition = new SpeechRecognition();
       recognition.lang = 'pt-BR';
       recognition.continuous = false;
@@ -196,7 +197,7 @@ const CameraContent: React.FC = () => {
       recognition.onstart = () => setIsListening(true);
       recognition.onend = () => setIsListening(false);
       recognition.onerror = () => setIsListening(false);
-      recognition.onresult = (event: any) => {
+      recognition.onresult = (event) => {
         const transcript = event.results[0][0].transcript;
         setCaption((prev) => (prev ? `${prev}. ${transcript}` : transcript));
         triggerHaptic();

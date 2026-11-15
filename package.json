@@ -9,7 +9,7 @@
     "build": "vite build",
     "preview": "vite preview",
     "clean": "node -e \"require('fs').rmSync('dist',{recursive:true,force:true})\"",
-    "lint": "tsc --noEmit && oxlint --deny-warnings --report-unused-disable-directives",
+    "lint": "tsc --noEmit && tsc --noEmit -p tsconfig.server.json && oxlint --deny-warnings --report-unused-disable-directives",
     "test": "vitest run",
     "test:watch": "vitest"
   },

@@ -40,17 +40,60 @@ export interface AuditLogItem {
 /** Erro HTTP da API de auth; `status` distingue sessão rejeitada de falha de rede/servidor. */
 export class AuthApiError extends Error {
   readonly status: number;
+  /** Conta bloqueada por excesso de tentativas (login e reauth). */
+  readonly locked: boolean;
+  /** Segundos até o desbloqueio, quando o servidor informa. */
+  readonly remainingSeconds?: number;
 
-  constructor(message: string, status: number) {
+  constructor(
+    message: string,
+    status: number,
+    details: { locked?: boolean; remainingSeconds?: number } = {}
+  ) {
     super(message);
     this.name = 'AuthApiError';
     this.status = status;
+    this.locked = details.locked === true;
+    this.remainingSeconds = details.remainingSeconds;
   }
 }
 
 /** Só 401/403 significam que o servidor recusou a sessão. Rede fora ou 5xx não. */
 export function isSessionRejected(err: unknown): boolean {
   return err instanceof AuthApiError && (err.status === 401 || err.status === 403);
+}
+
+/** Corpo de erro do mock (`{ error }`); qualquer campo pode faltar. */
+interface ErrorBody {
+  error?: unknown;
+  locked?: unknown;
+  remainingSeconds?: unknown;
+}
+
+/** Lê o JSON sem quebrar: resposta vazia ou HTML (proxy, 502) vira `{}`. */
+async function readBody(res: Response): Promise<Record<string, unknown>> {
+  try {
+    const data: unknown = await res.json();
+    return data !== null && typeof data === 'object' ? (data as Record<string, unknown>) : {};
+  } catch {
+    return {};
+  }
+}
+
+/** Monta o `AuthApiError` de uma resposta não-ok, com a mensagem do servidor quando houver. */
+function toApiError(res: Response, body: ErrorBody, fallback: string): AuthApiError {
+  const message = typeof body.error === 'string' && body.error ? body.error : fallback;
+  return new AuthApiError(message, res.status, {
+    locked: body.locked === true,
+    remainingSeconds: typeof body.remainingSeconds === 'number' ? body.remainingSeconds : undefined,
+  });
+}
+
+/** Devolve o corpo de uma resposta ok ou lança `AuthApiError` com a mensagem do servidor. */
+async function parseOrThrow<T>(res: Response, fallback: string): Promise<T> {
+  const body = await readBody(res);
+  if (!res.ok) throw toApiError(res, body, fallback);
+  return body as T;
 }
 
 export const authApi = {
@@ -61,15 +104,7 @@ export const authApi = {
       body: JSON.stringify({ identifier, password, rememberMe }),
     });
 
-    const data = await res.json();
-    if (!res.ok) {
-      const err = new Error(data.error || 'Erro ao realizar login.');
-      (err as any).status = res.status;
-      (err as any).locked = data.locked;
-      (err as any).remainingSeconds = data.remainingSeconds;
-      throw err;
-    }
-    return data;
+    return parseOrThrow<LoginResponse>(res, 'Erro ao realizar login.');
   },
 
   async reauthenticate(
@@ -88,14 +123,7 @@ export const authApi = {
       body: JSON.stringify({ identifier, password, actionType, targetRole }),
     });
 
-    const data = await res.json();
-    if (!res.ok) {
-      const err = new Error(data.error || 'Erro ao confirmar credenciais.');
-      (err as any).status = res.status;
-      (err as any).locked = data.locked;
-      throw err;
-    }
-    return data;
+    return parseOrThrow<ReauthResponse>(res, 'Erro ao confirmar credenciais.');
   },
 
   async switchProfile(token: string, ticket: string): Promise<LoginResponse> {
@@ -108,11 +136,7 @@ export const authApi = {
       body: JSON.stringify({ ticket }),
     });
 
-    const data = await res.json();
-    if (!res.ok) {
-      throw new Error(data.error || 'Erro ao trocar de perfil no servidor.');
-    }
-    return data;
+    return parseOrThrow<LoginResponse>(res, 'Erro ao trocar de perfil no servidor.');
   },
 
   async updateSensitiveData(
@@ -129,11 +153,7 @@ export const authApi = {
       body: JSON.stringify({ ticket, ...updates }),
     });
 
-    const data = await res.json();
-    if (!res.ok) {
-      throw new Error(data.error || 'Erro ao atualizar dados sensíveis.');
-    }
-    return data;
+    return parseOrThrow<{ success: boolean; user: AuthUser }>(res, 'Erro ao atualizar dados sensíveis.');
   },
 
   async getMe(token: string): Promise<AuthUser> {
@@ -143,7 +163,7 @@ export const authApi = {
     if (!res.ok) {
       throw new AuthApiError('Sessão expirada ou inválida.', res.status);
     }
-    const data = await res.json();
+    const data = await parseOrThrow<{ user: AuthUser }>(res, 'Sessão expirada ou inválida.');
     return data.user;
   },
 
@@ -164,20 +184,15 @@ export const authApi = {
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ identifier }),
     });
-    const data = await res.json();
-    if (!res.ok) {
-      throw new Error(data.error || 'Erro ao solicitar recuperação.');
-    }
-    return data;
+    return parseOrThrow<{ message: string }>(res, 'Erro ao solicitar recuperação.');
   },
 
   async getAuditLogs(token: string): Promise<AuditLogItem[]> {
     const res = await fetch('/api/auth/audit-logs', {
       headers: { Authorization: `Bearer ${token}` },
     });
-    if (!res.ok) throw new Error('Não autorizado.');
-    const data = await res.json();
-    return data.logs;
+    const data = await parseOrThrow<{ logs?: AuditLogItem[] }>(res, 'Não autorizado.');
+    return data.logs ?? [];
   },
 };
 

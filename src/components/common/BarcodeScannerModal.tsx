@@ -3,6 +3,7 @@ import { useApp } from '../../context/AppContext';
 import { QrCode } from 'lucide-react';
 import { TextField } from '../ui/Field';
 import { Modal } from '../ui/Modal';
+import { getAudioContext } from '../../utils/browserApis';
 
 export const BarcodeScannerModal: React.FC = () => {
   const {
@@ -18,7 +19,9 @@ export const BarcodeScannerModal: React.FC = () => {
 
   const playBeep = () => {
     try {
-      const audioCtx = new (window.AudioContext || (window as any).webkitAudioContext)();
+      const AudioCtx = getAudioContext();
+      if (!AudioCtx) return;
+      const audioCtx = new AudioCtx();
       const osc = audioCtx.createOscillator();
       const gain = audioCtx.createGain();
       osc.type = 'sine';

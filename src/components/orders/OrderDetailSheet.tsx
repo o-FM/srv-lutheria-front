@@ -293,19 +293,19 @@ const OrderDetailContent: React.FC<{ order: Order }> = ({ order }) => {
 
         {/* Tabs Segmented Control */}
         <div role="tablist" aria-label="Seções da OS" className="px-4 pt-2 pb-1 bg-surface border-b border-line-subtle flex gap-1">
-          {[
+          {([
             { id: 'servicos', label: 'Serviços' },
             { id: 'fotos', label: `Fotos (${order.photos.length})` },
             { id: 'orcamento', label: 'Orçamento' },
             { id: 'historico', label: 'Linha do Tempo' },
-          ].map((tab) => (
+          ] as const).map((tab) => (
             <button role="tab"
  aria-selected={activeTab === tab.id}
               key={tab.id}
               type="button"
               onClick={() => {
                 triggerHaptic();
-                setActiveTab(tab.id as any);
+                setActiveTab(tab.id);
               }}
               className={`flex-1 min-h-target text-xs font-semibold rounded-lg transition-colors text-center ${
                 activeTab === tab.id

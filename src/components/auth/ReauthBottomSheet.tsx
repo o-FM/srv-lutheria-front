@@ -3,6 +3,7 @@ import { useAuth } from '../../context/AuthContext';
 import { useApp } from '../../context/AppContext';
 import { authApi } from '../../services/authApi';
 import { formatIdentifierInput } from '../../utils/identifier';
+import { errorMessage } from '../../utils/errors';
 import { Modal } from '../ui/Modal';
 import { IconButton } from '../ui/IconButton';
 import {
@@ -108,9 +109,9 @@ export const ReauthBottomSheet: React.FC = () => {
       }
 
       confirmReauthSuccess(res.ticket);
-    } catch (err: any) {
+    } catch (err: unknown) {
       triggerHaptic();
-      setErrorMsg(err.message || 'E-mail/CPF ou senha incorretos.');
+      setErrorMsg(errorMessage(err, 'E-mail/CPF ou senha incorretos.'));
     } finally {
       setIsLoading(false);
     }

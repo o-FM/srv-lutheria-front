@@ -514,7 +514,7 @@ export const ClientsModule: React.FC = () => {
             <div>
               <SelectField label="Tipo"
                 value={instType}
-                onChange={(e) => setInstType(e.target.value as any)}
+                onChange={(e) => setInstType(e.target.value as InstrumentType)}
                 className="w-full px-3 py-2 bg-canvas border border-line rounded-xl text-xs text-ink-strong"
               >
                 <option value="guitarra">Guitarra</option>

@@ -99,12 +99,20 @@ export const TextField: React.FC<TextFieldProps> = ({
   label,
   error,
   hint,
+  labelAction,
   className,
   inputClassName = '',
   required,
   ...inputProps
 }) => (
-  <Field label={label} error={error} hint={hint} required={required} className={className}>
+  <Field
+    label={label}
+    error={error}
+    hint={hint}
+    labelAction={labelAction}
+    required={required}
+    className={className}
+  >
     {(control) => (
       <input
         {...inputProps}
@@ -124,12 +132,20 @@ export const SelectField: React.FC<SelectFieldProps> = ({
   label,
   error,
   hint,
+  labelAction,
   className,
   required,
   children,
   ...selectProps
 }) => (
-  <Field label={label} error={error} hint={hint} required={required} className={className}>
+  <Field
+    label={label}
+    error={error}
+    hint={hint}
+    labelAction={labelAction}
+    required={required}
+    className={className}
+  >
     {(control) => (
       <select {...selectProps} {...control} required={required}>
         {children}
@@ -146,11 +162,19 @@ export const TextAreaField: React.FC<TextAreaFieldProps> = ({
   label,
   error,
   hint,
+  labelAction,
   className,
   required,
   ...areaProps
 }) => (
-  <Field label={label} error={error} hint={hint} required={required} className={className}>
+  <Field
+    label={label}
+    error={error}
+    hint={hint}
+    labelAction={labelAction}
+    required={required}
+    className={className}
+  >
     {(control) => <textarea {...areaProps} {...control} required={required} />}
   </Field>
 );

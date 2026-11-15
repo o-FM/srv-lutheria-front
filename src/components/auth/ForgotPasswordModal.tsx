@@ -3,6 +3,7 @@ import { TextField } from '../ui/Field';
 import { useAuth } from '../../context/AuthContext';
 import { authApi } from '../../services/authApi';
 import { formatIdentifierInput } from '../../utils/identifier';
+import { errorMessage } from '../../utils/errors';
 import { Modal } from '../ui/Modal';
 import { KeyRound, CheckCircle2, AlertCircle } from 'lucide-react';
 
@@ -35,8 +36,8 @@ export const ForgotPasswordModal: React.FC = () => {
     try {
       const res = await authApi.forgotPassword(identifier);
       setSuccessMsg(res.message);
-    } catch (err: any) {
-      setErrorMsg(err.message || 'Erro ao processar solicitação.');
+    } catch (err: unknown) {
+      setErrorMsg(errorMessage(err, 'Erro ao processar solicitação.'));
     } finally {
       setIsLoading(false);
     }
