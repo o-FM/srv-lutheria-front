@@ -79,7 +79,7 @@ export const OrdersModule: React.FC = () => {
         <div className="flex items-center gap-2 justify-between sm:justify-end">
           {/* View toggle (List vs Kanban) */}
           <div className="flex items-center bg-stone-900 border border-stone-800 p-0.5 rounded-xl">
-            <button
+            <button aria-pressed={viewMode === 'lista'}
               type="button"
               onClick={() => setViewMode('lista')}
               className={`p-1.5 rounded-lg text-xs font-semibold flex items-center gap-1 transition-colors ${
@@ -92,7 +92,7 @@ export const OrdersModule: React.FC = () => {
               <List className="w-4 h-4" />
               <span className="hidden sm:inline">Lista</span>
             </button>
-            <button
+            <button aria-pressed={viewMode === 'kanban'}
               type="button"
               onClick={() => setViewMode('kanban')}
               className={`p-1.5 rounded-lg text-xs font-semibold flex items-center gap-1 transition-colors ${
@@ -127,7 +127,7 @@ export const OrdersModule: React.FC = () => {
               : orders.filter((o) => o.status === opt.id).length;
           const isActive = statusFilter === opt.id;
           return (
-            <button
+            <button aria-pressed={isActive}
               key={opt.id}
               type="button"
               onClick={() => {

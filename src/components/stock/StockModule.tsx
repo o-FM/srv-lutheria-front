@@ -164,7 +164,7 @@ export const StockModule: React.FC = () => {
           const isActive = categoryFilter === cat.id;
 
           return (
-            <button
+            <button aria-pressed={isActive}
               key={cat.id}
               type="button"
               onClick={() => {
@@ -184,8 +184,9 @@ export const StockModule: React.FC = () => {
       </div>
 
       {/* View Selector (Itens vs Movimentações) */}
-      <div className="flex gap-1 bg-stone-900 p-1 rounded-xl border border-stone-800">
-        <button
+      <div role="tablist" aria-label="Seções do estoque" className="flex gap-1 bg-stone-900 p-1 rounded-xl border border-stone-800">
+        <button role="tab"
+ aria-selected={activeTab === 'itens'}
           type="button"
           onClick={() => setActiveTab('itens')}
           className={`flex-1 py-1.5 text-xs font-semibold rounded-lg transition-colors ${
@@ -194,7 +195,8 @@ export const StockModule: React.FC = () => {
         >
           Catálogo de Itens ({filteredStock.length})
         </button>
-        <button
+        <button role="tab"
+ aria-selected={activeTab === 'historico'}
           type="button"
           onClick={() => setActiveTab('historico')}
           className={`flex-1 py-1.5 text-xs font-semibold rounded-lg transition-colors ${

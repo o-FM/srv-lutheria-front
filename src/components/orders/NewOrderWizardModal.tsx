@@ -422,7 +422,7 @@ const NewOrderWizardContent: React.FC = () => {
                     {clients.map((cli) => {
                       const isSelected = cli.id === selectedClientId;
                       return (
-                        <button
+                        <button aria-pressed={isSelected}
                           key={cli.id}
                           type="button"
                           onClick={() => handleSelectClient(cli.id)}
@@ -473,7 +473,7 @@ const NewOrderWizardContent: React.FC = () => {
                     {clientInstruments.map((inst) => {
                       const isSelected = inst.id === selectedInstrumentId;
                       return (
-                        <button
+                        <button aria-pressed={isSelected}
                           key={inst.id}
                           type="button"
                           onClick={() => {
@@ -517,7 +517,7 @@ const NewOrderWizardContent: React.FC = () => {
                           { id: 'violino', label: 'Violino' },
                         ] as const
                       ).map((t) => (
-                        <button
+                        <button aria-pressed={instType === t.id}
                           key={t.id}
                           type="button"
                           onClick={() => setInstType(t.id)}
@@ -694,7 +694,7 @@ const NewOrderWizardContent: React.FC = () => {
                   </label>
                   <div className="flex items-center gap-1">
                     {[3, 5, 10].map((days) => (
-                      <button
+                      <button aria-pressed={estimatedDeliveryDays === days}
                         key={days}
                         type="button"
                         onClick={() => setEstimatedDeliveryDays(days)}
@@ -716,7 +716,7 @@ const NewOrderWizardContent: React.FC = () => {
                   </label>
                   <div className="flex items-center gap-1">
                     {(['normal', 'alta', 'urgente'] as const).map((p) => (
-                      <button
+                      <button aria-pressed={priority === p}
                         key={p}
                         type="button"
                         onClick={() => setPriority(p)}

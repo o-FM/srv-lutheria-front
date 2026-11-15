@@ -128,14 +128,15 @@ export const MoreModule: React.FC = () => {
       </div>
 
       {/* Sub-navigation tabs */}
-      <div className={`grid gap-1.5 bg-stone-900 p-1 rounded-2xl border border-stone-800 ${
+      <div role="tablist" aria-label="Seções de Mais" className={`grid gap-1.5 bg-stone-900 p-1 rounded-2xl border border-stone-800 ${
         navItems.length === 2 ? 'grid-cols-2' : 'grid-cols-4'
       }`}>
         {navItems.map((item) => {
           const Icon = item.icon;
           const isActive = activeSubSection === item.id;
           return (
-            <button
+            <button role="tab"
+ aria-selected={isActive}
               key={item.id}
               type="button"
               onClick={() => {

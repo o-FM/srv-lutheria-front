@@ -371,7 +371,7 @@ const CameraContent: React.FC = () => {
                       { id: 'detalhe_defeito', label: 'Defeito' },
                     ] as const
                   ).map((item) => (
-                    <button
+                    <button aria-pressed={tag === item.id}
                       key={item.id}
                       type="button"
                       onClick={() => {

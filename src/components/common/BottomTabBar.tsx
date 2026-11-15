@@ -39,7 +39,7 @@ export const BottomTabBar: React.FC = () => {
     >
       <div className="max-w-md mx-auto px-2 flex items-center justify-between h-16 relative">
         {/* Tab 1: Hoje */}
-        <button
+        <button aria-current={activeTab === 'hoje' ? 'page' : undefined}
           type="button"
           onClick={() => {
             triggerHaptic();
@@ -57,7 +57,7 @@ export const BottomTabBar: React.FC = () => {
         </button>
 
         {/* Tab 2: OS (Ordens de Serviço) */}
-        <button
+        <button aria-current={activeTab === 'os' ? 'page' : undefined}
           type="button"
           onClick={() => {
             triggerHaptic();
@@ -98,7 +98,7 @@ export const BottomTabBar: React.FC = () => {
         </div>
 
         {/* Tab 3: Clientes */}
-        <button
+        <button aria-current={activeTab === 'clientes' ? 'page' : undefined}
           type="button"
           onClick={() => {
             triggerHaptic();
@@ -117,7 +117,7 @@ export const BottomTabBar: React.FC = () => {
 
         {/* Tab 4: Estoque (Only for Luthier/Admin) OR Agenda (for Atendente) */}
         {currentRole === 'luthier' ? (
-          <button
+          <button aria-current={activeTab === 'estoque' ? 'page' : undefined}
             type="button"
             onClick={() => {
               triggerHaptic();
@@ -140,7 +140,7 @@ export const BottomTabBar: React.FC = () => {
           </button>
         ) : (
           /* For Atendente: Agenda de Entregas & Avisos */
-          <button
+          <button aria-current={activeTab === 'mais' ? 'page' : undefined}
             type="button"
             onClick={() => {
               triggerHaptic();
@@ -160,7 +160,7 @@ export const BottomTabBar: React.FC = () => {
 
         {/* Tab 5: Mais (Only for Luthier/Admin) */}
         {currentRole === 'luthier' && (
-          <button
+          <button aria-current={activeTab === 'mais' ? 'page' : undefined}
             type="button"
             onClick={() => {
               triggerHaptic();

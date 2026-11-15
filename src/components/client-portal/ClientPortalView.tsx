@@ -152,7 +152,7 @@ export const ClientPortalView: React.FC = () => {
               const inst = instruments.find((i) => i.id === ord.instrumentId);
               const isSelected = ord.id === order.id;
               return (
-                <button
+                <button aria-pressed={isSelected}
                   key={ord.id}
                   type="button"
                   onClick={() => {

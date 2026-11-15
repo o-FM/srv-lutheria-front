@@ -255,7 +255,7 @@ const OrderDetailContent: React.FC<{ order: Order }> = ({ order }) => {
               const isCurrent = idx === currentStepIndex;
               return (
                 <div key={step.status} className="flex items-center gap-1.5">
-                  <button
+                  <button aria-current={isCurrent ? 'step' : undefined}
                     type="button"
                     onClick={() => handleStepClick(step.status)}
                     className={`flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-semibold transition-all ${
@@ -279,14 +279,15 @@ const OrderDetailContent: React.FC<{ order: Order }> = ({ order }) => {
         </div>
 
         {/* Tabs Segmented Control */}
-        <div className="px-4 pt-2 pb-1 bg-stone-900 border-b border-stone-800 flex gap-1">
+        <div role="tablist" aria-label="Seções da OS" className="px-4 pt-2 pb-1 bg-stone-900 border-b border-stone-800 flex gap-1">
           {[
             { id: 'servicos', label: 'Serviços' },
             { id: 'fotos', label: `Fotos (${order.photos.length})` },
             { id: 'orcamento', label: 'Orçamento' },
             { id: 'historico', label: 'Linha do Tempo' },
           ].map((tab) => (
-            <button
+            <button role="tab"
+ aria-selected={activeTab === tab.id}
               key={tab.id}
               type="button"
               onClick={() => {
@@ -620,7 +621,7 @@ const OrderDetailContent: React.FC<{ order: Order }> = ({ order }) => {
                       </label>
                       <div className="grid grid-cols-3 gap-1">
                         {(['pix', 'cartao_credito', 'dinheiro'] as const).map((m) => (
-                          <button
+                          <button aria-pressed={paymentMethod === m}
                             key={m}
                             type="button"
                             onClick={() => setPaymentMethod(m)}
