@@ -3,6 +3,8 @@ import { useAuth } from '../../context/AuthContext';
 import { useApp } from '../../context/AppContext';
 import { authApi } from '../../services/authApi';
 import { formatIdentifierInput } from '../../utils/identifier';
+import { Modal } from '../ui/Modal';
+import { IconButton } from '../ui/IconButton';
 import {
   Lock,
   X,
@@ -55,8 +57,6 @@ export const ReauthBottomSheet: React.FC = () => {
       setTimeout(() => inputRef.current?.focus(), 100);
     }
   }, [reauthModal.isOpen, reauthModal.actionType, reauthModal.targetRole, user]);
-
-  if (!reauthModal.isOpen) return null;
 
   const handleIdentifierChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     setErrorMsg(null);
@@ -117,18 +117,19 @@ export const ReauthBottomSheet: React.FC = () => {
   };
 
   return (
-    <div className="fixed inset-0 z-[60] flex items-end sm:items-center justify-center bg-black/80 backdrop-blur-sm animate-in fade-in select-none">
-      <div
-        className="fixed inset-0"
-        onClick={closeReauthModal}
-        aria-hidden="true"
-      />
-      <div
-        role="dialog"
-        aria-modal="true"
-        aria-labelledby="reauth-title"
-        className="relative z-10 w-full max-w-lg bg-stone-900 border-t sm:border border-stone-800 rounded-t-3xl sm:rounded-2xl flex flex-col overflow-hidden text-stone-100 shadow-2xl max-h-[90vh] pb-safe"
-      >
+    // Sempre montado; aberto por cima da Conta, o showModal() o põe acima dela (top layer).
+    // Clique no fundo não fecha (senha digitada); Escape cancela.
+    <Modal
+      open={reauthModal.isOpen}
+      onClose={closeReauthModal}
+      title={reauthModal.title}
+      variant="sheet"
+      widthClassName="max-w-lg"
+      panelClassName="max-h-[90dvh] pb-safe"
+      hideHeader
+      labelledById="reauth-title"
+      dismissible={false}
+    >
         {/* Header */}
         <div className="flex items-center justify-between px-4 py-3 border-b border-stone-800 bg-stone-950/80">
           <div className="flex items-center gap-2">
@@ -144,14 +145,7 @@ export const ReauthBottomSheet: React.FC = () => {
               </span>
             </div>
           </div>
-          <button
-            type="button"
-            onClick={closeReauthModal}
-            className="p-1 text-stone-400 hover:text-white rounded-lg transition-colors"
-            aria-label="Cancelar reautenticação"
-          >
-            <X className="w-5 h-5" />
-          </button>
+          <IconButton icon={X} label="Cancelar reautenticação" onClick={closeReauthModal} />
         </div>
 
         {/* Content */}
@@ -265,7 +259,6 @@ export const ReauthBottomSheet: React.FC = () => {
             </div>
           </form>
         </div>
-      </div>
-    </div>
+    </Modal>
   );
 };
