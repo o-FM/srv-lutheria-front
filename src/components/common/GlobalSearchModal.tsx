@@ -1,5 +1,6 @@
 import { IconButton } from '../ui/IconButton';
 import React, { useState, useMemo } from 'react';
+import { Modal } from '../ui/Modal';
 import { useApp } from '../../context/AppContext';
 import { matchesCpfQuery } from '../../utils/cpfValidator';
 import {
@@ -88,8 +89,6 @@ export const GlobalSearchModal: React.FC = () => {
     };
   }, [term, orders, clients, instruments, stock, currentRole]);
 
-  if (!isSearchOpen) return null;
-
   const handleSelectOrder = (orderId: string) => {
     triggerHaptic();
     addRecentSearch(term || `OS #${orderId}`);
@@ -114,7 +113,13 @@ export const GlobalSearchModal: React.FC = () => {
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex flex-col bg-stone-900/95 backdrop-blur-md text-stone-100 animate-in fade-in">
+    <Modal
+      open={isSearchOpen}
+      onClose={() => setIsSearchOpen(false)}
+      title="Busca global"
+      variant="full"
+      hideHeader
+    >
       {/* Top Search Bar */}
       <div className="p-3 border-b border-stone-800 bg-stone-950 flex items-center gap-2">
         <div className="flex-1 flex items-center gap-2 px-3 py-2 bg-stone-900 border border-stone-700 rounded-xl focus-within:border-amber-500">
@@ -124,6 +129,7 @@ export const GlobalSearchModal: React.FC = () => {
             autoFocus
             value={term}
             onChange={(e) => setTerm(e.target.value)}
+            aria-label="Buscar por cliente, OS, instrumento ou peça"
             placeholder="Buscar por cliente, OS, instrumento ou peça..."
             className="w-full bg-transparent text-sm text-stone-100 placeholder-stone-500 focus:outline-none"
           />
@@ -319,6 +325,6 @@ export const GlobalSearchModal: React.FC = () => {
           </div>
         )}
       </div>
-    </div>
+    </Modal>
   );
 };
