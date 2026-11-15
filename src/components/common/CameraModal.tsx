@@ -1,4 +1,5 @@
 import React, { useState, useRef, useEffect } from 'react';
+import { Modal } from '../ui/Modal';
 import { useApp } from '../../context/AppContext';
 import { downscaleToDataUrl } from '../../utils/image';
 import type { PhotoTag } from '../../types';
@@ -51,11 +52,27 @@ const stopStream = (stream: MediaStream | null) => {
   stream?.getTracks().forEach((track) => track.stop());
 };
 
-// Casca: o conteúdo é montado a cada abertura (estado limpo) e desmontado ao fechar.
+// Casca sempre montada (o <dialog> devolve o foco ao fechar). O conteúdo é montado
+// a cada abertura (estado limpo) e desmontado ao fechar, o que também desliga a webcam.
 export const CameraModal: React.FC = () => {
-  const { isCameraModalOpen } = useApp();
-  if (!isCameraModalOpen) return null;
-  return <CameraContent />;
+  const { isCameraModalOpen, closeCamera } = useApp();
+  return (
+    <Modal
+      open={isCameraModalOpen}
+      onClose={closeCamera}
+      title={
+        <span className="flex items-center gap-2">
+          <Camera className="w-5 h-5 text-amber-500" aria-hidden="true" />
+          Câmera da Bancada
+        </span>
+      }
+      variant="sheet"
+      widthClassName="max-w-lg"
+      panelClassName="max-h-[92dvh]"
+    >
+      <CameraContent />
+    </Modal>
+  );
 };
 
 const CameraContent: React.FC = () => {
@@ -197,25 +214,7 @@ const CameraContent: React.FC = () => {
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/80 backdrop-blur-sm animate-in fade-in">
-      <div className="w-full max-w-lg bg-stone-900 border border-stone-800 rounded-t-3xl sm:rounded-2xl max-h-[92vh] flex flex-col overflow-hidden text-stone-100 shadow-2xl">
-        {/* Header */}
-        <div className="flex items-center justify-between px-4 py-3 border-b border-stone-800 bg-stone-950/50">
-          <div className="flex items-center gap-2">
-            <Camera className="w-5 h-5 text-amber-500" />
-            <h2 className="font-bold text-sm tracking-tight text-white">
-              Câmera da Bancada
-            </h2>
-          </div>
-          <button
-            type="button"
-            onClick={closeCamera}
-            className="p-1 text-stone-400 hover:text-white rounded-lg transition-colors"
-          >
-            <X className="w-5 h-5" />
-          </button>
-        </div>
-
+    <>
         {/* Viewport / Preview Area */}
         <div className="p-4 overflow-y-auto flex-1 space-y-4">
           {/* Main preview or active camera */}
@@ -444,7 +443,6 @@ const CameraContent: React.FC = () => {
             Salvar Foto na OS
           </button>
         </div>
-      </div>
-    </div>
+    </>
   );
 };
