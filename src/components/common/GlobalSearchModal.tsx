@@ -2,7 +2,9 @@ import { IconButton } from '../ui/IconButton';
 import React, { useState, useMemo } from 'react';
 import { formatBRL } from '../../utils/format';
 import { Modal } from '../ui/Modal';
-import { useApp } from '../../context/AppContext';
+import { useUi } from '../../context/UiContext';
+import { useData } from '../../context/DataContext';
+import { triggerHaptic } from '../../utils/haptics';
 import { matchesCpfQuery } from '../../utils/cpfValidator';
 import {
   Search,
@@ -16,22 +18,8 @@ import {
 } from 'lucide-react';
 
 export const GlobalSearchModal: React.FC = () => {
-  const {
-    isSearchOpen,
-    setIsSearchOpen,
-    clients,
-    instruments,
-    orders,
-    stock,
-    currentRole,
-    recentSearches,
-    addRecentSearch,
-    clearRecentSearches,
-    setActiveOrderId,
-    setActiveClientId,
-    setActiveTab,
-    triggerHaptic,
-  } = useApp();
+  const { isSearchOpen, setIsSearchOpen, currentRole, recentSearches, addRecentSearch, clearRecentSearches, setActiveOrderId, setActiveClientId, setActiveTab } = useUi();
+  const { clients, instruments, orders, stock } = useData();
 
   const [term, setTerm] = useState('');
 

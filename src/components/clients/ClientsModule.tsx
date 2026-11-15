@@ -5,7 +5,10 @@ import { formatBRL, formatShortDate } from '../../utils/format';
 import { INSTRUMENT_TYPE_LABEL } from '../../domain/orderStatus';
 import { StatusBadge } from '../ui/StatusBadge';
 import { TextField, TextAreaField, SelectField } from '../ui/Field';
-import { useApp } from '../../context/AppContext';
+import { useToast } from '../../context/ToastContext';
+import { useUi } from '../../context/UiContext';
+import { useData } from '../../context/DataContext';
+import { triggerHaptic } from '../../utils/haptics';
 import { formatCpf, isValidCpf, maskCpf, matchesCpfQuery } from '../../utils/cpfValidator';
 import { openWhatsApp } from '../../utils/whatsapp';
 import {
@@ -18,20 +21,10 @@ import {
 import { InstrumentType } from '../../types';
 
 export const ClientsModule: React.FC = () => {
-  const {
-    clients,
-    instruments,
-    orders,
-    createClient,
-    createInstrument,
-    setActiveOrderId,
-    openNewOrderWizard,
-    triggerHaptic,
-    showToast,
-    // A ficha aberta vem do contexto: a busca global consegue abrir um cliente.
-    activeClientId: selectedClientId,
-    setActiveClientId: setSelectedClientId,
-  } = useApp();
+  // A ficha aberta vem do contexto: a busca global consegue abrir um cliente.
+  const { showToast } = useToast();
+  const { setActiveOrderId, openNewOrderWizard, activeClientId: selectedClientId, setActiveClientId: setSelectedClientId } = useUi();
+  const { clients, instruments, orders, createClient, createInstrument } = useData();
 
   const [search, setSearch] = useState('');
 

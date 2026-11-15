@@ -8,7 +8,10 @@ import { formatBRL, formatDateTime, shortMonth } from '../../utils/format';
 import { PAYMENT_METHOD_LABEL } from '../../domain/orderStatus';
 import { StatusBadge } from '../ui/StatusBadge';
 import { SelectField } from '../ui/Field';
-import { useApp } from '../../context/AppContext';
+import { useToast } from '../../context/ToastContext';
+import { useUi } from '../../context/UiContext';
+import { useData } from '../../context/DataContext';
+import { triggerHaptic } from '../../utils/haptics';
 import { usePermissions } from '../../hooks/usePermissions';
 import { openWhatsApp } from '../../utils/whatsapp';
 import { useConfirmedReset } from '../../hooks/useConfirmedReset';
@@ -21,16 +24,9 @@ import {
 } from 'lucide-react';
 
 export const MoreModule: React.FC = () => {
-  const {
-    orders,
-    payments,
-    clients,
-    instruments,
-    currentRole,
-    setActiveOrderId,
-    triggerHaptic,
-    showToast,
-  } = useApp();
+  const { showToast } = useToast();
+  const { currentRole, setActiveOrderId } = useUi();
+  const { orders, payments, clients, instruments } = useData();
   const permissions = usePermissions();
   const confirmAndReset = useConfirmedReset();
 

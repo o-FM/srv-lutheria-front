@@ -3,7 +3,11 @@ import { formatBRL } from '../../utils/format';
 import { matchesCpfQuery } from '../../utils/cpfValidator';
 import { INSTRUMENT_TYPE_LABEL } from '../../domain/orderStatus';
 import { TextField, TextAreaField } from '../ui/Field';
-import { useApp } from '../../context/AppContext';
+import { useToast } from '../../context/ToastContext';
+import { useCamera } from '../../context/CameraContext';
+import { useUi } from '../../context/UiContext';
+import { useData } from '../../context/DataContext';
+import { triggerHaptic } from '../../utils/haptics';
 import {
   X,
   Camera,
@@ -69,7 +73,7 @@ type WizardFieldErrors = Partial<Record<'clientName' | 'instBrand' | 'instModel'
 // a cada abertura, então o passo e os campos começam do zero.
 // Clique no fundo não fecha (dados digitados); Escape fecha e o rascunho fica salvo.
 export const NewOrderWizardModal: React.FC = () => {
-  const { isNewOrderWizardOpen, setIsNewOrderWizardOpen } = useApp();
+  const { isNewOrderWizardOpen, setIsNewOrderWizardOpen } = useUi();
   return (
     <Modal
       open={isNewOrderWizardOpen}
@@ -87,20 +91,10 @@ export const NewOrderWizardModal: React.FC = () => {
 };
 
 const NewOrderWizardContent: React.FC = () => {
-  const {
-    setIsNewOrderWizardOpen,
-    newOrderPrefillClientId,
-    orders,
-    clients,
-    createClient,
-    instruments,
-    createInstrument,
-    createOrder,
-    openCamera,
-    setActiveOrderId,
-    triggerHaptic,
-    showToast,
-  } = useApp();
+  const { showToast } = useToast();
+  const { openCamera } = useCamera();
+  const { setIsNewOrderWizardOpen, newOrderPrefillClientId, setActiveOrderId } = useUi();
+  const { orders, clients, createClient, instruments, createInstrument, createOrder } = useData();
 
   // Rascunho: só o defeito relatado e o cliente escolhido são restaurados.
   const [draft] = useState<WizardDraft>(() => readJson<WizardDraft>(DRAFT_KEY, {}, isWizardDraft));

@@ -2,7 +2,11 @@ import { IconButton } from '../ui/IconButton';
 import React, { useState } from 'react';
 import { isLowStock } from '../../domain/insights';
 import { formatBRL, formatDateTime } from '../../utils/format';
-import { useApp } from '../../context/AppContext';
+import { useToast } from '../../context/ToastContext';
+import { useCamera } from '../../context/CameraContext';
+import { useUi } from '../../context/UiContext';
+import { useData } from '../../context/DataContext';
+import { triggerHaptic } from '../../utils/haptics';
 import {
   Package,
   Search,
@@ -16,16 +20,10 @@ import {
 } from 'lucide-react';
 
 export const StockModule: React.FC = () => {
-  const {
-    stock,
-    stockMovements,
-    currentRole,
-    setActiveTab: setAppActiveTab,
-    updateStockQuantity,
-    openBarcodeScanner,
-    triggerHaptic,
-    showToast,
-  } = useApp();
+  const { showToast } = useToast();
+  const { openBarcodeScanner } = useCamera();
+  const { currentRole, setActiveTab: setAppActiveTab } = useUi();
+  const { stock, stockMovements, updateStockQuantity } = useData();
 
   const [categoryFilter, setCategoryFilter] = useState<string>('todos');
   const [showLowOnly, setShowLowOnly] = useState(false);

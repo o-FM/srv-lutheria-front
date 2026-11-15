@@ -1,5 +1,6 @@
 import React from 'react';
-import { AppProvider, useApp } from './context/AppContext';
+import { AppProvider } from './context/AppContext';
+import { useUi } from './context/UiContext';
 import { AuthProvider, useAuth } from './context/AuthContext';
 import { AuthGuard } from './components/auth/AuthGuard';
 import { Header } from './components/common/Header';
@@ -23,7 +24,7 @@ import { ForgotPasswordModal } from './components/auth/ForgotPasswordModal';
 import { getRolePermissions } from './utils/permissions';
 
 const MainLayout: React.FC = () => {
-  const { activeTab, setActiveTab, currentRole } = useApp();
+  const { activeTab, setActiveTab, currentRole } = useUi();
   const { user } = useAuth();
 
   // Redirect away from restricted tabs

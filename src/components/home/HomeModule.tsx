@@ -2,7 +2,9 @@ import React, { useState } from 'react';
 import { byPriority } from '../../domain/insights';
 import { formatBRL, formatShortDate } from '../../utils/format';
 import { StatusBadge } from '../ui/StatusBadge';
-import { useApp } from '../../context/AppContext';
+import { useUi } from '../../context/UiContext';
+import { useData } from '../../context/DataContext';
+import { triggerHaptic } from '../../utils/haptics';
 import {
   ClipboardList,
   Guitar,
@@ -21,20 +23,8 @@ import {
 export const HomeModule: React.FC = () => {
   // Lido uma vez por montagem: chamar new Date() no render deixa o componente impuro.
   const [today] = useState(() => new Date());
-  const {
-    orders,
-    stock,
-    clients,
-    instruments,
-    currentRole,
-    setActiveTab,
-    setActiveOrderId,
-    openNewOrderWizard,
-    setIsWorkbenchModeOpen,
-    advanceOrderStatus,
-    deliverOrder,
-    triggerHaptic,
-  } = useApp();
+  const { currentRole, setActiveTab, setActiveOrderId, openNewOrderWizard, setIsWorkbenchModeOpen } = useUi();
+  const { orders, stock, clients, instruments, advanceOrderStatus, deliverOrder } = useData();
 
   // Metrics
   const activeOrders = orders.filter((o) => o.status !== 'entregue' && o.status !== 'cancelado');

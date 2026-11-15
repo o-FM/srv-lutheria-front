@@ -3,7 +3,10 @@ import React, { useState } from 'react';
 import { formatBRL, formatShortDate } from '../../utils/format';
 import { STATUS_FLOW, STATUS_SHORT_LABEL } from '../../domain/orderStatus';
 import { StatusBadge } from '../ui/StatusBadge';
-import { useApp } from '../../context/AppContext';
+import { useToast } from '../../context/ToastContext';
+import { useUi } from '../../context/UiContext';
+import { useData } from '../../context/DataContext';
+import { triggerHaptic } from '../../utils/haptics';
 import {
   ClipboardList,
   Guitar,
@@ -19,18 +22,9 @@ import {
 import { openWhatsApp } from '../../utils/whatsapp';
 
 export const OrdersModule: React.FC = () => {
-  const {
-    orders,
-    instruments,
-    clients,
-    currentRole,
-    setActiveOrderId,
-    advanceOrderStatus,
-    deliverOrder,
-    openNewOrderWizard,
-    triggerHaptic,
-    showToast,
-  } = useApp();
+  const { showToast } = useToast();
+  const { currentRole, setActiveOrderId, openNewOrderWizard } = useUi();
+  const { orders, instruments, clients, advanceOrderStatus, deliverOrder } = useData();
 
   const [statusFilter, setStatusFilter] = useState<string>('todos');
   const [searchFilter, setSearchFilter] = useState('');

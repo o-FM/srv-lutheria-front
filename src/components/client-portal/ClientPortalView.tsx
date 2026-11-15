@@ -7,7 +7,8 @@ import { WORKSHOP_WHATSAPP } from '../../config/workshop';
 import { formatBRL } from '../../utils/format';
 import { PHOTO_TAG_LABEL, STATUS_FLOW, STATUS_SHORT_LABEL } from '../../domain/orderStatus';
 import { StatusBadge } from '../ui/StatusBadge';
-import { useApp } from '../../context/AppContext';
+import { useData } from '../../context/DataContext';
+import { triggerHaptic } from '../../utils/haptics';
 import { useAuth } from '../../context/AuthContext';
 import {
   Clock,
@@ -38,14 +39,7 @@ const PORTAL_STEP_DESC: Record<OrderStatus, string> = {
 
 export const ClientPortalView: React.FC = () => {
   const { user, requestReauthentication } = useAuth();
-  const {
-    orders,
-    instruments,
-    clients,
-    approveQuote,
-    rejectQuote,
-    triggerHaptic,
-  } = useApp();
+  const { orders, instruments, clients, approveQuote, rejectQuote } = useData();
 
   // Fechado por padrão: só mostra OS do cadastro com o mesmo e-mail do usuário logado.
   // Sem correspondência, nenhuma OS aparece (nunca cai no cadastro de outra pessoa).

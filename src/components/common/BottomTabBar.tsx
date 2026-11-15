@@ -1,5 +1,7 @@
 import React from 'react';
-import { useApp } from '../../context/AppContext';
+import { useUi } from '../../context/UiContext';
+import { useData } from '../../context/DataContext';
+import { triggerHaptic } from '../../utils/haptics';
 import {
   Home,
   ClipboardList,
@@ -11,15 +13,8 @@ import {
 } from 'lucide-react';
 
 export const BottomTabBar: React.FC = () => {
-  const {
-    activeTab,
-    setActiveTab,
-    orders,
-    stock,
-    openNewOrderWizard,
-    triggerHaptic,
-    currentRole,
-  } = useApp();
+  const { activeTab, setActiveTab, openNewOrderWizard, currentRole } = useUi();
+  const { orders, stock } = useData();
 
   // Cliente has their own dedicated portal interface without staff tabs
   if (currentRole === 'cliente') {

@@ -1,19 +1,17 @@
 import React, { useState } from 'react';
-import { useApp } from '../../context/AppContext';
+import { useToast } from '../../context/ToastContext';
+import { useCamera } from '../../context/CameraContext';
+import { useData } from '../../context/DataContext';
+import { triggerHaptic } from '../../utils/haptics';
 import { QrCode } from 'lucide-react';
 import { TextField } from '../ui/Field';
 import { Modal } from '../ui/Modal';
 import { getAudioContext } from '../../utils/browserApis';
 
 export const BarcodeScannerModal: React.FC = () => {
-  const {
-    isBarcodeModalOpen,
-    closeBarcodeScanner,
-    barcodeCallback,
-    stock,
-    triggerHaptic,
-    showToast,
-  } = useApp();
+  const { showToast } = useToast();
+  const { isBarcodeModalOpen, closeBarcodeScanner, barcodeCallback } = useCamera();
+  const { stock } = useData();
 
   const [manualCode, setManualCode] = useState('');
 

@@ -1,5 +1,5 @@
 import { useCallback } from 'react';
-import { useApp } from '../context/AppContext';
+import { useData } from '../context/DataContext';
 import { useAuth } from '../context/AuthContext';
 
 /**
@@ -8,7 +8,7 @@ import { useAuth } from '../context/AuthContext';
  */
 export function useConfirmedReset(): () => Promise<void> {
   const { requestReauthentication } = useAuth();
-  const { resetToDefaults } = useApp();
+  const { resetToDefaults } = useData();
 
   return useCallback(async () => {
     try {

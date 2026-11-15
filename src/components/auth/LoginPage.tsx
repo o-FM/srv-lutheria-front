@@ -1,6 +1,7 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { useAuth } from '../../context/AuthContext';
-import { useApp } from '../../context/AppContext';
+import { useUi } from '../../context/UiContext';
+import { triggerHaptic } from '../../utils/haptics';
 import { isValidCpf, isValidEmail, cleanCpf } from '../../utils/cpfValidator';
 import { formatIdentifierInput, isEmailIdentifier } from '../../utils/identifier';
 import { errorMessage } from '../../utils/errors';
@@ -16,7 +17,7 @@ import {
 
 export const LoginPage: React.FC = () => {
   const { login, setIsForgotPasswordOpen } = useAuth();
-  const { triggerHaptic, syncStatus } = useApp();
+  const { syncStatus } = useUi();
 
   const [identifier, setIdentifier] = useState('');
   const [password, setPassword] = useState('');

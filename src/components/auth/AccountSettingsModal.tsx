@@ -1,6 +1,8 @@
 import React, { useState } from 'react';
 import { useAuth } from '../../context/AuthContext';
-import { useApp } from '../../context/AppContext';
+import { useToast } from '../../context/ToastContext';
+import { useUi } from '../../context/UiContext';
+import { triggerHaptic } from '../../utils/haptics';
 import { Field } from '../ui/Field';
 import { Modal } from '../ui/Modal';
 import { authApi, type AuditLogItem } from '../../services/authApi';
@@ -27,7 +29,8 @@ export const AccountSettingsModal: React.FC = () => {
     requestReauthentication,
     updateUserInMemory,
   } = useAuth();
-  const { showToast, triggerHaptic, syncStatus } = useApp();
+  const { showToast } = useToast();
+  const { syncStatus } = useUi();
 
   const [email, setEmail] = useState(user?.email || '');
   // O portal identifica o cliente pelo e-mail; só a oficina pode trocá-lo (o servidor também recusa).

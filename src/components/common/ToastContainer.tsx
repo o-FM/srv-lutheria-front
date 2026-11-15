@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { useApp } from '../../context/AppContext';
+import { useToast, useToasts } from '../../context/ToastContext';
+import { triggerHaptic } from '../../utils/haptics';
 import { CheckCircle2, AlertTriangle, Info, XCircle, X } from 'lucide-react';
 import { useTopModalDialog } from '../../hooks/useTopModalDialog';
 import type { ToastMessage } from '../../types';
@@ -88,7 +89,8 @@ const ToastItem: React.FC<ToastItemProps> = ({ toast, onDismiss, onUndo }) => {
 };
 
 export const ToastContainer: React.FC = () => {
-  const { toasts, dismissToast, triggerHaptic } = useApp();
+  const { dismissToast } = useToast();
+  const toasts = useToasts();
   // Com um <dialog> modal aberto, o resto da página fica inerte (inclusive popovers):
   // os toasts vão para dentro do modal do topo, para seguirem visíveis e clicáveis.
   const topModal = useTopModalDialog();

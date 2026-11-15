@@ -1,7 +1,9 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { TextField } from '../ui/Field';
 import { Modal } from '../ui/Modal';
-import { useApp } from '../../context/AppContext';
+import { useToast } from '../../context/ToastContext';
+import { useCamera } from '../../context/CameraContext';
+import { triggerHaptic } from '../../utils/haptics';
 import { downscaleToDataUrl } from '../../utils/image';
 import type { PhotoTag } from '../../types';
 import { getSpeechRecognition } from '../../utils/browserApis';
@@ -52,7 +54,7 @@ const stopStream = (stream: MediaStream | null) => {
 // Casca sempre montada (o <dialog> devolve o foco ao fechar). O conteúdo é montado
 // a cada abertura (estado limpo) e desmontado ao fechar, o que também desliga a webcam.
 export const CameraModal: React.FC = () => {
-  const { isCameraModalOpen, closeCamera } = useApp();
+  const { isCameraModalOpen, closeCamera } = useCamera();
   return (
     <Modal
       open={isCameraModalOpen}
@@ -72,7 +74,8 @@ export const CameraModal: React.FC = () => {
 };
 
 const CameraContent: React.FC = () => {
-  const { closeCamera, cameraCallback, cameraDefaultTag, triggerHaptic, showToast } = useApp();
+  const { showToast } = useToast();
+  const { closeCamera, cameraCallback, cameraDefaultTag } = useCamera();
 
   const [selectedPhotoUrl, setSelectedPhotoUrl] = useState<string | null>(null);
   const [caption, setCaption] = useState<string>('');

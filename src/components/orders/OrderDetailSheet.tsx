@@ -4,7 +4,11 @@ import { portalUrl } from '../../config/workshop';
 import { formatBRL, formatDateTime } from '../../utils/format';
 import { STATUS_FLOW, STATUS_LABEL, STATUS_SHORT_LABEL, PAYMENT_METHOD_LABEL } from '../../domain/orderStatus';
 import { TextField } from '../ui/Field';
-import { useApp } from '../../context/AppContext';
+import { useToast } from '../../context/ToastContext';
+import { useCamera } from '../../context/CameraContext';
+import { useUi } from '../../context/UiContext';
+import { useData } from '../../context/DataContext';
+import { triggerHaptic } from '../../utils/haptics';
 import {
   X,
   MessageCircle,
@@ -33,7 +37,8 @@ const SHEET_TITLE_ID = 'order-sheet-title';
 
 /** Sempre montado: o `<dialog>` precisa existir ao fechar para devolver o foco. */
 export const OrderDetailSheet: React.FC = () => {
-  const { activeOrderId, setActiveOrderId, orders } = useApp();
+  const { activeOrderId, setActiveOrderId } = useUi();
+  const { orders } = useData();
   const order = activeOrderId ? orders.find((o) => o.id === activeOrderId) : undefined;
 
   return (
@@ -52,26 +57,10 @@ export const OrderDetailSheet: React.FC = () => {
 };
 
 const OrderDetailContent: React.FC<{ order: Order }> = ({ order }) => {
-  const {
-    activeOrderId,
-    setActiveOrderId,
-    orders,
-    instruments,
-    clients,
-    currentRole,
-    advanceOrderStatus,
-    toggleServiceDone,
-    addServiceItem,
-    openCamera,
-    addOrderPhoto,
-    approveQuote,
-    recordPayment,
-    deliverOrder,
-    orderSheetFocus,
-    setOrderSheetFocus,
-    triggerHaptic,
-    showToast,
-  } = useApp();
+  const { showToast } = useToast();
+  const { openCamera } = useCamera();
+  const { activeOrderId, setActiveOrderId, currentRole, orderSheetFocus, setOrderSheetFocus } = useUi();
+  const { orders, instruments, clients, advanceOrderStatus, toggleServiceDone, addServiceItem, addOrderPhoto, approveQuote, recordPayment, deliverOrder } = useData();
   const permissions = usePermissions();
   const [confirm, confirmDialog] = useConfirm();
 

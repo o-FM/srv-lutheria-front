@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { useApp } from '../../context/AppContext';
+import { useUi } from '../../context/UiContext';
 import { useAuth } from '../../context/AuthContext';
 import {
   Search,
@@ -23,16 +23,7 @@ import { useConfirmedReset } from '../../hooks/useConfirmedReset';
 
 export const Header: React.FC = () => {
   const { logout, requestReauthentication, setIsAccountSettingsOpen } = useAuth();
-  const {
-    currentRole,
-    syncStatus,
-    toggleSyncStatus,
-    offlineQueueCount,
-    setIsSearchOpen,
-    isDarkMode,
-    toggleDarkMode,
-    setIsWorkbenchModeOpen,
-  } = useApp();
+  const { currentRole, syncStatus, toggleSyncStatus, offlineQueueCount, setIsSearchOpen, isDarkMode, toggleDarkMode, setIsWorkbenchModeOpen } = useUi();
   const permissions = usePermissions();
   const confirmAndReset = useConfirmedReset();
 

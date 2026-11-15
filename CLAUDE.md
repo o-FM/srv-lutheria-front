@@ -38,7 +38,7 @@ Login also accepts the CPF (digits or masked).
 ### Two halves: a mock auth server and a client-side app
 
 - **`server.ts`** is a small Express server. It serves the SPA (Vite middleware in dev, `dist/` in prod) and implements a **mock auth API under `/api/auth/*`**, all in memory: login (email or CPF), session tokens, rate limiting (5 failures → 15 min lock), re-authentication tickets (5 min, single use), profile switch, sensitive-data update, forgot password, audit log and role permissions. Nothing is persisted.
-- **Everything else is client-side.** Business data (clients, instruments, orders, stock, payments, stock movements) is seeded from `src/data/seedData.ts` and kept in `AppContext`, persisted to `localStorage` under `luthier_*` keys. "Offline / sync queue" is simulated (`toggleSyncStatus`); there is no real sync.
+- **Everything else is client-side.** Business data (clients, instruments, orders, stock, payments, stock movements) is seeded from `src/data/seedData.ts` and kept in `DataContext`, persisted to `localStorage` under `luthier_*` keys. "Offline / sync queue" is simulated (`toggleSyncStatus`); there is no real sync.
 
 ### Source layout
 
@@ -46,7 +46,9 @@ Login also accepts the CPF (digits or masked).
 |---|---|
 | `src/main.tsx`, `src/App.tsx` | Entry. `App` wraps `AuthProvider` → `AppProvider` → `AuthGuard` → `MainLayout`, and mounts every global modal/sheet once. |
 | `src/context/AuthContext.tsx` | Session, user, login/logout, re-auth, profile switch. Token in `localStorage` (remember me) or `sessionStorage`. |
-| `src/context/AppContext.tsx` | All domain state and actions (`createOrder`, `advanceOrderStatus`, `approveQuote`, `updateStockQuantity`, `recordPayment`…), UI state (active tab, open modals, toasts, dark mode), camera/barcode callbacks. Consume it with `useApp()`. |
+| `src/context/AppContext.tsx` | `AppProvider` only: composes Toast → Camera → Ui → Data (split so a toast does not re-render the order lists). |
+| `src/context/{Toast,Camera,Ui,Data}Context.tsx` | `useToast()` (+ `useToasts()` for the list), `useCamera()` (camera/barcode callbacks), `useUi()` (role, tab, open modals/sheets, recent searches, theme, simulated sync), `useData()` (domain state and actions: `createOrder`, `advanceOrderStatus`, `approveQuote`, `updateStockQuantity`, `recordPayment`…). |
+| `src/context/data/` | Domain actions as hooks (`useOrderStatusActions`, `useOrderEditActions`, `useStockActions`, `useRegistryActions`) fed by a `DataStore`; keep each file < 400 lines. |
 | `src/services/authApi.ts` | The only module that calls `fetch`. Talks to `/api/auth/*`. |
 | `src/types/index.ts` | Domain types. Enum values are lowercase pt-BR (`violao_aco`, `em_execucao`, `aguardando_aprovacao`), the same values the backend uses. |
 | `src/utils/permissions.ts` | `ROLE_PERMISSIONS` per role (tab access and domain actions). |
@@ -55,7 +57,7 @@ Login also accepts the CPF (digits or masked).
 
 ### Conventions
 
-- **No router.** Navigation is `activeTab` in `AppContext` (`hoje`, `os`, `clientes`, `estoque`, `mais`), switched by `BottomTabBar`. Modals and sheets are opened by setting context state (`setActiveOrderId`, `setIsNewOrderWizardOpen`, `openCamera(cb)`…); they are rendered once in `App.tsx`, not inside the screens that open them.
+- **No router.** Navigation is `activeTab` in `UiContext` (`hoje`, `os`, `clientes`, `estoque`, `mais`), switched by `BottomTabBar`. Modals and sheets are opened by setting context state (`setActiveOrderId`, `setIsNewOrderWizardOpen`, `openCamera(cb)`…); they are rendered once in `App.tsx`, not inside the screens that open them.
 - **Roles:** `luthier`, `atendente`, `cliente`. The `cliente` role only sees `ClientPortalView`. Stock, financials, workbench and config are `luthier`-only.
 - **Permissions exist twice:** the client-side `ROLE_PERMISSIONS` (drives the UI) and the server's `/api/auth/permissions` + `/api/auth/validate-action`. Keep them in sync when changing a rule. Hiding something in the UI is not access control.
 - **Sensitive actions require re-authentication** (`ReauthBottomSheet` → ticket → `/switch-profile` or `/sensitive-update`). Follow that flow for any new sensitive action.
@@ -67,7 +69,7 @@ Login also accepts the CPF (digits or masked).
 
 ### Known debt
 
-- `AppContext.tsx` (~930 lines), `OrderDetailSheet.tsx` (~760) and `NewOrderWizardModal.tsx` (~740) are at or over the 800-line soft ceiling in the rules. Prefer extracting pieces (e.g. per-domain hooks or contexts) over growing them further.
+- `OrderDetailSheet.tsx` (~760) and `NewOrderWizardModal.tsx` (~740) are near the 800-line soft ceiling in the rules. Prefer extracting pieces (e.g. per-domain hooks or contexts) over growing them further.
 
 ## Backend integration status
 

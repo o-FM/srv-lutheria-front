@@ -5,7 +5,11 @@ import { StatusBadge } from '../ui/StatusBadge';
 import { useConfirm } from '../ui/ConfirmDialog';
 import { nextStatus } from '../../domain/orderRules';
 import { Modal } from '../ui/Modal';
-import { useApp } from '../../context/AppContext';
+import { useToast } from '../../context/ToastContext';
+import { useCamera } from '../../context/CameraContext';
+import { useUi } from '../../context/UiContext';
+import { useData } from '../../context/DataContext';
+import { triggerHaptic } from '../../utils/haptics';
 import {
   X,
   Camera,
@@ -84,7 +88,7 @@ function useScreenWakeLock(active: boolean): void {
 // Casca sempre montada (o <dialog> devolve o foco ao fechar). Os hooks ficam em
 // WorkbenchContent, que é montado a cada abertura (estado e timer começam do zero).
 export const WorkbenchModeModal: React.FC = () => {
-  const { isWorkbenchModeOpen, setIsWorkbenchModeOpen, currentRole } = useApp();
+  const { isWorkbenchModeOpen, setIsWorkbenchModeOpen, currentRole } = useUi();
   return (
     <Modal
       open={isWorkbenchModeOpen && currentRole === 'luthier'}
@@ -101,18 +105,10 @@ export const WorkbenchModeModal: React.FC = () => {
 };
 
 const WorkbenchContent: React.FC = () => {
-  const {
-    setIsWorkbenchModeOpen,
-    orders,
-    instruments,
-    clients,
-    advanceOrderStatus,
-    toggleServiceDone,
-    openCamera,
-    addOrderPhoto,
-    triggerHaptic,
-    showToast,
-  } = useApp();
+  const { showToast } = useToast();
+  const { openCamera } = useCamera();
+  const { setIsWorkbenchModeOpen } = useUi();
+  const { orders, instruments, clients, advanceOrderStatus, toggleServiceDone, addOrderPhoto } = useData();
 
   // Find active orders on bench (em_execucao, diagnostico, recebido)
   const benchOrders = orders.filter(
