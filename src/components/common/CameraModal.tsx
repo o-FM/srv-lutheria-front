@@ -255,6 +255,8 @@ const CameraContent: React.FC = () => {
               <button
                 type="button"
                 onClick={captureWebcamFrame}
+                aria-label="Tirar foto"
+                title="Tirar foto"
                 className="absolute bottom-4 left-1/2 -translate-x-1/2 w-14 h-14 rounded-full bg-white border-4 border-amber-600 shadow-2xl flex items-center justify-center active:scale-95"
               >
                 <div className="w-10 h-10 rounded-full bg-amber-600" />

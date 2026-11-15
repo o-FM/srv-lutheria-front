@@ -573,9 +573,11 @@ const NewOrderWizardContent: React.FC = () => {
                         <button
                           type="button"
                           onClick={() => setPhotos((p) => p.filter((_, i) => i !== idx))}
-                          className="absolute top-1 right-1 p-0.5 rounded-full bg-black/70 text-white"
+                          aria-label={`Remover foto ${idx + 1}`}
+                          title={`Remover foto ${idx + 1}`}
+                          className="absolute top-0 right-0 size-8 flex items-center justify-center rounded-bl-xl bg-black/70 text-white"
                         >
-                          <X className="w-3 h-3" />
+                          <X className="w-4 h-4" aria-hidden="true" />
                         </button>
                       </div>
                     ))}

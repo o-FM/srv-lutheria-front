@@ -1,3 +1,4 @@
+import { IconButton } from '../ui/IconButton';
 import React, { useState } from 'react';
 import { useApp } from '../../context/AppContext';
 import { formatCpf, isValidCpf, maskCpf, matchesCpfQuery } from '../../utils/cpfValidator';
@@ -213,40 +214,34 @@ export const ClientsModule: React.FC = () => {
                   </div>
 
                   {/* 1-Touch WhatsApp & Call Quick Actions */}
-                  <div className="flex items-center gap-1.5 shrink-0">
-                    <button
-                      type="button"
+                  <div className="flex items-center gap-2 shrink-0">
+                    <IconButton
+                      tone="whatsapp"
+                      icon={MessageCircle}
+                      label={`WhatsApp de ${client.name}`}
                       onClick={() => {
                         if (!openWhatsApp(client.phone)) {
                           showToast({ title: 'Cliente sem telefone cadastrado', type: 'warning' });
                         }
                       }}
-                      className="p-2 rounded-xl bg-emerald-950 text-emerald-400 hover:bg-emerald-900 border border-emerald-800/80 active:scale-95"
-                      title="WhatsApp com 1 toque"
-                    >
-                      <MessageCircle className="w-4 h-4" />
-                    </button>
-                    <button
-                      type="button"
+                    />
+                    <IconButton
+                      tone="ghost"
+                      icon={Phone}
+                      label={`Ligar para ${client.name}`}
                       onClick={() => {
                         const clean = client.phone.replace(/\D/g, '');
                         window.location.href = `tel:${clean}`;
                       }}
-                      className="p-2 rounded-xl bg-stone-800 text-stone-300 hover:bg-stone-700 active:scale-95"
-                      title="Ligar com 1 toque"
-                    >
-                      <Phone className="w-4 h-4" />
-                    </button>
-                    <button
-                      type="button"
+                    />
+                    <IconButton
+                      icon={ChevronRight}
+                      label={`Abrir ficha de ${client.name}`}
                       onClick={() => {
                         triggerHaptic();
                         setSelectedClientId(client.id);
                       }}
-                      className="p-2 rounded-xl text-stone-400 hover:text-white"
-                    >
-                      <ChevronRight className="w-4 h-4" />
-                    </button>
+                    />
                   </div>
                 </div>
               );

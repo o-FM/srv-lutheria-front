@@ -1,3 +1,4 @@
+import { IconButton } from '../ui/IconButton';
 import React, { useState } from 'react';
 import { useApp } from '../../context/AppContext';
 import {
@@ -261,28 +262,24 @@ export const StockModule: React.FC = () => {
                   </div>
 
                   {/* 48px Touch Steppers */}
-                  <div className="flex items-center gap-1.5">
-                    <button
-                      type="button"
+                  <div className="flex items-center gap-3">
+                    <IconButton
+                      tone="ghost"
+                      icon={Minus}
+                      label={`Dar baixa em 1 ${item.name}`}
                       disabled={item.currentQuantity <= 0}
                       onClick={() =>
                         updateStockQuantity(item.id, -1, 'Ajuste manual rápido na oficina')
                       }
-                      className="w-10 h-10 rounded-xl bg-stone-800 hover:bg-stone-700 disabled:opacity-40 text-stone-200 flex items-center justify-center font-bold active:scale-95 transition-all"
-                      title="Dar baixa em 1 unidade"
-                    >
-                      <Minus className="w-4 h-4" />
-                    </button>
-                    <button
-                      type="button"
+                    />
+                    <IconButton
+                      tone="primary"
+                      icon={Plus}
+                      label={`Adicionar 1 ${item.name}`}
                       onClick={() =>
                         updateStockQuantity(item.id, 1, 'Entrada rápida na oficina')
                       }
-                      className="w-10 h-10 rounded-xl bg-amber-600 hover:bg-amber-500 text-white flex items-center justify-center font-bold active:scale-95 transition-all shadow-sm"
-                      title="Adicionar 1 unidade"
-                    >
-                      <Plus className="w-4 h-4" />
-                    </button>
+                    />
                   </div>
                 </div>
               </div>

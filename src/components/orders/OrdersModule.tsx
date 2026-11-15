@@ -1,3 +1,4 @@
+import { IconButton } from '../ui/IconButton';
 import React, { useState } from 'react';
 import { useApp } from '../../context/AppContext';
 import {
@@ -267,18 +268,16 @@ export const OrdersModule: React.FC = () => {
                     </button>
 
                     <div className="flex items-center gap-1.5">
-                      <button
-                        type="button"
+                      <IconButton
+                        tone="whatsapp"
+                        icon={MessageCircle}
+                        label={`WhatsApp de ${client?.name ?? 'cliente'} (OS #${ord.orderNumber})`}
                         onClick={() => {
                           if (!openWhatsApp(client?.phone)) {
                             showToast({ title: 'Cliente sem telefone cadastrado', type: 'warning' });
                           }
                         }}
-                        className="p-1.5 rounded-lg bg-emerald-950 text-emerald-400 hover:bg-emerald-900 border border-emerald-800/60"
-                        title="Abrir conversa WhatsApp"
-                      >
-                        <MessageCircle className="w-4 h-4" />
-                      </button>
+                      />
 
                       {currentRole === 'luthier' ? (
                         ord.status !== 'entregue' && (

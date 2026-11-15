@@ -1,3 +1,4 @@
+import { IconButton } from '../ui/IconButton';
 import React, { useState, useMemo } from 'react';
 import { useApp } from '../../context/AppContext';
 import { matchesCpfQuery } from '../../utils/cpfValidator';
@@ -127,13 +128,8 @@ export const GlobalSearchModal: React.FC = () => {
             className="w-full bg-transparent text-sm text-stone-100 placeholder-stone-500 focus:outline-none"
           />
           {term && (
-            <button
-              type="button"
-              onClick={() => setTerm('')}
-              className="p-0.5 text-stone-400 hover:text-white"
-            >
-              <X className="w-4 h-4" />
-            </button>
+            <IconButton icon={X} label="Limpar busca" onClick={() => setTerm('')} />
+
           )}
         </div>
         <button

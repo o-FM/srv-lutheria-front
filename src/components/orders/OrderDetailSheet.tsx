@@ -1,3 +1,4 @@
+import { IconButton } from '../ui/IconButton';
 import React, { useState, useEffect } from 'react';
 import { useApp } from '../../context/AppContext';
 import {
@@ -221,14 +222,12 @@ export const OrderDetailSheet: React.FC = () => {
             </p>
           </div>
           <div className="flex items-center gap-1.5 shrink-0">
-            <button
-              type="button"
+            <IconButton
+              tone="whatsapp"
+              icon={MessageCircle}
+              label="Conversar com o cliente no WhatsApp"
               onClick={handleShareWhatsApp}
-              className="p-2 rounded-xl bg-emerald-950/80 text-emerald-400 hover:bg-emerald-900 border border-emerald-800/80"
-              title="Conversar no WhatsApp"
-            >
-              <MessageCircle className="w-4 h-4" />
-            </button>
+            />
             <button
               type="button"
               onClick={() => setActiveOrderId(null)}
@@ -728,14 +727,12 @@ export const OrderDetailSheet: React.FC = () => {
                   <Clock className="w-3.5 h-3.5 text-amber-400 shrink-0" />
                   <span className="truncate">ENTRADA REGISTRADA · BANCADA PENDENTE</span>
                 </div>
-                <button
-                  type="button"
+                <IconButton
+                  tone="whatsapp"
+                  icon={MessageCircle}
+                  label="Avisar cliente pelo WhatsApp"
                   onClick={handleShareWhatsApp}
-                  className="px-3 py-3 rounded-xl bg-emerald-950 text-emerald-400 hover:bg-emerald-900 border border-emerald-800 text-xs font-bold flex items-center gap-1 shrink-0"
-                  title="Avisar cliente pelo WhatsApp"
-                >
-                  <MessageCircle className="w-4 h-4" />
-                </button>
+                />
               </div>
             ) : order.status === 'aguardando_aprovacao' ? (
               <button
@@ -752,14 +749,12 @@ export const OrderDetailSheet: React.FC = () => {
                   <Hammer className="w-3.5 h-3.5 text-amber-400 shrink-0" />
                   <span className="truncate">EM ANDAMENTO NA BANCADA (LUTHIER)</span>
                 </div>
-                <button
-                  type="button"
+                <IconButton
+                  tone="whatsapp"
+                  icon={MessageCircle}
+                  label="Atualizar cliente pelo WhatsApp"
                   onClick={handleShareWhatsApp}
-                  className="px-3 py-3 rounded-xl bg-emerald-950 text-emerald-400 hover:bg-emerald-900 border border-emerald-800 text-xs font-bold flex items-center gap-1 shrink-0"
-                  title="Atualizar cliente pelo WhatsApp"
-                >
-                  <MessageCircle className="w-4 h-4" />
-                </button>
+                />
               </div>
             )
           )}

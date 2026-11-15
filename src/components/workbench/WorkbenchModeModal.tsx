@@ -1,3 +1,4 @@
+import { IconButton } from '../ui/IconButton';
 import React, { useState, useEffect } from 'react';
 import { useApp } from '../../context/AppContext';
 import {
@@ -298,18 +299,16 @@ const WorkbenchContent: React.FC = () => {
                 </>
               )}
             </button>
-            <button
-              type="button"
+            <IconButton
+              tone="ghost"
+              icon={RotateCcw}
+              label="Reiniciar timer"
               onClick={() => {
                 triggerHaptic();
                 setIsTimerRunning(false);
                 setTimerSeconds(1800);
               }}
-              className="p-3 rounded-xl bg-stone-800 hover:bg-stone-700 text-stone-300"
-              title="Reiniciar timer"
-            >
-              <RotateCcw className="w-4 h-4" />
-            </button>
+            />
           </div>
 
           <div className="flex gap-2">
