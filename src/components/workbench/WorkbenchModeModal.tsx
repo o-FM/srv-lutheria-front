@@ -1,5 +1,6 @@
 import { IconButton } from '../ui/IconButton';
 import React, { useState, useEffect } from 'react';
+import { Modal } from '../ui/Modal';
 import { useApp } from '../../context/AppContext';
 import {
   X,
@@ -17,12 +18,25 @@ import {
 } from 'lucide-react';
 import { Order } from '../../types';
 
-// Casca: decide se a bancada aparece. Os hooks ficam em WorkbenchContent, que é
-// montado a cada abertura (estado e timer começam do zero).
+const WORKBENCH_TITLE_ID = 'workbench-title';
+
+// Casca sempre montada (o <dialog> devolve o foco ao fechar). Os hooks ficam em
+// WorkbenchContent, que é montado a cada abertura (estado e timer começam do zero).
 export const WorkbenchModeModal: React.FC = () => {
-  const { isWorkbenchModeOpen, currentRole } = useApp();
-  if (!isWorkbenchModeOpen || currentRole !== 'luthier') return null;
-  return <WorkbenchContent />;
+  const { isWorkbenchModeOpen, setIsWorkbenchModeOpen, currentRole } = useApp();
+  return (
+    <Modal
+      open={isWorkbenchModeOpen && currentRole === 'luthier'}
+      onClose={() => setIsWorkbenchModeOpen(false)}
+      title="Modo Bancada Luthier"
+      variant="full"
+      hideHeader
+      labelledById={WORKBENCH_TITLE_ID}
+      panelClassName="bg-stone-950! p-2 sm:p-4"
+    >
+      <WorkbenchContent />
+    </Modal>
+  );
 };
 
 const WorkbenchContent: React.FC = () => {
@@ -96,14 +110,17 @@ const WorkbenchContent: React.FC = () => {
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex flex-col bg-stone-950 text-stone-100 p-2 sm:p-4 select-none animate-in fade-in">
+    <>
       {/* Top Bar with Big Exit Touch Target */}
       <div className="flex items-center justify-between p-2 pb-3 border-b border-stone-800">
         <div className="flex items-center gap-2">
           <span className="w-3 h-3 rounded-full bg-amber-500 animate-pulse" />
-          <h1 className="text-base sm:text-lg font-black tracking-tight text-amber-200 uppercase">
+          <h2
+            id={WORKBENCH_TITLE_ID}
+            className="text-base sm:text-lg font-black tracking-tight text-amber-200 uppercase"
+          >
             Modo Bancada Luthier
-          </h1>
+          </h2>
           <span className="text-[11px] font-semibold text-stone-400 bg-stone-800 px-2 py-0.5 rounded-full">
             Toques Grandes
           </span>
@@ -333,6 +350,6 @@ const WorkbenchContent: React.FC = () => {
           </div>
         </div>
       </div>
-    </div>
+    </>
   );
 };
