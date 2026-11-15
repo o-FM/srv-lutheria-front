@@ -13,7 +13,7 @@ The project started as a Google AI Studio prototype. That explains the package n
 ```bash
 npm ci              # install (package-lock.json is the only lockfile)
 npm run dev         # tsx server.ts → Express + Vite middleware on http://localhost:3000
-npm run lint        # tsc --noEmit — the only static check (no ESLint, no Prettier)
+npm run lint        # tsc --noEmit + oxlint (react hooks + jsx-a11y; warnings fail). No Prettier.
 npm test            # vitest run (unit tests under src/**/*.test.ts)
 npm run build       # vite build → dist/
 npm start           # same as dev; with NODE_ENV=production it serves dist/ instead of Vite
@@ -21,6 +21,7 @@ npm start           # same as dev; with NODE_ENV=production it serves dist/ inst
 
 - Tests use **Vitest** (`vitest.config.ts`, `npm test`; `npm run test:watch` while developing). Pure logic lives in `src/domain` and `src/utils` so it can be tested without React.
 - "Done" today means `npm run lint`, `npm test` and `npm run build` all pass. `tsconfig.json` has `noUnusedLocals`/`noUnusedParameters` on.
+- Lint is **oxlint** (`.oxlintrc.json`), not ESLint: `typescript@7` (native compiler) has no JS API, which `typescript-eslint` requires. Silence a rule only with `// oxlint-disable-next-line <rule> -- <reason>`.
 
 ### Demo users (seeded in `server.ts`, in memory, reset on restart)
 
@@ -82,4 +83,4 @@ The real backend (`srv-lutheria`) differs from the mock in `server.ts`. When int
 
 `.claude/agents/` holds project-scoped agents from everything-claude-code (bare names, no `ecc:` prefix), and `.claude/rules/ecc/` holds its rules (`common`, `typescript`, `react`, `web`). Useful ones here: `react-reviewer` and `typescript-reviewer` after changing `.tsx`/`.ts`, `security-reviewer` for anything in `server.ts`, `AuthContext` or `authApi`, `a11y-architect` for UI work, `react-build-resolver` when `lint`/`build` fails, `planner` for features such as the backend integration.
 
-The rules assume things this repo does not have yet (tests with 80% coverage, ESLint). Where they conflict with the current state of the repo, this file describes reality; set up the missing tooling rather than pretending it exists.
+The rules assume things this repo does not have yet (tests with 80% coverage, ESLint — oxlint covers the same hooks/a11y rules here). Where they conflict with the current state of the repo, this file describes reality; set up the missing tooling rather than pretending it exists.

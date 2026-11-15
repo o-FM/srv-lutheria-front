@@ -448,6 +448,7 @@ const NewOrderWizardContent: React.FC = () => {
                     <TextField label="Nome Completo" error={fieldErrors.clientName}
  required
                       type="text"
+                      // oxlint-disable-next-line jsx-a11y/no-autofocus -- campo principal de um diálogo/formulário aberto por ação do usuário.
                       autoFocus
                       value={newClientName}
                       onChange={(e) => setNewClientName(e.target.value)}
@@ -615,10 +616,10 @@ const NewOrderWizardContent: React.FC = () => {
                 </div>
               ) : (
                 <div className="p-3.5 rounded-2xl bg-canvas border border-line-subtle space-y-3">
-                  <div>
-                    <label className="text-[11px] font-bold text-ink-muted uppercase tracking-wider block mb-1.5">
+                  <fieldset className="min-w-0">
+                    <legend className="text-[11px] font-bold text-ink-muted uppercase tracking-wider block mb-1.5">
                       Tipo de Instrumento
-                    </label>
+                    </legend>
                     <div className="grid grid-cols-3 gap-1.5">
                       {(
                         [
@@ -644,7 +645,7 @@ const NewOrderWizardContent: React.FC = () => {
                         </button>
                       ))}
                     </div>
-                  </div>
+                  </fieldset>
 
                   <div className="grid grid-cols-2 gap-2">
                     <div>
@@ -703,10 +704,10 @@ const NewOrderWizardContent: React.FC = () => {
               </span>
 
               {/* Quick Services Checkboxes */}
-              <div className="space-y-1.5">
-                <label className="text-[11px] font-bold text-ink-muted uppercase tracking-wider block">
+              <fieldset className="min-w-0 space-y-1.5">
+                <legend className="text-[11px] font-bold text-ink-muted uppercase tracking-wider block">
                   Serviços Sugeridos (Selecione os aplicáveis):
-                </label>
+                </legend>
                 <div className="space-y-1.5 max-h-48 overflow-y-auto pr-1">
                   {selectedServices.map((svc, idx) => (
                     <button
@@ -744,14 +745,14 @@ const NewOrderWizardContent: React.FC = () => {
                     </button>
                   ))}
                 </div>
-              </div>
+              </fieldset>
 
               {/* Delivery Days & Priority */}
               <div className="grid grid-cols-2 gap-3 pt-2">
-                <div>
-                  <label className="text-[11px] font-bold text-ink-muted uppercase tracking-wider block mb-1">
+                <fieldset className="min-w-0">
+                  <legend className="text-[11px] font-bold text-ink-muted uppercase tracking-wider block mb-1">
                     Prazo Estimado
-                  </label>
+                  </legend>
                   <div className="flex items-center gap-1">
                     {[3, 5, 10].map((days) => (
                       <button aria-pressed={estimatedDeliveryDays === days}
@@ -768,12 +769,12 @@ const NewOrderWizardContent: React.FC = () => {
                       </button>
                     ))}
                   </div>
-                </div>
+                </fieldset>
 
-                <div>
-                  <label className="text-[11px] font-bold text-ink-muted uppercase tracking-wider block mb-1">
+                <fieldset className="min-w-0">
+                  <legend className="text-[11px] font-bold text-ink-muted uppercase tracking-wider block mb-1">
                     Prioridade
-                  </label>
+                  </legend>
                   <div className="flex items-center gap-1">
                     {(['normal', 'alta', 'urgente'] as const).map((p) => (
                       <button aria-pressed={priority === p}
@@ -792,7 +793,7 @@ const NewOrderWizardContent: React.FC = () => {
                       </button>
                     ))}
                   </div>
-                </div>
+                </fieldset>
               </div>
 
               {/* Resumo antes de abrir */}

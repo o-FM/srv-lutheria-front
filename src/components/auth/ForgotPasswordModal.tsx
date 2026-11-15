@@ -93,6 +93,7 @@ export const ForgotPasswordModal: React.FC = () => {
                   autoCapitalize="none"
                   autoCorrect="off"
                   spellCheck={false}
+                  // oxlint-disable-next-line jsx-a11y/no-autofocus -- campo principal de um diálogo/formulário aberto por ação do usuário.
                   autoFocus
                   value={identifier}
                   onChange={handleIdentifierChange}

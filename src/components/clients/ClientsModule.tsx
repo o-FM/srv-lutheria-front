@@ -430,6 +430,7 @@ export const ClientsModule: React.FC = () => {
               <TextField label="Nome Completo"
                 type="text"
                 required
+                // oxlint-disable-next-line jsx-a11y/no-autofocus -- campo principal de um diálogo/formulário aberto por ação do usuário.
                 autoFocus
                 value={name}
                 onChange={(e) => setName(e.target.value)}

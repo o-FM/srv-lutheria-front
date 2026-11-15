@@ -127,6 +127,7 @@ export const GlobalSearchModal: React.FC = () => {
           <Search className="w-4 h-4 text-amber-700 dark:text-amber-500 shrink-0" />
           <input
             type="text"
+            // oxlint-disable-next-line jsx-a11y/no-autofocus -- campo principal de um diálogo/formulário aberto por ação do usuário.
             autoFocus
             value={term}
             onChange={(e) => setTerm(e.target.value)}

@@ -119,6 +119,7 @@ export const Modal: React.FC<ModalProps> = ({
   };
 
   return (
+    // oxlint-disable-next-line jsx-a11y/click-events-have-key-events, jsx-a11y/no-noninteractive-element-interactions -- clique no fundo é atalho de mouse; no teclado, o Escape (evento cancel nativo) fecha.
     <dialog
       ref={dialogRef}
       aria-labelledby={labelledById ?? titleId}

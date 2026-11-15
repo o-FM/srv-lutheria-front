@@ -90,6 +90,7 @@ const OrderDetailContent: React.FC<{ order: Order }> = ({ order }) => {
     if (orderSheetFocus !== 'pagamento') return;
     setOrderSheetFocus(null);
     const target = orders.find((o) => o.id === activeOrderId);
+    // oxlint-disable-next-line react/set-state-in-effect -- consome um pedido único do contexto (abrir direto no pagamento) vindo de outra tela.
     setActiveTab('orcamento');
     setPaymentAmount(target ? remainingBalance(target).toFixed(2) : '');
     setIsPaymentModalOpen(true);
@@ -370,6 +371,7 @@ const OrderDetailContent: React.FC<{ order: Order }> = ({ order }) => {
                     <TextField
                       label="Descrição do serviço"
                       type="text"
+                      // oxlint-disable-next-line jsx-a11y/no-autofocus -- campo principal de um diálogo/formulário aberto por ação do usuário.
                       autoFocus
                       placeholder="Ex: Troca de captador ponte"
                       value={newServiceTitle}
@@ -627,10 +629,10 @@ const OrderDetailContent: React.FC<{ order: Order }> = ({ order }) => {
                         onChange={(e) => setPaymentAmount(e.target.value)}
                       />
                     </div>
-                    <div>
-                      <label className="text-[10px] uppercase font-bold text-ink-muted block mb-1">
+                    <fieldset className="min-w-0">
+                      <legend className="text-[10px] uppercase font-bold text-ink-muted block mb-1">
                         Forma de Pagamento
-                      </label>
+                      </legend>
                       <div className="grid grid-cols-3 gap-1">
                         {(['pix', 'cartao_credito', 'dinheiro'] as const).map((m) => (
                           <button aria-pressed={paymentMethod === m}
@@ -647,7 +649,7 @@ const OrderDetailContent: React.FC<{ order: Order }> = ({ order }) => {
                           </button>
                         ))}
                       </div>
-                    </div>
+                    </fieldset>
                     <div className="flex gap-2 pt-1">
                       <button
                         type="button"

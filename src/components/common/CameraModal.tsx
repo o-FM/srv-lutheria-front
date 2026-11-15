@@ -363,10 +363,10 @@ const CameraContent: React.FC = () => {
           {/* Tags & Caption (Only if photo is chosen) */}
           {selectedPhotoUrl && (
             <div className="space-y-3 pt-2 border-t border-line-subtle animate-in fade-in">
-              <div>
-                <label className="block text-[11px] font-bold text-ink-muted uppercase tracking-wider mb-1.5">
+              <fieldset className="min-w-0">
+                <legend className="block text-[11px] font-bold text-ink-muted uppercase tracking-wider mb-1.5">
                   Etapa / Categoria da Foto
-                </label>
+                </legend>
                 <div className="flex flex-wrap gap-1.5">
                   {(
                     [
@@ -394,7 +394,7 @@ const CameraContent: React.FC = () => {
                     </button>
                   ))}
                 </div>
-              </div>
+              </fieldset>
 
               <div>
                 <TextField

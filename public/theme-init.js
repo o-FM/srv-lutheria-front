@@ -5,7 +5,7 @@
   var saved = null;
   try {
     saved = localStorage.getItem('luthier_dark_mode');
-  } catch (e) {
+  } catch {
     // storage bloqueada: segue a preferência do sistema
   }
   var dark =

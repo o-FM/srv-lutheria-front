@@ -38,6 +38,7 @@ export const ReauthBottomSheet: React.FC = () => {
   useEffect(() => {
     if (reauthModal.isOpen) {
       if (reauthModal.actionType === 'SENSITIVE_UPDATE' && user) {
+        // oxlint-disable-next-line react/set-state-in-effect -- o sheet fica sempre montado (<dialog>); o formulário é reiniciado quando ele abre.
         setIdentifier(user.email);
       } else if (reauthModal.targetRole && import.meta.env.DEV) {
         // Só em desenvolvimento: preenche o e-mail da persona demo de destino

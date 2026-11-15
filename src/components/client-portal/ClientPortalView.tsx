@@ -175,10 +175,10 @@ export const ClientPortalView: React.FC = () => {
 
       {/* Switch between client's own instruments if they have multiple */}
       {clientOrders.length > 1 && (
-        <div className="space-y-1.5">
-          <label className="text-[11px] font-bold text-ink-muted uppercase tracking-wider block">
+        <fieldset className="min-w-0 space-y-1.5">
+          <legend className="text-[11px] font-bold text-ink-muted uppercase tracking-wider block">
             Meus Instrumentos na Oficina:
-          </label>
+          </legend>
           <div className="flex gap-2 overflow-x-auto pb-1">
             {clientOrders.map((ord) => {
               const inst = instruments.find((i) => i.id === ord.instrumentId);
@@ -203,7 +203,7 @@ export const ClientPortalView: React.FC = () => {
               );
             })}
           </div>
-        </div>
+        </fieldset>
       )}
 
       {/* Main Instrument Card */}

@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { byPriority } from '../../domain/insights';
 import { formatBRL, formatShortDate } from '../../utils/format';
 import { StatusBadge } from '../ui/StatusBadge';
@@ -19,6 +19,8 @@ import {
 } from 'lucide-react';
 
 export const HomeModule: React.FC = () => {
+  // Lido uma vez por montagem: chamar new Date() no render deixa o componente impuro.
+  const [today] = useState(() => new Date());
   const {
     orders,
     stock,
@@ -76,7 +78,7 @@ export const HomeModule: React.FC = () => {
             </p>
           </div>
           <span className="text-xs font-mono font-bold text-amber-700 dark:text-amber-400 bg-amber-50 dark:bg-amber-950/80 px-2.5 py-1 rounded-xl border border-amber-300 dark:border-amber-800">
-            {new Date().toLocaleDateString('pt-BR', { weekday: 'short', day: 'numeric', month: 'short' })}
+            {today.toLocaleDateString('pt-BR', { weekday: 'short', day: 'numeric', month: 'short' })}
           </span>
         </div>
 

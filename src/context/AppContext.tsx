@@ -561,7 +561,7 @@ export const AppProvider: React.FC<AppProviderProps> = ({
         setOfflineQueueCount((c) => c + 1);
       }
     },
-    [currentRole, triggerHaptic, showToast, commitOrder, deductParts, syncStatus]
+    [currentRole, actor, triggerHaptic, showToast, commitOrder, deductParts, syncStatus]
   );
 
   const deliverOrder = useCallback(
@@ -637,7 +637,7 @@ export const AppProvider: React.FC<AppProviderProps> = ({
         type: 'success',
       });
     },
-    [currentRole, showToast, mutateOrder]
+    [actor, showToast, mutateOrder]
   );
 
   const approveQuote = useCallback(
@@ -708,7 +708,7 @@ export const AppProvider: React.FC<AppProviderProps> = ({
         type: 'success',
       });
     },
-    [triggerHaptic, commitOrder, deductParts, currentRole, showToast, permissions.canApproveClientQuote]
+    [triggerHaptic, commitOrder, deductParts, currentRole, actor, showToast, permissions.canApproveClientQuote]
   );
 
   const rejectQuote = useCallback(
@@ -746,7 +746,7 @@ export const AppProvider: React.FC<AppProviderProps> = ({
         type: 'warning',
       });
     },
-    [triggerHaptic, currentRole, showToast, mutateOrder]
+    [triggerHaptic, currentRole, actor, showToast, mutateOrder]
   );
 
   const createOrder = useCallback(
@@ -813,7 +813,7 @@ export const AppProvider: React.FC<AppProviderProps> = ({
 
       return newOrder;
     },
-    [clients, currentRole, syncStatus, triggerHaptic, showToast, mutateOrders]
+    [clients, actor, syncStatus, triggerHaptic, showToast, mutateOrders]
   );
 
   const createClient = useCallback(
@@ -904,7 +904,7 @@ export const AppProvider: React.FC<AppProviderProps> = ({
 
       return newPayment;
     },
-    [payments.length, currentRole, triggerHaptic, showToast, permissions.canRegisterDelivery, mutateOrder]
+    [payments.length, actor, triggerHaptic, showToast, permissions.canRegisterDelivery, mutateOrder]
   );
 
   const openCamera = useCallback((callback: CameraCallback, defaultTag: PhotoTag = 'bancada') => {

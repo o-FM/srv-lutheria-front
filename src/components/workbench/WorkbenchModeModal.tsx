@@ -134,6 +134,7 @@ const WorkbenchContent: React.FC = () => {
         setTimerSeconds((prev) => prev - 1);
       }, 1000);
     } else if (timerSeconds === 0 && isTimerRunning) {
+      // oxlint-disable-next-line react/set-state-in-effect -- o fim do timer é detectado aqui; a 3.11 troca por timestamp-alvo.
       setIsTimerRunning(false);
       alertTimerDone();
       showToast({
