@@ -9,6 +9,7 @@ import {
   INITIAL_MOVEMENTS,
 } from '../data/seedData';
 import { isArray, readJson, writeJson } from '../utils/storage';
+import { createWriteBuffer } from '../utils/writeBuffer';
 import { getRolePermissions } from '../utils/permissions';
 import { useToast } from './ToastContext';
 import { useUi } from './UiContext';
@@ -34,6 +35,35 @@ export type DataContextValue = {
   ReturnType<typeof useRegistryActions>;
 
 const DataContext = createContext<DataContextValue | undefined>(undefined);
+
+/** Espera entre a última mudança e a gravação no localStorage (JSON grande trava a thread). */
+const PERSIST_DEBOUNCE_MS = 500;
+
+/**
+ * Grava no localStorage. Se falhar (cota cheia, storage bloqueado), avisa uma única vez
+ * até a próxima gravação bem-sucedida. Sem usuário logado, não grava nada.
+ */
+function createPersister(
+  isEnabled: boolean,
+  showToast: ReturnType<typeof useToast>['showToast']
+): (key: string, value: unknown) => void {
+  let warned = false;
+  return (key, value) => {
+    if (!isEnabled) return;
+    if (writeJson(key, value)) {
+      warned = false;
+      return;
+    }
+    if (warned) return;
+    warned = true;
+    showToast({
+      title: 'Armazenamento do aparelho cheio',
+      description: 'As últimas alterações não foram salvas. Remova fotos ou exporte dados.',
+      type: 'error',
+      duration: 8000,
+    });
+  };
+}
 
 interface DataProviderProps {
   children: ReactNode;
@@ -68,34 +98,35 @@ export const DataProvider: React.FC<DataProviderProps> = ({ children, isPersiste
   // Autor da timeline: o usuário logado de verdade (o provider é remontado por usuário).
   const actor = currentUserName ? `${currentUserName} (${permissions.roleLabel})` : permissions.roleLabel;
 
-  // Grava no localStorage. Se falhar (cota cheia, storage bloqueado), avisa uma única vez
-  // até a próxima gravação bem-sucedida.
-  const storageWarnedRef = useRef(false);
-  const persist = useCallback(
-    (key: string, value: unknown) => {
-      if (!isPersistenceEnabled) return;
-      if (writeJson(key, value)) {
-        storageWarnedRef.current = false;
-        return;
-      }
-      if (storageWarnedRef.current) return;
-      storageWarnedRef.current = true;
-      showToast({
-        title: 'Armazenamento do aparelho cheio',
-        description: 'As últimas alterações não foram salvas. Remova fotos ou exporte dados.',
-        type: 'error',
-        duration: 8000,
-      });
-    },
-    [showToast, isPersistenceEnabled]
+  // Gravações agrupadas: cada coleção é gravada uma vez, 500 ms depois da última mudança.
+  // Criado uma vez: showToast é estável e isPersistenceEnabled é fixo (o provider é remontado por usuário).
+  const [writeBuffer] = useState(() =>
+    createWriteBuffer(createPersister(isPersistenceEnabled, showToast), PERSIST_DEBOUNCE_MS)
   );
 
-  useEffect(() => persist('luthier_clients', clients), [persist, clients]);
-  useEffect(() => persist('luthier_instruments', instruments), [persist, instruments]);
-  useEffect(() => persist('luthier_orders', orders), [persist, orders]);
-  useEffect(() => persist('luthier_stock', stock), [persist, stock]);
-  useEffect(() => persist('luthier_payments', payments), [persist, payments]);
-  useEffect(() => persist('luthier_movements', stockMovements), [persist, stockMovements]);
+  // Página escondida ou fechando: grava o pendente na hora.
+  // Ao desmontar (troca de usuário/logout) o pendente é descartado: o logout já apagou os dados
+  // locais antes, e gravar aqui os traria de volta.
+  useEffect(() => {
+    const flushNow = () => writeBuffer.flush();
+    const flushIfHidden = () => {
+      if (document.visibilityState === 'hidden') writeBuffer.flush();
+    };
+    window.addEventListener('pagehide', flushNow);
+    document.addEventListener('visibilitychange', flushIfHidden);
+    return () => {
+      window.removeEventListener('pagehide', flushNow);
+      document.removeEventListener('visibilitychange', flushIfHidden);
+      writeBuffer.cancel();
+    };
+  }, [writeBuffer]);
+
+  useEffect(() => writeBuffer.schedule('luthier_clients', clients), [writeBuffer, clients]);
+  useEffect(() => writeBuffer.schedule('luthier_instruments', instruments), [writeBuffer, instruments]);
+  useEffect(() => writeBuffer.schedule('luthier_orders', orders), [writeBuffer, orders]);
+  useEffect(() => writeBuffer.schedule('luthier_stock', stock), [writeBuffer, stock]);
+  useEffect(() => writeBuffer.schedule('luthier_payments', payments), [writeBuffer, payments]);
+  useEffect(() => writeBuffer.schedule('luthier_movements', stockMovements), [writeBuffer, stockMovements]);
 
   // Leitura síncrona: várias ações no mesmo clique enxergam o valor já atualizado.
   // Toda escrita passa por mutate*, que atualiza o ref na hora (não só depois do render).
