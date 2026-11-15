@@ -224,6 +224,8 @@ const WorkbenchContent: React.FC = () => {
                   <button
                     key={service.id}
                     type="button"
+                    role="checkbox"
+                    aria-checked={service.done}
                     onClick={() => toggleServiceDone(currentOrder.id, service.id)}
                     className={`w-full flex items-center justify-between p-3.5 rounded-xl border text-left transition-all min-h-[58px] active:scale-98 ${
                       service.done

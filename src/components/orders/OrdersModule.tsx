@@ -169,12 +169,12 @@ export const OrdersModule: React.FC = () => {
                   key={ord.id}
                   className="p-3.5 rounded-2xl bg-stone-900 border border-stone-800 hover:border-stone-700 transition-all shadow-md space-y-3"
                 >
-                  <div
+                  <button type="button"
                     onClick={() => {
                       triggerHaptic();
                       setActiveOrderId(ord.id);
                     }}
-                    className="cursor-pointer flex items-start justify-between gap-3"
+                    className="w-full text-left cursor-pointer flex items-start justify-between gap-3"
                   >
                     {/* Left: Thumbnail & Main info */}
                     <div className="flex items-start gap-3 min-w-0">
@@ -220,7 +220,7 @@ export const OrdersModule: React.FC = () => {
                     <div className="text-right shrink-0">
                       <StatusBadge status={ord.status} />
                     </div>
-                  </div>
+                  </button>
 
                   {/* Service Progress Bar */}
                   {totalCount > 0 && (
@@ -321,13 +321,13 @@ export const OrdersModule: React.FC = () => {
                     const inst = instruments.find((i) => i.id === ord.instrumentId);
                     const client = clients.find((c) => c.id === ord.clientId);
                     return (
-                      <div
+                      <button type="button"
                         key={ord.id}
                         onClick={() => {
                           triggerHaptic();
                           setActiveOrderId(ord.id);
                         }}
-                        className="p-3 rounded-xl bg-stone-950 border border-stone-800 hover:border-amber-600/80 cursor-pointer space-y-2 transition-all shadow-sm"
+                        className="w-full text-left block p-3 rounded-xl bg-stone-950 border border-stone-800 hover:border-amber-600/80 cursor-pointer space-y-2 transition-all shadow-sm"
                       >
                         <div className="flex justify-between items-start">
                           <span className="font-mono text-[10px] font-bold text-amber-400">
@@ -351,7 +351,7 @@ export const OrdersModule: React.FC = () => {
                             {ord.services.filter((s) => s.done).length}/{ord.services.length} feitos
                           </span>
                         </div>
-                      </div>
+                      </button>
                     );
                   })}
                 </div>

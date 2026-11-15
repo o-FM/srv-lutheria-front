@@ -189,12 +189,12 @@ export const ClientsModule: React.FC = () => {
                   key={client.id}
                   className="p-3.5 rounded-2xl bg-stone-900 border border-stone-800 hover:border-stone-700 transition-all shadow-md flex items-center justify-between gap-3"
                 >
-                  <div
+                  <button type="button"
                     onClick={() => {
                       triggerHaptic();
                       setSelectedClientId(client.id);
                     }}
-                    className="flex items-center gap-3 min-w-0 cursor-pointer flex-1"
+                    className="w-full text-left flex items-center gap-3 min-w-0 cursor-pointer flex-1"
                   >
                     <div className="w-11 h-11 rounded-full bg-stone-950 border border-stone-800 overflow-hidden flex items-center justify-center shrink-0 text-amber-500 font-bold">
                       {client.avatarUrl ? (
@@ -217,7 +217,7 @@ export const ClientsModule: React.FC = () => {
                         {insts.length} instrumento(s) · {osCount} OS no histórico
                       </p>
                     </div>
-                  </div>
+                  </button>
 
                   {/* 1-Touch WhatsApp & Call Quick Actions */}
                   <div className="flex items-center gap-2 shrink-0">
@@ -400,13 +400,13 @@ export const ClientsModule: React.FC = () => {
               </div>
 
               {clientOrders.map((ord) => (
-                <div
+                <button type="button"
                   key={ord.id}
                   onClick={() => {
                     triggerHaptic();
                     setActiveOrderId(ord.id);
                   }}
-                  className="p-3 rounded-xl bg-stone-900 border border-stone-800 hover:border-amber-600/60 cursor-pointer flex items-center justify-between"
+                  className="w-full text-left p-3 rounded-xl bg-stone-900 border border-stone-800 hover:border-amber-600/60 cursor-pointer flex items-center justify-between"
                 >
                   <div>
                     <div className="flex items-center gap-2">
@@ -422,7 +422,7 @@ export const ClientsModule: React.FC = () => {
                     </p>
                   </div>
                   <StatusBadge status={ord.status} className="shrink-0" />
-                </div>
+                </button>
               ))}
             </div>
           </div>

@@ -595,15 +595,15 @@ const NewOrderWizardContent: React.FC = () => {
                     ))}
                   </div>
                 ) : (
-                  <div
+                  <button type="button"
                     onClick={handleTakePhoto}
-                    className="p-4 rounded-xl border border-dashed border-stone-700 bg-stone-950/40 text-center cursor-pointer hover:border-amber-500 transition-colors"
+                    className="w-full block p-4 rounded-xl border border-dashed border-stone-700 bg-stone-950/40 text-center cursor-pointer hover:border-amber-500 transition-colors"
                   >
                     <Camera className="w-6 h-6 text-stone-500 mx-auto mb-1" />
                     <p className="text-xs text-stone-400">
                       Toque para registrar fotos do estado de entrada
                     </p>
-                  </div>
+                  </button>
                 )}
               </div>
 

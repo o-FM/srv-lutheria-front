@@ -385,7 +385,9 @@ const OrderDetailContent: React.FC<{ order: Order }> = ({ order }) => {
 
                 <div className="space-y-2">
                   {order.services.map((service) => (
-                    <div
+                    <button type="button"
+                      role="checkbox"
+                      aria-checked={service.done}
                       key={service.id}
                       onClick={() => {
                         if (currentRole === 'luthier') {
@@ -399,7 +401,7 @@ const OrderDetailContent: React.FC<{ order: Order }> = ({ order }) => {
                           });
                         }
                       }}
-                      className={`p-3.5 rounded-2xl border cursor-pointer transition-all flex items-start justify-between gap-3 ${
+                      className={`w-full text-left p-3.5 rounded-2xl border cursor-pointer transition-all flex items-start justify-between gap-3 ${
                         service.done
                           ? 'bg-emerald-950/30 border-emerald-800/80 text-emerald-200 opacity-80'
                           : 'bg-stone-950/70 border-stone-800 text-stone-100 hover:border-stone-700'
@@ -436,7 +438,7 @@ const OrderDetailContent: React.FC<{ order: Order }> = ({ order }) => {
                       >
                         {service.done && <CheckCircle2 className="w-4 h-4 stroke-[3]" />}
                       </div>
-                    </div>
+                    </button>
                   ))}
                 </div>
               </div>

@@ -185,13 +185,13 @@ export const MoreModule: React.FC = () => {
               const inst = instruments.find((i) => i.id === ord.instrumentId);
               const client = clients.find((c) => c.id === ord.clientId);
               return (
-                <div
+                <button type="button"
                   key={ord.id}
                   onClick={() => {
                     triggerHaptic();
                     setActiveOrderId(ord.id);
                   }}
-                  className="p-3.5 rounded-2xl bg-stone-900 border border-stone-800 hover:border-amber-600/60 cursor-pointer flex items-center justify-between gap-3 shadow-md transition-all"
+                  className="w-full text-left p-3.5 rounded-2xl bg-stone-900 border border-stone-800 hover:border-amber-600/60 cursor-pointer flex items-center justify-between gap-3 shadow-md transition-all"
                 >
                   <div className="flex items-center gap-3 min-w-0">
                     <div className="w-10 h-10 rounded-xl bg-amber-950 text-amber-400 border border-amber-800 flex flex-col items-center justify-center shrink-0">
@@ -219,7 +219,7 @@ export const MoreModule: React.FC = () => {
                   </div>
 
                   <StatusBadge status={ord.status} className="shrink-0" />
-                </div>
+                </button>
               );
             })}
           </div>

@@ -79,64 +79,64 @@ export const HomeModule: React.FC = () => {
 
         {/* 4 Quick Stat Metric Tiles */}
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 pt-1">
-          <div
+          <button type="button"
             onClick={() => setActiveTab('os')}
-            className="p-3 rounded-2xl bg-stone-950/60 border border-stone-800 cursor-pointer hover:border-amber-500/50 transition-colors"
+            className="w-full text-left block p-3 rounded-2xl bg-stone-950/60 border border-stone-800 cursor-pointer hover:border-amber-500/50 transition-colors"
           >
             <span className="text-[10px] text-stone-400 block font-semibold uppercase">Na Bancada</span>
             <span className="text-xl font-mono font-black text-amber-400">{onBench}</span>
             <span className="text-[10px] text-stone-500 block">em execução</span>
-          </div>
+          </button>
 
-          <div
+          <button type="button"
             onClick={() => setActiveTab('os')}
-            className="p-3 rounded-2xl bg-stone-950/60 border border-stone-800 cursor-pointer hover:border-amber-500/50 transition-colors"
+            className="w-full text-left block p-3 rounded-2xl bg-stone-950/60 border border-stone-800 cursor-pointer hover:border-amber-500/50 transition-colors"
           >
             <span className="text-[10px] text-stone-400 block font-semibold uppercase">Prontos</span>
             <span className="text-xl font-mono font-black text-emerald-400">{readyForDelivery}</span>
             <span className="text-[10px] text-stone-500 block">p/ retirada</span>
-          </div>
+          </button>
 
-          <div
+          <button type="button"
             onClick={() => setActiveTab('os')}
-            className="p-3 rounded-2xl bg-stone-950/60 border border-stone-800 cursor-pointer hover:border-amber-500/50 transition-colors"
+            className="w-full text-left block p-3 rounded-2xl bg-stone-950/60 border border-stone-800 cursor-pointer hover:border-amber-500/50 transition-colors"
           >
             <span className="text-[10px] text-stone-400 block font-semibold uppercase">Orçamentos</span>
             <span className="text-xl font-mono font-black text-amber-300">{pendingApprovals}</span>
             <span className="text-[10px] text-stone-500 block">aguardando</span>
-          </div>
+          </button>
 
           {currentRole === 'luthier' ? (
-            <div
+            <button type="button"
               onClick={() => setActiveTab('mais')}
-              className="p-3 rounded-2xl bg-stone-950/60 border border-stone-800 cursor-pointer hover:border-amber-500/50 transition-colors"
+              className="w-full text-left block p-3 rounded-2xl bg-stone-950/60 border border-stone-800 cursor-pointer hover:border-amber-500/50 transition-colors"
             >
               <span className="text-[10px] text-stone-400 block font-semibold uppercase">Faturamento</span>
               <span className="text-base sm:text-lg font-mono font-black text-stone-200">
                 {formatBRL(totalMonthlyBilling, { cents: false })}
               </span>
               <span className="text-[10px] text-emerald-400 block">mês vigente</span>
-            </div>
+            </button>
           ) : (
-            <div
+            <button type="button"
               onClick={() => setActiveTab('clientes')}
-              className="p-3 rounded-2xl bg-stone-950/60 border border-stone-800 cursor-pointer hover:border-amber-500/50 transition-colors"
+              className="w-full text-left block p-3 rounded-2xl bg-stone-950/60 border border-stone-800 cursor-pointer hover:border-amber-500/50 transition-colors"
             >
               <span className="text-[10px] text-stone-400 block font-semibold uppercase">Clientes</span>
               <span className="text-xl font-mono font-black text-amber-400">
                 {clients.length}
               </span>
               <span className="text-[10px] text-stone-500 block">cadastrados</span>
-            </div>
+            </button>
           )}
         </div>
       </div>
 
       {/* Critical Stock Alert Banner (Only for Luthier/Admin) */}
       {currentRole === 'luthier' && lowStockItems.length > 0 && (
-        <div
+        <button type="button"
           onClick={() => setActiveTab('estoque')}
-          className="p-3.5 rounded-2xl bg-rose-950/50 border border-rose-800/80 text-rose-200 flex items-center justify-between cursor-pointer hover:bg-rose-950/70 transition-colors shadow-sm"
+          className="w-full text-left p-3.5 rounded-2xl bg-rose-950/50 border border-rose-800/80 text-rose-200 flex items-center justify-between cursor-pointer hover:bg-rose-950/70 transition-colors shadow-sm"
         >
           <div className="flex items-center gap-2.5 min-w-0">
             <AlertTriangle className="w-5 h-5 text-rose-400 shrink-0" />
@@ -150,7 +150,7 @@ export const HomeModule: React.FC = () => {
             </div>
           </div>
           <ChevronRight className="w-4 h-4 text-rose-400 shrink-0" />
-        </div>
+        </button>
       )}
 
       {/* Thumb-Zone Quick Shortcuts Grid */}
@@ -317,12 +317,12 @@ export const HomeModule: React.FC = () => {
                 key={ord.id}
                 className="p-3.5 rounded-2xl bg-stone-900 border border-stone-800 hover:border-stone-700 transition-all shadow-md space-y-2.5"
               >
-                <div
+                <button type="button"
                   onClick={() => {
                     triggerHaptic();
                     setActiveOrderId(ord.id);
                   }}
-                  className="cursor-pointer flex items-center justify-between gap-3"
+                  className="w-full text-left cursor-pointer flex items-center justify-between gap-3"
                 >
                   <div className="flex items-center gap-3 min-w-0">
                     <div className="w-12 h-12 rounded-xl bg-stone-950 border border-stone-800 overflow-hidden shrink-0 flex items-center justify-center">
@@ -352,7 +352,7 @@ export const HomeModule: React.FC = () => {
                   </div>
 
                   <StatusBadge status={ord.status} className="shrink-0" />
-                </div>
+                </button>
 
                 {/* Footer with 1-touch advance */}
                 <div className="pt-2 border-t border-stone-800/80 flex items-center justify-between text-xs">
