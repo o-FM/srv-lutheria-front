@@ -1,4 +1,6 @@
 import React, { useState } from 'react';
+import { STATUS_FLOW, STATUS_SHORT_LABEL } from '../../domain/orderStatus';
+import { StatusBadge } from '../ui/StatusBadge';
 import { useApp } from '../../context/AppContext';
 import { useAuth } from '../../context/AuthContext';
 import {
@@ -21,6 +23,18 @@ import { openWhatsApp } from '../../utils/whatsapp';
 
 // WhatsApp da oficina (sem o 55). Vai para src/config/workshop.ts na tarefa 2.x.
 const WORKSHOP_WHATSAPP = '11987654321';
+
+/** Descrição de cada etapa na linguagem do cliente. */
+const PORTAL_STEP_DESC: Record<OrderStatus, string> = {
+  recebido: 'Chegada na oficina',
+  diagnostico: 'Análise na bancada',
+  orcamento: 'Orçamento sendo preparado',
+  aguardando_aprovacao: 'Aguardando sua aprovação',
+  em_execucao: 'Serviços em andamento',
+  pronto: 'Disponível para retirada',
+  entregue: 'Instrumento entregue',
+  cancelado: 'Ordem de serviço cancelada',
+};
 
 export const ClientPortalView: React.FC = () => {
   const { user, requestReauthentication } = useAuth();
@@ -74,13 +88,13 @@ export const ClientPortalView: React.FC = () => {
     );
   }
 
-  const steps: { status: OrderStatus; label: string; desc: string }[] = [
-    { status: 'recebido', label: 'Recebido', desc: 'Chegada na oficina' },
-    { status: 'diagnostico', label: 'Diagnóstico', desc: 'Análise na bancada' },
-    { status: 'aguardando_aprovacao', label: 'Orçamento', desc: 'Aguardando aprovação' },
-    { status: 'em_execucao', label: 'Em Execução', desc: 'Serviços em andamento' },
-    { status: 'pronto', label: 'Pronto', desc: 'Disponível para retirada' },
-  ];
+  // Todas as etapas do fluxo (antes faltavam Orçamento e Entregue, e uma OS em
+  // "orcamento" ficava sem etapa atual).
+  const steps: { status: OrderStatus; label: string; desc: string }[] = STATUS_FLOW.map((status) => ({
+    status,
+    label: STATUS_SHORT_LABEL[status],
+    desc: PORTAL_STEP_DESC[status],
+  }));
 
   const currentStepIdx = steps.findIndex((s) => s.status === order.status);
   const quoteTotals = computeOrderTotals(order.services, order.quote?.discount ?? 0);
@@ -173,17 +187,7 @@ export const ClientPortalView: React.FC = () => {
               Proprietário: <span className="text-stone-200 font-semibold">{client?.name}</span>
             </p>
           </div>
-          <span
-            className={`px-3 py-1 rounded-xl text-xs font-black uppercase tracking-wider ${
-              order.status === 'em_execucao'
-                ? 'bg-amber-950 text-amber-300 border border-amber-800 animate-pulse'
-                : order.status === 'pronto'
-                ? 'bg-emerald-950 text-emerald-300 border border-emerald-800'
-                : 'bg-stone-800 text-stone-300'
-            }`}
-          >
-            {order.status.replace('_', ' ')}
-          </span>
+          <StatusBadge status={order.status} className="text-xs px-3 py-1" />
         </div>
 
         {/* Estimated Date */}

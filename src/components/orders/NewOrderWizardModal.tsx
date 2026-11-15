@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { INSTRUMENT_TYPE_LABEL } from '../../domain/orderStatus';
 import { TextField, TextAreaField } from '../ui/Field';
 import { useApp } from '../../context/AppContext';
 import {
@@ -490,7 +491,7 @@ const NewOrderWizardContent: React.FC = () => {
                               {inst.brand} {inst.model}
                             </p>
                             <p className="text-[11px] text-stone-400 capitalize">
-                              {inst.type.replace('_', ' ')} · {inst.finishColor || 'Original'}
+                              {INSTRUMENT_TYPE_LABEL[inst.type]} · {inst.finishColor || 'Original'}
                             </p>
                           </div>
                           {isSelected && <CheckCircle2 className="w-5 h-5 text-amber-400" />}

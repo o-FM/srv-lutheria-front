@@ -1,4 +1,5 @@
 import React from 'react';
+import { StatusBadge } from '../ui/StatusBadge';
 import { useApp } from '../../context/AppContext';
 import {
   ClipboardList,
@@ -349,17 +350,7 @@ export const HomeModule: React.FC = () => {
                     </div>
                   </div>
 
-                  <span
-                    className={`shrink-0 px-2.5 py-1 rounded-lg text-[10px] font-bold uppercase ${
-                      ord.status === 'em_execucao'
-                        ? 'bg-amber-950 text-amber-300 border border-amber-800'
-                        : ord.status === 'pronto'
-                        ? 'bg-emerald-950 text-emerald-300 border border-emerald-800'
-                        : 'bg-stone-800 text-stone-300'
-                    }`}
-                  >
-                    {ord.status.replace('_', ' ')}
-                  </span>
+                  <StatusBadge status={ord.status} className="shrink-0" />
                 </div>
 
                 {/* Footer with 1-touch advance */}

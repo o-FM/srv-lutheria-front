@@ -1,5 +1,7 @@
 import { IconButton } from '../ui/IconButton';
 import React, { useState } from 'react';
+import { STATUS_FLOW, STATUS_SHORT_LABEL } from '../../domain/orderStatus';
+import { StatusBadge } from '../ui/StatusBadge';
 import { useApp } from '../../context/AppContext';
 import {
   ClipboardList,
@@ -38,13 +40,7 @@ export const OrdersModule: React.FC = () => {
 
   const statusOptions: { id: string; label: string }[] = [
     { id: 'todos', label: 'Todas' },
-    { id: 'recebido', label: 'Recebido' },
-    { id: 'diagnostico', label: 'Diagnóstico' },
-    { id: 'orcamento', label: 'Orçamento' },
-    { id: 'aguardando_aprovacao', label: 'Aprovação' },
-    { id: 'em_execucao', label: 'Em Execução' },
-    { id: 'pronto', label: 'Pronto' },
-    { id: 'entregue', label: 'Entregue' },
+    ...STATUS_FLOW.map((status) => ({ id: status, label: STATUS_SHORT_LABEL[status] })),
   ];
 
   const filteredOrders = orders.filter((o) => {
@@ -221,19 +217,7 @@ export const OrdersModule: React.FC = () => {
 
                     {/* Right: Status badge */}
                     <div className="text-right shrink-0">
-                      <span
-                        className={`inline-block px-2 py-0.5 rounded-lg text-[10px] font-bold uppercase ${
-                          ord.status === 'em_execucao'
-                            ? 'bg-amber-950 text-amber-300 border border-amber-800 animate-pulse'
-                            : ord.status === 'pronto'
-                            ? 'bg-emerald-950 text-emerald-300 border border-emerald-800'
-                            : ord.status === 'entregue'
-                            ? 'bg-stone-800 text-stone-400'
-                            : 'bg-stone-800 text-stone-300'
-                        }`}
-                      >
-                        {ord.status.replace('_', ' ')}
-                      </span>
+                      <StatusBadge status={ord.status} />
                     </div>
                   </div>
 
@@ -314,15 +298,8 @@ export const OrdersModule: React.FC = () => {
       ) : (
         /* KANBAN BOARD VIEW */
         <div className="flex gap-3 overflow-x-auto pb-4 snap-x">
-          {(
-            [
-              'recebido',
-              'diagnostico',
-              'aguardando_aprovacao',
-              'em_execucao',
-              'pronto',
-            ] as OrderStatus[]
-          ).map((colStatus) => {
+          {/* Uma coluna por etapa do fluxo (antes faltavam Orçamento e Entregue). */}
+          {STATUS_FLOW.map((colStatus) => {
             const colOrders = filteredOrders.filter((o) => o.status === colStatus);
             return (
               <div
@@ -331,7 +308,7 @@ export const OrdersModule: React.FC = () => {
               >
                 <div className="flex items-center justify-between pb-2 mb-2 border-b border-stone-800">
                   <h4 className="text-xs font-bold uppercase tracking-wider text-amber-300 capitalize">
-                    {colStatus.replace('_', ' ')}
+                    {STATUS_SHORT_LABEL[colStatus]}
                   </h4>
                   <span className="text-xs font-mono font-bold bg-stone-800 px-2 py-0.5 rounded-full text-stone-300">
                     {colOrders.length}

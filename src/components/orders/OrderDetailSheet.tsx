@@ -1,5 +1,6 @@
 import { IconButton } from '../ui/IconButton';
 import React, { useState, useEffect } from 'react';
+import { STATUS_FLOW, STATUS_LABEL, STATUS_SHORT_LABEL, PAYMENT_METHOD_LABEL } from '../../domain/orderStatus';
 import { TextField } from '../ui/Field';
 import { useApp } from '../../context/AppContext';
 import {
@@ -32,15 +33,10 @@ import { computeOrderTotals } from '../../domain/totals';
 import { openWhatsApp } from '../../utils/whatsapp';
 import { usePermissions } from '../../hooks/usePermissions';
 
-const STATUS_STEPS: { status: OrderStatus; label: string }[] = [
-  { status: 'recebido', label: 'Recebido' },
-  { status: 'diagnostico', label: 'Diagnóstico' },
-  { status: 'orcamento', label: 'Orçamento' },
-  { status: 'aguardando_aprovacao', label: 'Aprovação' },
-  { status: 'em_execucao', label: 'Em Execução' },
-  { status: 'pronto', label: 'Pronto' },
-  { status: 'entregue', label: 'Entregue' },
-];
+const STATUS_STEPS: { status: OrderStatus; label: string }[] = STATUS_FLOW.map((status) => ({
+  status,
+  label: STATUS_SHORT_LABEL[status],
+}));
 
 const SHEET_TITLE_ID = 'order-sheet-title';
 
@@ -171,7 +167,7 @@ const OrderDetailContent: React.FC<{ order: Order }> = ({ order }) => {
   const handleShareWhatsApp = () => {
     triggerHaptic();
     // Texto puro: openWhatsApp codifica uma única vez.
-    const message = `Olá ${client?.name}! Aqui é da Oficina Luthier.\n\nAtualização sobre seu ${instrument?.brand} ${instrument?.model} (OS #${order.orderNumber}):\nStatus atual: *${order.status.toUpperCase().replace('_', ' ')}*.\n\nAcompanhe fotos e detalhes pelo link do portal:\nhttps://luthieria.app/os/${order.clientTrackingToken}\n\nQualquer dúvida, estamos à disposição na bancada!`;
+    const message = `Olá ${client?.name}! Aqui é da Oficina Luthier.\n\nAtualização sobre seu ${instrument?.brand} ${instrument?.model} (OS #${order.orderNumber}):\nStatus atual: *${STATUS_LABEL[order.status].toUpperCase()}*.\n\nAcompanhe fotos e detalhes pelo link do portal:\nhttps://luthieria.app/os/${order.clientTrackingToken}\n\nQualquer dúvida, estamos à disposição na bancada!`;
     if (!openWhatsApp(client?.phone, message)) {
       showToast({ title: 'Cliente sem telefone cadastrado', type: 'warning' });
     }
@@ -631,7 +627,7 @@ const OrderDetailContent: React.FC<{ order: Order }> = ({ order }) => {
                                 : 'bg-stone-950 text-stone-400 border-stone-800'
                             }`}
                           >
-                            {m.replace('_', ' ')}
+                            {PAYMENT_METHOD_LABEL[m]}
                           </button>
                         ))}
                       </div>

@@ -1,4 +1,6 @@
 import React, { useState } from 'react';
+import { PAYMENT_METHOD_LABEL } from '../../domain/orderStatus';
+import { StatusBadge } from '../ui/StatusBadge';
 import { SelectField } from '../ui/Field';
 import { useApp } from '../../context/AppContext';
 import { usePermissions } from '../../hooks/usePermissions';
@@ -215,15 +217,7 @@ export const MoreModule: React.FC = () => {
                     </div>
                   </div>
 
-                  <span
-                    className={`px-2 py-0.5 rounded-lg text-[10px] font-bold uppercase shrink-0 ${
-                      ord.status === 'pronto'
-                        ? 'bg-emerald-950 text-emerald-300 border border-emerald-800'
-                        : 'bg-stone-800 text-stone-300'
-                    }`}
-                  >
-                    {ord.status.replace('_', ' ')}
-                  </span>
+                  <StatusBadge status={ord.status} className="shrink-0" />
                 </div>
               );
             })}
@@ -289,7 +283,7 @@ export const MoreModule: React.FC = () => {
                       R$ {p.amount.toFixed(2)}
                     </span>
                     <span className="text-[10px] uppercase font-bold text-stone-400 block mt-0.5">
-                      {p.method.replace('_', ' ')}
+                      {PAYMENT_METHOD_LABEL[p.method]}
                     </span>
                   </div>
                 </div>

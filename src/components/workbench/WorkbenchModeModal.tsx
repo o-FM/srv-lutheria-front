@@ -1,5 +1,7 @@
 import { IconButton } from '../ui/IconButton';
 import React, { useState, useEffect } from 'react';
+import { STATUS_LABEL } from '../../domain/orderStatus';
+import { StatusBadge } from '../ui/StatusBadge';
 import { Modal } from '../ui/Modal';
 import { useApp } from '../../context/AppContext';
 import {
@@ -168,7 +170,7 @@ const WorkbenchContent: React.FC = () => {
                       OS #{ord.orderNumber}
                     </span>
                     <span className="text-[10px] uppercase font-bold text-stone-400">
-                      · {ord.status.replace('_', ' ')}
+                      · {STATUS_LABEL[ord.status]}
                     </span>
                   </div>
                   <p className="text-xs font-semibold truncate max-w-[160px]">
@@ -196,9 +198,7 @@ const WorkbenchContent: React.FC = () => {
                 </p>
               </div>
               <div className="text-right">
-                <span className="px-2.5 py-1 rounded-lg text-xs font-bold uppercase bg-amber-950 text-amber-300 border border-amber-800">
-                  {currentOrder.status.replace('_', ' ')}
-                </span>
+                <StatusBadge status={currentOrder.status} className="text-xs px-2.5 py-1" />
               </div>
             </div>
 

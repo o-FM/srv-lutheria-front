@@ -1,6 +1,8 @@
 import { Modal } from '../ui/Modal';
 import { IconButton } from '../ui/IconButton';
 import React, { useState } from 'react';
+import { INSTRUMENT_TYPE_LABEL } from '../../domain/orderStatus';
+import { StatusBadge } from '../ui/StatusBadge';
 import { TextField, TextAreaField, SelectField } from '../ui/Field';
 import { useApp } from '../../context/AppContext';
 import { formatCpf, isValidCpf, maskCpf, matchesCpfQuery } from '../../utils/cpfValidator';
@@ -355,7 +357,7 @@ export const ClientsModule: React.FC = () => {
                         {inst.brand} {inst.model}
                       </h4>
                       <p className="text-[11px] text-stone-400 capitalize">
-                        {inst.type.replace('_', ' ')} · {inst.year || 'Ano N/I'} · {inst.finishColor || 'Acabamento Original'}
+                        {INSTRUMENT_TYPE_LABEL[inst.type]} · {inst.year || 'Ano N/I'} · {inst.finishColor || 'Acabamento Original'}
                       </p>
                     </div>
                     {inst.serialNumber && (
@@ -418,9 +420,7 @@ export const ClientsModule: React.FC = () => {
                       Entrada: {ord.entryDate} · Total: R$ {ord.totalAmount.toFixed(2)}
                     </p>
                   </div>
-                  <span className="text-[10px] font-bold uppercase px-2 py-0.5 rounded-lg bg-stone-800 text-stone-300">
-                    {ord.status.replace('_', ' ')}
-                  </span>
+                  <StatusBadge status={ord.status} className="shrink-0" />
                 </div>
               ))}
             </div>
