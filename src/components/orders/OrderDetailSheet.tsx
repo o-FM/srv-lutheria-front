@@ -23,7 +23,8 @@ import {
   Hammer,
   ShieldAlert,
 } from 'lucide-react';
-import { OrderStatus, ServiceItem } from '../../types';
+import { Order, OrderStatus, ServiceItem } from '../../types';
+import { Modal } from '../ui/Modal';
 import { canApproveQuote, remainingBalance } from '../../domain/orderRules';
 import { nowTimestamp } from '../../utils/dates';
 import { computeOrderTotals } from '../../domain/totals';
@@ -40,7 +41,29 @@ const STATUS_STEPS: { status: OrderStatus; label: string }[] = [
   { status: 'entregue', label: 'Entregue' },
 ];
 
+const SHEET_TITLE_ID = 'order-sheet-title';
+
+/** Sempre montado: o `<dialog>` precisa existir ao fechar para devolver o foco. */
 export const OrderDetailSheet: React.FC = () => {
+  const { activeOrderId, setActiveOrderId, orders } = useApp();
+  const order = activeOrderId ? orders.find((o) => o.id === activeOrderId) : undefined;
+
+  return (
+    <Modal
+      open={!!order}
+      onClose={() => setActiveOrderId(null)}
+      title={order ? `OS #${order.orderNumber}` : 'Ordem de serviço'}
+      variant="sheet"
+      fullHeight
+      hideHeader
+      labelledById={SHEET_TITLE_ID}
+    >
+      {order && <OrderDetailContent key={order.id} order={order} />}
+    </Modal>
+  );
+};
+
+const OrderDetailContent: React.FC<{ order: Order }> = ({ order }) => {
   const {
     activeOrderId,
     setActiveOrderId,
@@ -83,11 +106,6 @@ export const OrderDetailSheet: React.FC = () => {
     setPaymentAmount(target ? remainingBalance(target).toFixed(2) : '');
     setIsPaymentModalOpen(true);
   }, [orderSheetFocus, setOrderSheetFocus, orders, activeOrderId]);
-
-  if (!activeOrderId) return null;
-
-  const order = orders.find((o) => o.id === activeOrderId);
-  if (!order) return null;
 
   const instrument = instruments.find((i) => i.id === order.instrumentId);
   const client = clients.find((c) => c.id === order.clientId);
@@ -192,8 +210,7 @@ export const OrderDetailSheet: React.FC = () => {
   const totals = computeOrderTotals(order.services, order.quote?.discount ?? 0);
 
   return (
-    <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/80 backdrop-blur-sm animate-in fade-in">
-      <div className="w-full max-w-2xl bg-stone-900 border-t sm:border border-stone-800 rounded-t-3xl sm:rounded-2xl max-h-[95vh] h-[95vh] flex flex-col overflow-hidden text-stone-100 shadow-2xl">
+    <>
         {/* Header */}
         <div className="px-4 py-3 bg-stone-950/90 border-b border-stone-800 flex items-center justify-between">
           <div className="min-w-0">
@@ -214,7 +231,7 @@ export const OrderDetailSheet: React.FC = () => {
                 </span>
               )}
             </div>
-            <h2 className="text-base font-bold text-white truncate mt-0.5">
+            <h2 id={SHEET_TITLE_ID} className="text-base font-bold text-white truncate mt-0.5">
               {instrument?.brand} {instrument?.model}
             </h2>
             <p className="text-xs text-stone-400 truncate">
@@ -228,13 +245,7 @@ export const OrderDetailSheet: React.FC = () => {
               label="Conversar com o cliente no WhatsApp"
               onClick={handleShareWhatsApp}
             />
-            <button
-              type="button"
-              onClick={() => setActiveOrderId(null)}
-              className="p-2 rounded-xl text-stone-400 hover:text-white hover:bg-stone-800"
-            >
-              <X className="w-5 h-5" />
-            </button>
+            <IconButton icon={X} label="Fechar" onClick={() => setActiveOrderId(null)} />
           </div>
         </div>
 
@@ -759,7 +770,6 @@ export const OrderDetailSheet: React.FC = () => {
             )
           )}
         </div>
-      </div>
-    </div>
+    </>
   );
 };

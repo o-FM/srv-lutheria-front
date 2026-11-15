@@ -1,14 +1,20 @@
 import React from 'react';
+import { createPortal } from 'react-dom';
 import { useApp } from '../../context/AppContext';
 import { CheckCircle2, AlertTriangle, Info, XCircle, X } from 'lucide-react';
+import { useTopModalDialog } from '../../hooks/useTopModalDialog';
 
 export const ToastContainer: React.FC = () => {
   const { toasts, dismissToast, triggerHaptic } = useApp();
+  // Com um <dialog> modal aberto, o resto da página fica inerte (inclusive popovers):
+  // os toasts vão para dentro do modal do topo, para seguirem visíveis e clicáveis.
+  const topModal = useTopModalDialog();
 
-  if (toasts.length === 0) return null;
-
-  return (
-    <div className="fixed bottom-20 left-0 right-0 z-50 flex flex-col items-center gap-2 px-4 pointer-events-none md:bottom-6 md:right-6 md:left-auto md:w-96">
+  return createPortal(
+    <div
+      aria-live="polite"
+      className="fixed bottom-20 left-0 right-0 z-50 flex flex-col items-center gap-2 px-4 pointer-events-none md:bottom-6 md:right-6 md:left-auto md:w-96"
+    >
       {toasts.map((toast) => {
         const icons = {
           success: <CheckCircle2 className="w-5 h-5 text-emerald-500 shrink-0" />,
@@ -66,6 +72,7 @@ export const ToastContainer: React.FC = () => {
           </div>
         );
       })}
-    </div>
+    </div>,
+    topModal ?? document.body
   );
 };

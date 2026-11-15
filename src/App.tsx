@@ -58,7 +58,8 @@ const MainLayout: React.FC = () => {
 
       {/* Global Modals & Sheets */}
       {/* key: abrir outra OS recomeça na aba "Serviços", sem formulários de outra OS */}
-      <OrderDetailSheet key={activeOrderId ?? 'none'} />
+      {/* Sempre montado (o <dialog> devolve o foco ao fechar); a key por OS fica no conteúdo. */}
+      <OrderDetailSheet />
       <NewOrderWizardModal />
       <WorkbenchModeModal />
       <CameraModal />
