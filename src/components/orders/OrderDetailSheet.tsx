@@ -27,6 +27,7 @@ import {
   ShieldAlert,
 } from 'lucide-react';
 import { Order, OrderStatus, ServiceItem } from '../../types';
+import { useConfirm } from '../ui/ConfirmDialog';
 import { Modal } from '../ui/Modal';
 import { canApproveQuote, remainingBalance } from '../../domain/orderRules';
 import { nowTimestamp } from '../../utils/dates';
@@ -84,6 +85,7 @@ const OrderDetailContent: React.FC<{ order: Order }> = ({ order }) => {
     showToast,
   } = useApp();
   const permissions = usePermissions();
+  const [confirm, confirmDialog] = useConfirm();
 
   const [activeTab, setActiveTab] = useState<'servicos' | 'fotos' | 'orcamento' | 'historico'>('servicos');
   const [isAddingService, setIsAddingService] = useState(false);
@@ -145,9 +147,19 @@ const OrderDetailContent: React.FC<{ order: Order }> = ({ order }) => {
     }, tag);
   };
 
-  const handleStepClick = (targetStatus: OrderStatus) => {
+  const handleStepClick = async (targetStatus: OrderStatus) => {
     triggerHaptic();
     if (currentRole === 'luthier') {
+      // Voltar etapa pede confirmação (toque errado no stepper). Pular é bloqueado pela regra.
+      const targetIndex = STATUS_STEPS.findIndex((s) => s.status === targetStatus);
+      if (targetIndex < currentStepIndex) {
+        const ok = await confirm({
+          title: `Voltar para ${STATUS_LABEL[targetStatus]}?`,
+          description: `A OS #${order.orderNumber} sai de ${STATUS_LABEL[order.status]} e volta uma etapa. A mudança fica registrada na linha do tempo.`,
+          confirmLabel: 'Voltar etapa',
+        });
+        if (!ok) return;
+      }
       advanceOrderStatus(order.id, targetStatus);
       return;
     }
@@ -209,6 +221,7 @@ const OrderDetailContent: React.FC<{ order: Order }> = ({ order }) => {
 
   return (
     <>
+      {confirmDialog}
         {/* Header */}
         <div className="px-4 py-3 bg-stone-950/90 border-b border-stone-800 flex items-center justify-between">
           <div className="min-w-0">

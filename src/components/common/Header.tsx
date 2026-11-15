@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { useApp } from '../../context/AppContext';
 import { useAuth } from '../../context/AuthContext';
 import {
@@ -35,6 +35,19 @@ export const Header: React.FC = () => {
   const confirmAndReset = useConfirmedReset();
 
   const [isRoleMenuOpen, setIsRoleMenuOpen] = useState(false);
+  const roleMenuButtonRef = useRef<HTMLButtonElement>(null);
+
+  // Escape fecha o menu de persona e devolve o foco ao botão que o abriu.
+  useEffect(() => {
+    if (!isRoleMenuOpen) return;
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key !== 'Escape') return;
+      setIsRoleMenuOpen(false);
+      roleMenuButtonRef.current?.focus();
+    };
+    document.addEventListener('keydown', onKeyDown);
+    return () => document.removeEventListener('keydown', onKeyDown);
+  }, [isRoleMenuOpen]);
 
   const roleLabels: Record<UserRole, { title: string; subtitle: string; icon: string; badge: string }> = {
     luthier: {
@@ -150,7 +163,11 @@ export const Header: React.FC = () => {
             {/* Persona Switcher Dropdown */}
             <div className="relative">
               <button
+                ref={roleMenuButtonRef}
                 type="button"
+                aria-haspopup="true"
+                aria-expanded={isRoleMenuOpen}
+                aria-controls="persona-menu"
                 onClick={() => setIsRoleMenuOpen(!isRoleMenuOpen)}
                 className="flex items-center gap-1.5 pl-2 pr-1.5 py-1 rounded-lg bg-stone-800 hover:bg-stone-700/80 border border-stone-700/70 text-xs text-stone-200 transition-colors"
                 title="Perfil ativo e troca com autenticação"
@@ -173,9 +190,10 @@ export const Header: React.FC = () => {
                 <>
                   <div
                     className="fixed inset-0 z-40"
+                    aria-hidden="true"
                     onClick={() => setIsRoleMenuOpen(false)}
                   />
-                  <div className="absolute right-0 mt-1.5 w-64 bg-stone-900 text-stone-100 rounded-xl shadow-2xl border border-stone-700 p-2 z-50 animate-in fade-in zoom-in-95">
+                  <div id="persona-menu" className="absolute right-0 mt-1.5 w-64 bg-stone-900 text-stone-100 rounded-xl shadow-2xl border border-stone-700 p-2 z-50 animate-in fade-in zoom-in-95">
                     <div className="px-2 py-1.5 mb-1 border-b border-stone-800">
                       <p className="text-[11px] font-bold text-stone-400 uppercase tracking-wider">
                         Alternar Persona de Teste
