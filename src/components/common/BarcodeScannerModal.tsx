@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { useApp } from '../../context/AppContext';
-import { QrCode, X, Sparkles, Volume2 } from 'lucide-react';
+import { QrCode, Sparkles, Volume2 } from 'lucide-react';
+import { Modal } from '../ui/Modal';
 
 export const BarcodeScannerModal: React.FC = () => {
   const {
@@ -13,8 +14,6 @@ export const BarcodeScannerModal: React.FC = () => {
   } = useApp();
 
   const [manualCode, setManualCode] = useState('');
-
-  if (!isBarcodeModalOpen) return null;
 
   const playBeep = () => {
     try {
@@ -49,23 +48,17 @@ export const BarcodeScannerModal: React.FC = () => {
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/85 backdrop-blur-sm p-4 animate-in fade-in">
-      <div className="w-full max-w-sm bg-stone-900 border border-stone-800 rounded-2xl overflow-hidden shadow-2xl text-stone-100">
-        {/* Header */}
-        <div className="flex items-center justify-between px-4 py-3 border-b border-stone-800 bg-stone-950/70">
-          <div className="flex items-center gap-2">
-            <QrCode className="w-5 h-5 text-amber-500" />
-            <span className="font-bold text-sm">Leitor de Código de Barras / QR</span>
-          </div>
-          <button
-            type="button"
-            onClick={closeBarcodeScanner}
-            className="p-1 text-stone-400 hover:text-white"
-          >
-            <X className="w-5 h-5" />
-          </button>
-        </div>
-
+    <Modal
+      open={isBarcodeModalOpen}
+      onClose={closeBarcodeScanner}
+      title={
+        <span className="flex items-center gap-2">
+          <QrCode className="w-5 h-5 text-amber-500" aria-hidden="true" />
+          Leitor de Código de Barras / QR
+        </span>
+      }
+      widthClassName="max-w-sm"
+    >
         {/* Viewfinder simulator */}
         <div className="p-4 space-y-4">
           <div className="relative aspect-square max-w-[240px] mx-auto bg-stone-950 rounded-2xl overflow-hidden border-2 border-stone-800 flex items-center justify-center">
@@ -124,7 +117,6 @@ export const BarcodeScannerModal: React.FC = () => {
             </button>
           </div>
         </div>
-      </div>
-    </div>
+    </Modal>
   );
 };
