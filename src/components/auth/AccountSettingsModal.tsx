@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { useAuth } from '../../context/AuthContext';
 import { useApp } from '../../context/AppContext';
+import { Modal } from '../ui/Modal';
 import { authApi } from '../../services/authApi';
 import {
   User,
@@ -42,7 +43,22 @@ export const AccountSettingsModal: React.FC = () => {
   const [showLogs, setShowLogs] = useState(false);
   const [auditLogs, setAuditLogs] = useState<any[]>([]);
 
-  if (!isAccountSettingsOpen || !user) return null;
+  const closeAccount = () => setIsAccountSettingsOpen(false);
+  const accountTitle = (
+    <span className="flex items-center gap-2">
+      <User className="w-4 h-4 text-amber-500" aria-hidden="true" />
+      Dados da Conta & Segurança
+    </span>
+  );
+
+  // Mesmo <Modal> na mesma posição nos dois retornos: o <dialog> continua montado.
+  if (!user) {
+    return (
+      <Modal open={false} onClose={closeAccount} title={accountTitle}>
+        {null}
+      </Modal>
+    );
+  }
 
   const handleSave = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -120,23 +136,15 @@ export const AccountSettingsModal: React.FC = () => {
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/80 backdrop-blur-sm animate-in fade-in select-none">
-      <div className="w-full max-w-lg bg-stone-900 border-t sm:border border-stone-800 rounded-t-3xl sm:rounded-2xl flex flex-col overflow-hidden text-stone-100 shadow-2xl max-h-[92vh] pb-safe">
-        {/* Header */}
-        <div className="flex items-center justify-between px-4 py-3 border-b border-stone-800 bg-stone-950/80">
-          <div className="flex items-center gap-2">
-            <User className="w-4 h-4 text-amber-500" />
-            <h2 className="font-bold text-sm text-white">Dados da Conta & Segurança</h2>
-          </div>
-          <button
-            type="button"
-            onClick={() => setIsAccountSettingsOpen(false)}
-            className="p-1 text-stone-400 hover:text-white"
-          >
-            <X className="w-5 h-5" />
-          </button>
-        </div>
-
+    <Modal
+      open={isAccountSettingsOpen}
+      onClose={closeAccount}
+      title={accountTitle}
+      variant="sheet"
+      widthClassName="max-w-lg"
+      panelClassName="max-h-[92dvh] pb-safe"
+      dismissible={false}
+    >
         {/* Content */}
         <div className="p-4 space-y-4 overflow-y-auto">
           {/* Identity info */}
@@ -295,7 +303,6 @@ export const AccountSettingsModal: React.FC = () => {
             </div>
           )}
         </div>
-      </div>
-    </div>
+    </Modal>
   );
 };
