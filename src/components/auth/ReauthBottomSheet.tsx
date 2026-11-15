@@ -246,7 +246,7 @@ export const ReauthBottomSheet: React.FC = () => {
               >
                 {isLoading ? (
                   <>
-                    <div className="w-3.5 h-3.5 border-2 border-white/30 border-t-white rounded-full animate-spin" />
+                    <div className="w-3.5 h-3.5 border-2 border-white/30 border-t-white rounded-full motion-safe:animate-spin" />
                     <span>Verificando...</span>
                   </>
                 ) : (

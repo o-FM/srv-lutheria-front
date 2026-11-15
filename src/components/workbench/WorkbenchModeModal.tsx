@@ -204,7 +204,7 @@ const WorkbenchContent: React.FC = () => {
       {/* Top Bar with Big Exit Touch Target */}
       <div className="flex items-center justify-between p-2 pb-3 border-b border-stone-800">
         <div className="flex items-center gap-2">
-          <span className="w-3 h-3 rounded-full bg-amber-500 animate-pulse" />
+          <span className="w-3 h-3 rounded-full bg-amber-500" aria-hidden="true" />
           <h2
             id={WORKBENCH_TITLE_ID}
             className="text-base sm:text-lg font-black tracking-tight text-amber-200 uppercase"

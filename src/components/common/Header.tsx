@@ -120,13 +120,13 @@ export const Header: React.FC = () => {
                     ? 'bg-emerald-950/60 text-emerald-300 border-emerald-800/60 hover:bg-emerald-900/60'
                     : syncStatus === 'sincronizando'
                     ? 'bg-blue-950/60 text-blue-300 border-blue-800/60 hover:bg-blue-900/60'
-                    : 'bg-rose-950/60 text-rose-300 border-rose-800/60 hover:bg-rose-900/60 animate-pulse'
+                    : 'bg-rose-950/60 text-rose-300 border-rose-800/60 hover:bg-rose-900/60 motion-safe:animate-pulse'
                 }`}
                 title="Clique para alternar o modo online/offline para testes"
               >
                 {syncStatus === 'online' && <Wifi className="w-3.5 h-3.5 text-emerald-400 shrink-0" />}
                 {syncStatus === 'sincronizando' && (
-                  <RefreshCw className="w-3.5 h-3.5 text-blue-400 animate-spin shrink-0" />
+                  <RefreshCw className="w-3.5 h-3.5 text-blue-400 motion-safe:animate-spin shrink-0" />
                 )}
                 {syncStatus === 'offline' && <WifiOff className="w-3.5 h-3.5 text-rose-400 shrink-0" />}
                 <span className="hidden sm:inline capitalize">

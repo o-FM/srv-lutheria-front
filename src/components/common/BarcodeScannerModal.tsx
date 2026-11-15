@@ -67,7 +67,7 @@ export const BarcodeScannerModal: React.FC = () => {
             <div className="absolute inset-4 border-2 border-dashed border-amber-500/50 rounded-xl pointer-events-none" />
             
             {/* Laser scanning beam animation */}
-            <div className="absolute left-0 right-0 h-0.5 bg-gradient-to-r from-transparent via-red-500 to-transparent shadow-[0_0_8px_rgba(239,68,68,0.8)] animate-bounce duration-1000" />
+            <div className="absolute left-0 right-0 h-0.5 bg-gradient-to-r from-transparent via-red-500 to-transparent shadow-[0_0_8px_rgba(239,68,68,0.8)] motion-safe:animate-bounce duration-1000" />
 
             <div className="text-center p-4">
               <QrCode className="w-16 h-16 text-stone-700 mx-auto stroke-1" />

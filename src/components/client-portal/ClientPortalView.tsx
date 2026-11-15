@@ -218,7 +218,7 @@ export const ClientPortalView: React.FC = () => {
                       isDone
                         ? 'bg-emerald-700 border-emerald-500 text-white'
                         : isCurrent
-                        ? 'bg-amber-600 border-amber-500 text-stone-950 animate-pulse'
+                        ? 'bg-amber-600 border-amber-500 text-stone-950'
                         : 'bg-stone-900 border-stone-700 text-stone-400'
                     }`}
                   >

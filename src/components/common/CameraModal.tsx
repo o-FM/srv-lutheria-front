@@ -400,7 +400,7 @@ const CameraContent: React.FC = () => {
                       aria-pressed={isListening}
                       className={`flex items-center gap-1 text-[11px] font-medium px-2 py-0.5 rounded-full transition-colors ${
                         isListening
-                          ? 'bg-rose-900 text-rose-300 animate-pulse'
+                          ? 'bg-rose-900 text-rose-300 motion-safe:animate-pulse'
                           : 'bg-stone-800 text-amber-400 hover:bg-stone-700'
                       }`}
                     >

@@ -507,7 +507,7 @@ export const AppProvider: React.FC<AppProviderProps> = ({
 
       if (target === 'pronto' || target === 'entregue') {
         try {
-          confetti({ particleCount: 50, spread: 60, origin: { y: 0.8 } });
+          confetti({ disableForReducedMotion: true, particleCount: 50, spread: 60, origin: { y: 0.8 } });
         } catch {
           // ignore
         }
@@ -695,7 +695,7 @@ export const AppProvider: React.FC<AppProviderProps> = ({
       }
 
       try {
-        confetti({ particleCount: 70, spread: 70, origin: { y: 0.6 } });
+        confetti({ disableForReducedMotion: true, particleCount: 70, spread: 70, origin: { y: 0.6 } });
       } catch {
         // ignore
       }
@@ -885,7 +885,7 @@ export const AppProvider: React.FC<AppProviderProps> = ({
       }));
 
       try {
-        confetti({
+        confetti({ disableForReducedMotion: true,
           particleCount: 40,
           spread: 50,
           origin: { y: 0.7 },
