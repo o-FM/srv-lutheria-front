@@ -1,4 +1,6 @@
 import { IconButton } from '../ui/IconButton';
+import { useListLimit } from '../../hooks/useListLimit';
+import { ShowMoreButton } from '../ui/ShowMoreButton';
 import React, { useMemo, useState } from 'react';
 import { isLowStock } from '../../domain/insights';
 import { formatBRL, formatDateTime } from '../../utils/format';
@@ -30,6 +32,7 @@ export const StockModule: React.FC = () => {
   const [showLowOnly, setShowLowOnly] = useState(false);
   const [searchTerm, setSearchTerm] = useState('');
   const [activeTab, setActiveTab] = useState<'itens' | 'historico'>('itens');
+  const { visible: visibleMovements, hiddenCount: hiddenMovements, showMore: showMoreMovements } = useListLimit(stockMovements);
 
   // Strict role check: Stock is exclusive to Luthier/Admin
   if (currentRole !== 'luthier') {
@@ -307,7 +310,7 @@ export const StockModule: React.FC = () => {
       ) : (
         /* Movements Log */
         <div className="space-y-2">
-          {stockMovements.map((mov) => (
+          {visibleMovements.map((mov) => (
             <div
               key={mov.id}
               className="p-3 rounded-xl bg-surface border border-line-subtle flex items-center justify-between"
@@ -336,6 +339,7 @@ export const StockModule: React.FC = () => {
               </span>
             </div>
           ))}
+<ShowMoreButton hiddenCount={hiddenMovements} onClick={showMoreMovements} />
         </div>
       )}
     </div>

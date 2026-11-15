@@ -1,4 +1,6 @@
 import React, { useMemo, useState } from 'react';
+import { useListLimit } from '../../hooks/useListLimit';
+import { ShowMoreButton } from '../ui/ShowMoreButton';
 import { formatBRL, formatShortDate } from '../../utils/format';
 import { STATUS_FLOW, STATUS_SHORT_LABEL, countByStatus } from '../../domain/orderStatus';
 import type { OrderStatus } from '../../types';
@@ -46,6 +48,7 @@ export const OrdersModule: React.FC = () => {
     return true;
   });
 
+  const { visible: visibleOrders, hiddenCount: hiddenOrders, showMore: showMoreOrders } = useListLimit(filteredOrders);
   return (
     <div className="space-y-4 pb-24 max-w-5xl mx-auto">
       {/* Top Bar with Search & View Mode */}
@@ -142,7 +145,8 @@ export const OrdersModule: React.FC = () => {
               <p className="text-xs text-ink-muted">Tente ajustar seus filtros ou cadastre uma nova OS.</p>
             </div>
           ) : (
-            filteredOrders.map((ord) => (
+            <>
+{visibleOrders.map((ord) => (
               <OrderCard
                 key={ord.id}
                 ord={ord}
@@ -154,7 +158,9 @@ export const OrdersModule: React.FC = () => {
                 deliverOrder={deliverOrder}
                 showToast={showToast}
               />
-            ))
+            ))}
+<ShowMoreButton hiddenCount={hiddenOrders} onClick={showMoreOrders} />
+</>
           )}
         </div>
       ) : (

@@ -1,17 +1,21 @@
 import React from 'react';
+import { useListLimit } from '../../../hooks/useListLimit';
+import { ShowMoreButton } from '../../ui/ShowMoreButton';
 import { Clock } from 'lucide-react';
 import type { Order } from '../../../types';
 import { formatDateTime } from '../../../utils/format';
 
 /** Aba Linha do Tempo: eventos da OS, do mais recente para o mais antigo. */
-export const TimelineTab: React.FC<{ order: Order }> = ({ order }) => (
+export const TimelineTab: React.FC<{ order: Order }> = ({ order }) => {
+  const { visible: visibleEvents, hiddenCount: hiddenEvents, showMore: showMoreEvents } = useListLimit(order.timeline);
+  return (
   <div className="space-y-3">
     <span className="text-xs font-bold uppercase tracking-wider text-ink-muted block">
       Linha do Tempo de Acontecimentos
     </span>
 
     <div className="space-y-3 relative before:absolute before:left-3.5 before:top-2 before:bottom-2 before:w-0.5 before:bg-surface-2">
-      {order.timeline.map((event) => (
+      {visibleEvents.map((event) => (
         <div key={event.id} className="flex items-start gap-3 relative">
           <div className="w-7 h-7 rounded-full bg-surface-2 border-2 border-line flex items-center justify-center shrink-0 z-10 text-amber-700 dark:text-amber-400">
             <Clock className="w-3.5 h-3.5" />
@@ -30,6 +34,8 @@ export const TimelineTab: React.FC<{ order: Order }> = ({ order }) => (
           </div>
         </div>
       ))}
+<ShowMoreButton hiddenCount={hiddenEvents} onClick={showMoreEvents} />
     </div>
   </div>
-);
+  );
+};

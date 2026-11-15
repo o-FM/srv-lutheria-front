@@ -1,4 +1,6 @@
 import React, { useState } from 'react';
+import { useListLimit } from '../../hooks/useListLimit';
+import { ShowMoreButton } from '../ui/ShowMoreButton';
 import { agendaOrders, type AgendaFilter } from '../../domain/insights';
 import { todayDate } from '../../utils/dates';
 
@@ -99,6 +101,7 @@ export const MoreModule: React.FC = () => {
       : []),
   ];
 
+  const { visible: visibleAgenda, hiddenCount: hiddenAgenda, showMore: showMoreAgenda } = useListLimit(agenda);
   return (
     <div className="space-y-4 pb-24 max-w-4xl mx-auto">
       {/* Section Header with role context */}
@@ -181,7 +184,7 @@ export const MoreModule: React.FC = () => {
             {agenda.length === 0 && (
               <p className="p-4 text-center text-sm text-ink-muted">Nenhuma OS com prazo nesse período.</p>
             )}
-            {agenda.map((ord) => {
+            {visibleAgenda.map((ord) => {
               const isOverdue = ord.estimatedDeliveryDate < today;
               const inst = instrumentById.get(ord.instrumentId);
               const client = clientById.get(ord.clientId);
@@ -228,6 +231,7 @@ export const MoreModule: React.FC = () => {
                 </button>
               );
             })}
+<ShowMoreButton hiddenCount={hiddenAgenda} onClick={showMoreAgenda} />
           </div>
         </div>
       )}

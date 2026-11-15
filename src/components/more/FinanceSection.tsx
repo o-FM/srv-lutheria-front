@@ -1,4 +1,6 @@
 import React from 'react';
+import { useListLimit } from '../../hooks/useListLimit';
+import { ShowMoreButton } from '../ui/ShowMoreButton';
 import { financialSummary as summaryOf } from '../../domain/insights';
 import { todayDate } from '../../utils/dates';
 import { formatBRL, formatDateTime } from '../../utils/format';
@@ -9,6 +11,7 @@ import { useData } from '../../context/DataContext';
 export const FinanceSection: React.FC = () => {
   const { payments } = useData();
   const month = summaryOf(payments, todayDate().slice(0, 7));
+  const { visible: visiblePayments, hiddenCount: hiddenPayments, showMore: showMorePayments } = useListLimit(payments);
   return (
     <div className="space-y-4 animate-in fade-in">
       {/* Revenue Card */}
@@ -49,7 +52,7 @@ export const FinanceSection: React.FC = () => {
           Últimos Pagamentos Recebidos
         </span>
         <div className="space-y-2">
-          {payments.map((p) => (
+          {visiblePayments.map((p) => (
             <div
               key={p.id}
               className="p-3.5 rounded-2xl bg-surface border border-line-subtle flex items-center justify-between"
@@ -77,6 +80,7 @@ export const FinanceSection: React.FC = () => {
               </div>
             </div>
           ))}
+<ShowMoreButton hiddenCount={hiddenPayments} onClick={showMorePayments} />
         </div>
       </div>
     </div>
