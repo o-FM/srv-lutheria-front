@@ -106,3 +106,5 @@ The real backend (`srv-lutheria`) differs from the mock in `server/`. When integ
 `.claude/agents/` holds project-scoped agents from everything-claude-code (bare names, no `ecc:` prefix), and `.claude/rules/ecc/` holds its rules (`common`, `typescript`, `react`, `web`). Useful ones here: `react-reviewer` and `typescript-reviewer` after changing `.tsx`/`.ts`, `security-reviewer` for anything in `server/`, `AuthContext` or `authApi`, `a11y-architect` for UI work, `react-build-resolver` when `lint`/`build` fails, `planner` for features such as the backend integration.
 
 The rules assume things this repo does not have yet (tests with 80% coverage, ESLint — oxlint covers the same hooks/a11y rules here). Where they conflict with the current state of the repo, this file describes reality; set up the missing tooling rather than pretending it exists.
+
+Everything has to be in Brazilian Portuguese.
