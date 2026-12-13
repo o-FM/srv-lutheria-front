@@ -14,7 +14,7 @@ The project started as a Google AI Studio prototype. That explains the package n
 npm ci              # install (package-lock.json is the only lockfile)
 npm run dev         # tsx server.ts → Express + Vite middleware on http://127.0.0.1:3000
 npm run lint        # tsc --noEmit + oxlint (react hooks + jsx-a11y; warnings fail). No Prettier.
-npm test            # vitest run (unit tests under src/**/*.test.ts)
+npm test            # vitest run (tests under src/**/*.test.ts and server/**/*.test.ts)
 npm run build       # vite build → dist/
 npm start           # tsx server.ts --production → serves dist/ (refuses to start with demo users unless ENABLE_DEMO_AUTH=true)
 npm run clean       # removes dist/
@@ -43,12 +43,14 @@ Login accepts the e-mail or the CPF (digits or masked); the CPFs are valid. Five
 | `ENABLE_DEMO_AUTH` | unset | Must be `true` to start in production with the demo users. |
 | `TRUST_PROXY` | `false` | Passed to `app.set('trust proxy')` behind a reverse proxy (e.g. `1`). |
 | `DISABLE_HMR` | unset | `true` disables Vite HMR/watch (AI Studio leftover; keep it). |
+| `BACKEND_URL` | unset | Turns on the `/backend/*` proxy to the real backend (e.g. `http://localhost:8080`). Unset: `/backend/*` answers 503. |
+| `BACKEND_MANAGEMENT_URL` | `http://localhost:8081` | Actuator base used by `GET /api/backend-health` (`up`/`down`/`unconfigured`). |
 
 ## Architecture
 
 ### Two halves: a mock auth server and a client-side app
 
-- **`server.ts`** is only the entry; the Express code lives in **`server/`** (`config`, `users`, `sessions`, `rateLimit`, `audit`, `http`, `index`, and `routes/auth.ts` with an `express.Router` mounted at `/api/auth`). It serves the SPA (Vite middleware in dev, `dist/` in prod) and implements a **mock auth API under `/api/auth/*`**, all in memory: login (email or CPF), session tokens, rate limiting (5 failures → 15 min lock), re-authentication tickets (5 min, single use), profile switch, sensitive-data update, forgot password, audit log and role permissions. Nothing is persisted.
+- **`server.ts`** is only the entry; the Express code lives in **`server/`** (`config`, `users`, `sessions`, `rateLimit`, `audit`, `http`, `backend`, `index`, `routes/auth.ts` with an `express.Router` mounted at `/api/auth`, and `routes/backend.ts`, the `/backend/*` proxy to the real backend plus `/api/backend-health`, mounted before `express.json` so bodies pass intact). It serves the SPA (Vite middleware in dev, `dist/` in prod) and implements a **mock auth API under `/api/auth/*`**, all in memory: login (email or CPF), session tokens, rate limiting (5 failures → 15 min lock), re-authentication tickets (5 min, single use), profile switch, sensitive-data update, forgot password, audit log and role permissions. Nothing is persisted.
 - **Everything else is client-side.** Business data (clients, instruments, orders, stock, payments, stock movements) is seeded from `src/data/seedData.ts` and kept in `DataContext`, persisted to `localStorage` under `luthier_*` keys. "Offline / sync queue" is simulated (`toggleSyncStatus`); there is no real sync.
 
 ### Source layout
@@ -60,7 +62,8 @@ Login accepts the e-mail or the CPF (digits or masked); the CPFs are valid. Five
 | `src/context/AppContext.tsx` | `AppProvider` only: composes Toast → Camera → Ui → Data (split so a toast does not re-render the order lists). |
 | `src/context/{Toast,Camera,Ui,Data}Context.tsx` | `useToast()` (+ `useToasts()` for the list), `useCamera()` (camera/barcode callbacks), `useUi()` (role, tab, open modals/sheets, recent searches, theme, simulated sync), `useData()` (domain state and actions: `createOrder`, `advanceOrderStatus`, `approveQuote`, `updateStockQuantity`, `recordPayment`…). |
 | `src/context/data/` | Domain actions as hooks (`useOrderStatusActions`, `useOrderEditActions`, `useStockActions`, `useRegistryActions`) fed by a `DataStore`; keep each file < 400 lines. |
-| `src/services/authApi.ts` | The only module that calls `fetch`. Talks to `/api/auth/*`; every HTTP failure throws `AuthApiError` (`status`, `locked`, `remainingSeconds`). |
+| `src/services/authApi.ts` | Calls `fetch` for the mock auth. Talks to `/api/auth/*`; every HTTP failure throws `AuthApiError` (`status`, `locked`, `remainingSeconds`). |
+| `src/services/backendApi.ts` | `backendRequest<T>(path)` calls the real backend through the `/backend` proxy; non-2xx throws `BackendApiError` (RFC 9457 fields, `status` 0 = network). No screen uses it yet. These two are the only modules that call `fetch`. |
 | `src/types/index.ts` | Domain types. Enum values are lowercase pt-BR (`violao_aco`, `em_execucao`, `aguardando_aprovacao`), the same values the backend uses. |
 | `src/utils/permissions.ts` | `ROLE_PERMISSIONS` per role (tab access and domain actions). Read it in components with `usePermissions()`. |
 | `src/domain/` | Pure business rules with tests: `orderRules` (transitions, quote, balance, parts deduction), `orderStatus` (labels, `countByStatus`, `isActiveOrder`), `totals`, `insights` (agenda, monthly summary). |
