@@ -1,4 +1,5 @@
 // Configuração do servidor mock (variáveis de ambiente e limites).
+import { readBackendConfig } from './backend';
 
 // `npm start` passa --production; NODE_ENV=production também vale.
 export const isProd = process.env.NODE_ENV === 'production' || process.argv.includes('--production');
@@ -11,6 +12,9 @@ if (isProd && process.env.ENABLE_DEMO_AUTH !== 'true') {
     'Usuários demo não podem subir em produção. Defina ENABLE_DEMO_AUTH=true só para demonstrações controladas.'
   );
 }
+
+// Backend real (srv-lutheria): BACKEND_URL liga o proxy /backend/*; sem ela, só o mock.
+export const BACKEND = readBackendConfig(process.env);
 
 export const MINUTE_MS = 60 * 1000;
 export const RATE_WINDOW_MS = 15 * MINUTE_MS;

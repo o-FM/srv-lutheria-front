@@ -1,9 +1,10 @@
 import express, { type NextFunction, type Request, type Response } from 'express';
 import { createServer as createViteServer } from 'vite';
 import path from 'path';
-import { HOST, PORT, SWEEP_INTERVAL_MS, isProd } from './config';
+import { BACKEND, HOST, PORT, SWEEP_INTERVAL_MS, isProd } from './config';
 import { securityHeaders } from './http';
 import { authRouter } from './routes/auth';
+import { mountBackendRoutes } from './routes/backend';
 import { sweepSessions } from './sessions';
 import { sweepAttempts } from './rateLimit';
 
@@ -21,6 +22,8 @@ export async function startServer(): Promise<void> {
   // Atrás de proxy, defina TRUST_PROXY (ex.: "1") para req.ip usar o X-Forwarded-For.
   app.set('trust proxy', process.env.TRUST_PROXY ?? false);
   app.use(securityHeaders);
+  // Antes do express.json: o proxy repassa o corpo intacto (e sem o limite de 10 kb).
+  mountBackendRoutes(app, { config: BACKEND });
   app.use(express.json({ limit: '10kb' }));
 
   app.use('/api/auth', authRouter);
@@ -60,5 +63,10 @@ export async function startServer(): Promise<void> {
 
   app.listen(PORT, HOST, () => {
     console.log(`[Luthieria OS] Server running at http://${HOST}:${PORT}`);
+    console.log(
+      BACKEND.backendUrl
+        ? `[Luthieria OS] Proxy /backend → ${BACKEND.backendUrl.origin}${BACKEND.backendUrl.pathname.replace(/\/$/, '')}`
+        : '[Luthieria OS] Backend não configurado (mock)'
+    );
   });
 }
