@@ -6,3 +6,11 @@ coverage/
 *.log
 .env*
 !.env.example
+
+# glivtech (links locais para o hub)
+_glivtech/core
+_glivtech/install.json
+.claude/skills/glivtech*
+.claude/skills/bmod-glivtech
+.agents/skills/glivtech*
+.agents/skills/bmod-glivtech

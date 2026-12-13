@@ -108,3 +108,11 @@ The real backend (`srv-lutheria`) differs from the mock in `server/`. When integ
 The rules assume things this repo does not have yet (tests with 80% coverage, ESLint — oxlint covers the same hooks/a11y rules here). Where they conflict with the current state of the repo, this file describes reality; set up the missing tooling rather than pretending it exists.
 
 Everything has to be in Brazilian Portuguese.
+<!-- glivtech:start -->
+## Squad glivtech (SDD)
+Este projeto usa Spec-Driven Development com a squad glivtech.
+- Contexto do projeto: `_glivtech/custom/project-context.md`
+- Princípios: `_glivtech/core/constitution.md` (+ `_glivtech/custom/constitution.md`)
+- Artefatos (PRD, arquitetura, stories): `_glivtech-output/`
+- Não implemente sem story `ready` (exceto quick-fix). Comece por `/glivtech`.
+<!-- glivtech:end -->
