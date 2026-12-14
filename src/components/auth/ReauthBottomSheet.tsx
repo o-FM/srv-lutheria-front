@@ -1,8 +1,12 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { useAuth } from '../../context/AuthContext';
-import { useApp } from '../../context/AppContext';
+import { useUi } from '../../context/UiContext';
+import { triggerHaptic } from '../../utils/haptics';
 import { authApi } from '../../services/authApi';
 import { formatIdentifierInput } from '../../utils/identifier';
+import { errorMessage } from '../../utils/errors';
+import { Modal } from '../ui/Modal';
+import { IconButton } from '../ui/IconButton';
 import {
   Lock,
   X,
@@ -10,7 +14,6 @@ import {
   EyeOff,
   AlertCircle,
   ShieldCheck,
-  CheckCircle2,
   Clock,
 } from 'lucide-react';
 
@@ -23,7 +26,7 @@ export const ReauthBottomSheet: React.FC = () => {
     confirmReauthSuccess,
     switchProfileWithTicket,
   } = useAuth();
-  const { triggerHaptic, syncStatus } = useApp();
+  const { syncStatus } = useUi();
 
   const [identifier, setIdentifier] = useState('');
   const [password, setPassword] = useState('');
@@ -37,6 +40,7 @@ export const ReauthBottomSheet: React.FC = () => {
   useEffect(() => {
     if (reauthModal.isOpen) {
       if (reauthModal.actionType === 'SENSITIVE_UPDATE' && user) {
+        // oxlint-disable-next-line react/set-state-in-effect -- o sheet fica sempre montado (<dialog>); o formulário é reiniciado quando ele abre.
         setIdentifier(user.email);
       } else if (reauthModal.targetRole && import.meta.env.DEV) {
         // Só em desenvolvimento: preenche o e-mail da persona demo de destino
@@ -55,8 +59,6 @@ export const ReauthBottomSheet: React.FC = () => {
       setTimeout(() => inputRef.current?.focus(), 100);
     }
   }, [reauthModal.isOpen, reauthModal.actionType, reauthModal.targetRole, user]);
-
-  if (!reauthModal.isOpen) return null;
 
   const handleIdentifierChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     setErrorMsg(null);
@@ -108,55 +110,49 @@ export const ReauthBottomSheet: React.FC = () => {
       }
 
       confirmReauthSuccess(res.ticket);
-    } catch (err: any) {
+    } catch (err: unknown) {
       triggerHaptic();
-      setErrorMsg(err.message || 'E-mail/CPF ou senha incorretos.');
+      setErrorMsg(errorMessage(err, 'E-mail/CPF ou senha incorretos.'));
     } finally {
       setIsLoading(false);
     }
   };
 
   return (
-    <div className="fixed inset-0 z-[60] flex items-end sm:items-center justify-center bg-black/80 backdrop-blur-sm animate-in fade-in select-none">
-      <div
-        className="fixed inset-0"
-        onClick={closeReauthModal}
-        aria-hidden="true"
-      />
-      <div
-        role="dialog"
-        aria-modal="true"
-        aria-labelledby="reauth-title"
-        className="relative z-10 w-full max-w-lg bg-stone-900 border-t sm:border border-stone-800 rounded-t-3xl sm:rounded-2xl flex flex-col overflow-hidden text-stone-100 shadow-2xl max-h-[90vh] pb-safe"
-      >
+    // Sempre montado; aberto por cima da Conta, o showModal() o põe acima dela (top layer).
+    // Clique no fundo não fecha (senha digitada); Escape cancela.
+    <Modal
+      open={reauthModal.isOpen}
+      onClose={closeReauthModal}
+      title={reauthModal.title}
+      variant="sheet"
+      widthClassName="max-w-lg"
+      panelClassName="pb-safe"
+      hideHeader
+      labelledById="reauth-title"
+      dismissible={false}
+    >
         {/* Header */}
-        <div className="flex items-center justify-between px-4 py-3 border-b border-stone-800 bg-stone-950/80">
+        <div className="flex items-center justify-between px-4 py-3 border-b border-line-subtle bg-canvas/80">
           <div className="flex items-center gap-2">
-            <div className="w-8 h-8 rounded-xl bg-amber-950 border border-amber-800 flex items-center justify-center text-amber-400">
+            <div className="w-8 h-8 rounded-xl bg-amber-50 dark:bg-amber-950 border border-amber-300 dark:border-amber-800 flex items-center justify-center text-amber-700 dark:text-amber-400">
               <Lock className="w-4 h-4" />
             </div>
             <div>
-              <h2 id="reauth-title" className="font-bold text-sm text-white">
+              <h2 id="reauth-title" className="font-bold text-sm text-ink-strong">
                 {reauthModal.title}
               </h2>
-              <span className="text-[10px] text-amber-400 font-semibold flex items-center gap-1">
+              <span className="text-[10px] text-amber-700 dark:text-amber-400 font-semibold flex items-center gap-1">
                 <Clock className="w-3 h-3" /> Janela de segurança de 5 minutos
               </span>
             </div>
           </div>
-          <button
-            type="button"
-            onClick={closeReauthModal}
-            className="p-1 text-stone-400 hover:text-white rounded-lg transition-colors"
-            aria-label="Cancelar reautenticação"
-          >
-            <X className="w-5 h-5" />
-          </button>
+          <IconButton icon={X} label="Cancelar reautenticação" onClick={closeReauthModal} />
         </div>
 
         {/* Content */}
         <div className="p-4 space-y-4 overflow-y-auto">
-          <p className="text-xs text-stone-300 leading-relaxed">
+          <p className="text-xs text-ink-soft leading-relaxed">
             {reauthModal.description}
           </p>
 
@@ -164,9 +160,9 @@ export const ReauthBottomSheet: React.FC = () => {
             <div
               role="alert"
               aria-live="assertive"
-              className="p-3 rounded-xl bg-rose-950/70 border border-rose-800 text-rose-200 text-xs flex items-center gap-2"
+              className="p-3 rounded-xl bg-rose-50 dark:bg-rose-950/70 border border-rose-300 dark:border-rose-800 text-rose-900 dark:text-rose-200 text-xs flex items-center gap-2"
             >
-              <AlertCircle className="w-4 h-4 text-rose-400 shrink-0" />
+              <AlertCircle className="w-4 h-4 text-rose-700 dark:text-rose-400 shrink-0" />
               <span>{errorMsg}</span>
             </div>
           )}
@@ -175,7 +171,7 @@ export const ReauthBottomSheet: React.FC = () => {
             <div>
               <label
                 htmlFor="reauth-identifier"
-                className="block text-xs font-bold text-stone-400 uppercase tracking-wider mb-1"
+                className="block text-xs font-bold text-ink-muted uppercase tracking-wider mb-1"
               >
                 E-mail ou CPF
               </label>
@@ -191,14 +187,14 @@ export const ReauthBottomSheet: React.FC = () => {
                 value={identifier}
                 onChange={handleIdentifierChange}
                 placeholder="nome@email.com ou 000.000.000-00"
-                className="w-full px-3.5 py-3 bg-stone-950 border border-stone-800 rounded-xl text-sm text-white focus:outline-none focus:border-amber-500"
+                className="w-full min-h-target px-3.5 bg-canvas border border-line-strong rounded-xl text-base text-ink-strong focus:outline-none focus:border-amber-500"
               />
             </div>
 
             <div>
               <label
                 htmlFor="reauth-password"
-                className="block text-xs font-bold text-stone-400 uppercase tracking-wider mb-1"
+                className="block text-xs font-bold text-ink-muted uppercase tracking-wider mb-1"
               >
                 Senha
               </label>
@@ -213,12 +209,12 @@ export const ReauthBottomSheet: React.FC = () => {
                     setErrorMsg(null);
                   }}
                   placeholder="Digite sua senha"
-                  className="w-full pl-3.5 pr-12 py-3 bg-stone-950 border border-stone-800 rounded-xl text-sm text-white focus:outline-none focus:border-amber-500"
+                  className="w-full min-h-target pl-3.5 pr-12 bg-canvas border border-line-strong rounded-xl text-base text-ink-strong focus:outline-none focus:border-amber-500"
                 />
                 <button
                   type="button"
                   onClick={() => setShowPassword(!showPassword)}
-                  className="absolute right-1 top-1 bottom-1 w-11 flex items-center justify-center text-stone-400 hover:text-white"
+                  className="absolute right-1 top-1 bottom-1 w-11 flex items-center justify-center text-ink-muted hover:text-ink-strong"
                   aria-label={showPassword ? 'Ocultar senha' : 'Exibir senha'}
                 >
                   {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
@@ -228,11 +224,11 @@ export const ReauthBottomSheet: React.FC = () => {
 
             {/* Senhas demo: só em desenvolvimento */}
             {import.meta.env.DEV && (
-              <div className="p-2.5 rounded-xl bg-stone-950/60 border border-stone-800/80 text-[11px] text-stone-400">
-                <span className="font-semibold text-stone-300">Senhas de teste: </span>
-                Luthier: <code className="text-amber-400 font-mono">Luthier@2026</code> ·
-                Balcão: <code className="text-amber-400 font-mono">Balcao@2026</code> ·
-                Cliente: <code className="text-amber-400 font-mono">Cliente@2026</code>
+              <div className="p-2.5 rounded-xl bg-canvas/60 border border-line-subtle/80 text-[11px] text-ink-muted">
+                <span className="font-semibold text-ink-soft">Senhas de teste: </span>
+                Luthier: <code className="text-amber-700 dark:text-amber-400 font-mono">Luthier@2026</code> ·
+                Balcão: <code className="text-amber-700 dark:text-amber-400 font-mono">Balcao@2026</code> ·
+                Cliente: <code className="text-amber-700 dark:text-amber-400 font-mono">Cliente@2026</code>
               </div>
             )}
 
@@ -241,18 +237,18 @@ export const ReauthBottomSheet: React.FC = () => {
               <button
                 type="button"
                 onClick={closeReauthModal}
-                className="flex-1 py-3 px-4 rounded-xl bg-stone-800 hover:bg-stone-700 text-stone-300 text-xs font-semibold transition-colors"
+                className="flex-1 min-h-target px-4 rounded-xl bg-surface-2 hover:bg-surface-3 text-ink-soft text-xs font-semibold transition-colors"
               >
                 Cancelar
               </button>
               <button
                 type="submit"
                 disabled={isLoading}
-                className="flex-1 py-3 px-4 rounded-xl bg-amber-600 hover:bg-amber-500 disabled:opacity-50 text-white text-xs font-bold transition-all shadow-md active:scale-95 flex items-center justify-center gap-1.5"
+                className="flex-1 min-h-target px-4 rounded-xl bg-amber-600 hover:bg-amber-500 disabled:opacity-50 text-stone-950 text-xs font-bold transition-all shadow-md active:scale-95 flex items-center justify-center gap-1.5"
               >
                 {isLoading ? (
                   <>
-                    <div className="w-3.5 h-3.5 border-2 border-white/30 border-t-white rounded-full animate-spin" />
+                    <div className="w-3.5 h-3.5 border-2 border-white/30 border-t-white rounded-full motion-safe:animate-spin" />
                     <span>Verificando...</span>
                   </>
                 ) : (
@@ -265,7 +261,6 @@ export const ReauthBottomSheet: React.FC = () => {
             </div>
           </form>
         </div>
-      </div>
-    </div>
+    </Modal>
   );
 };

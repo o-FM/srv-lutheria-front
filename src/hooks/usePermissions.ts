@@ -1,4 +1,4 @@
-import { useApp } from '../context/AppContext';
+import { useUi } from '../context/UiContext';
 import { getRolePermissions, RolePermissions } from '../utils/permissions';
 
 /**
@@ -7,6 +7,6 @@ import { getRolePermissions, RolePermissions } from '../utils/permissions';
  * e o servidor também validam.
  */
 export function usePermissions(): RolePermissions {
-  const { currentRole } = useApp();
+  const { currentRole } = useUi();
   return getRolePermissions(currentRole);
 }

@@ -1,0 +1,19 @@
+# _glivtech/config.toml — configuração do projeto (gerada por /glivtech-init)
+
+user_name = "Felipe"
+project_name = "srv-lutheria-front"
+communication_language = "pt-BR"
+document_language = "pt-BR"
+output_folder = "_glivtech-output"
+
+# Arquivos de _glivtech/core/stacks/ que se aplicam (sem .md). Ex.: ["java-spring"]
+# O hub ainda não tem arquivos de stack; a stack está descrita em custom/project-context.md.
+stacks = []
+
+# full = todas as fases e gates | lean = PRD-lite + stories, arquitetura só via ADRs
+track = "full"
+
+[integrations]
+# Opcional: onde publicar/espelhar artefatos (os agentes perguntam antes de agir)
+issue_tracker = ""   # ex.: "github", "jira", "azure-devops"
+docs_site = ""       # ex.: "confluence", "notion"

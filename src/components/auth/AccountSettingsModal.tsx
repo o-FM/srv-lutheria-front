@@ -1,10 +1,13 @@
 import React, { useState } from 'react';
 import { useAuth } from '../../context/AuthContext';
-import { useApp } from '../../context/AppContext';
-import { authApi } from '../../services/authApi';
+import { useToast } from '../../context/ToastContext';
+import { useUi } from '../../context/UiContext';
+import { triggerHaptic } from '../../utils/haptics';
+import { Field } from '../ui/Field';
+import { Modal } from '../ui/Modal';
+import { authApi, type AuditLogItem } from '../../services/authApi';
 import {
   User,
-  X,
   ShieldCheck,
   Lock,
   Mail,
@@ -26,7 +29,8 @@ export const AccountSettingsModal: React.FC = () => {
     requestReauthentication,
     updateUserInMemory,
   } = useAuth();
-  const { showToast, triggerHaptic, syncStatus } = useApp();
+  const { showToast } = useToast();
+  const { syncStatus } = useUi();
 
   const [email, setEmail] = useState(user?.email || '');
   // O portal identifica o cliente pelo e-mail; só a oficina pode trocá-lo (o servidor também recusa).
@@ -40,9 +44,24 @@ export const AccountSettingsModal: React.FC = () => {
 
   // Audit logs tab for Admin
   const [showLogs, setShowLogs] = useState(false);
-  const [auditLogs, setAuditLogs] = useState<any[]>([]);
+  const [auditLogs, setAuditLogs] = useState<AuditLogItem[]>([]);
 
-  if (!isAccountSettingsOpen || !user) return null;
+  const closeAccount = () => setIsAccountSettingsOpen(false);
+  const accountTitle = (
+    <span className="flex items-center gap-2">
+      <User className="w-4 h-4 text-amber-700 dark:text-amber-500" aria-hidden="true" />
+      Dados da Conta & Segurança
+    </span>
+  );
+
+  // Mesmo <Modal> na mesma posição nos dois retornos: o <dialog> continua montado.
+  if (!user) {
+    return (
+      <Modal open={false} onClose={closeAccount} title={accountTitle}>
+        {null}
+      </Modal>
+    );
+  }
 
   const handleSave = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -98,9 +117,9 @@ export const AccountSettingsModal: React.FC = () => {
         description: 'Alterações registradas com reautenticação válida.',
         type: 'success',
       });
-    } catch (err: any) {
+    } catch (err: unknown) {
       // If user canceled the reauth sheet, do nothing
-      if (err?.message) {
+      if (err instanceof Error && err.message) {
         setStatusMsg({ type: 'error', text: err.message });
       }
     } finally {
@@ -120,37 +139,29 @@ export const AccountSettingsModal: React.FC = () => {
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/80 backdrop-blur-sm animate-in fade-in select-none">
-      <div className="w-full max-w-lg bg-stone-900 border-t sm:border border-stone-800 rounded-t-3xl sm:rounded-2xl flex flex-col overflow-hidden text-stone-100 shadow-2xl max-h-[92vh] pb-safe">
-        {/* Header */}
-        <div className="flex items-center justify-between px-4 py-3 border-b border-stone-800 bg-stone-950/80">
-          <div className="flex items-center gap-2">
-            <User className="w-4 h-4 text-amber-500" />
-            <h2 className="font-bold text-sm text-white">Dados da Conta & Segurança</h2>
-          </div>
-          <button
-            type="button"
-            onClick={() => setIsAccountSettingsOpen(false)}
-            className="p-1 text-stone-400 hover:text-white"
-          >
-            <X className="w-5 h-5" />
-          </button>
-        </div>
-
+    <Modal
+      open={isAccountSettingsOpen}
+      onClose={closeAccount}
+      title={accountTitle}
+      variant="sheet"
+      widthClassName="max-w-lg"
+      panelClassName="pb-safe"
+      dismissible={false}
+    >
         {/* Content */}
         <div className="p-4 space-y-4 overflow-y-auto">
           {/* Identity info */}
-          <div className="p-3.5 rounded-2xl bg-stone-950 border border-stone-800 flex items-center justify-between">
+          <div className="p-3.5 rounded-2xl bg-canvas border border-line-subtle flex items-center justify-between">
             <div>
-              <p className="text-sm font-bold text-white">{user.name}</p>
-              <p className="text-xs text-amber-400 font-semibold capitalize mt-0.5">
+              <p className="text-sm font-bold text-ink-strong">{user.name}</p>
+              <p className="text-xs text-amber-700 dark:text-amber-400 font-semibold capitalize mt-0.5">
                 Perfil: {user.role}
               </p>
-              <p className="text-[11px] font-mono text-stone-500 mt-0.5">
+              <p className="text-[11px] font-mono text-ink-muted mt-0.5">
                 CPF: {user.maskedCpf} (Protegido por LGPD)
               </p>
             </div>
-            <div className="w-10 h-10 rounded-full bg-amber-950 border border-amber-800 text-amber-400 flex items-center justify-center font-bold">
+            <div className="w-10 h-10 rounded-full bg-amber-50 dark:bg-amber-950 border border-amber-300 dark:border-amber-800 text-amber-700 dark:text-amber-400 flex items-center justify-center font-bold">
               <ShieldCheck className="w-5 h-5" />
             </div>
           </div>
@@ -159,14 +170,14 @@ export const AccountSettingsModal: React.FC = () => {
             <div
               className={`p-3 rounded-xl text-xs flex items-center gap-2 ${
                 statusMsg.type === 'success'
-                  ? 'bg-emerald-950/70 border border-emerald-800 text-emerald-200'
-                  : 'bg-rose-950/70 border border-rose-800 text-rose-200'
+                  ? 'bg-emerald-50 dark:bg-emerald-950/70 border border-emerald-300 dark:border-emerald-800 text-emerald-900 dark:text-emerald-200'
+                  : 'bg-rose-50 dark:bg-rose-950/70 border border-rose-300 dark:border-rose-800 text-rose-900 dark:text-rose-200'
               }`}
             >
               {statusMsg.type === 'success' ? (
-                <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0" />
+                <CheckCircle2 className="w-4 h-4 text-emerald-700 dark:text-emerald-400 shrink-0" />
               ) : (
-                <AlertCircle className="w-4 h-4 text-rose-400 shrink-0" />
+                <AlertCircle className="w-4 h-4 text-rose-700 dark:text-rose-400 shrink-0" />
               )}
               <span>{statusMsg.text}</span>
             </div>
@@ -174,69 +185,69 @@ export const AccountSettingsModal: React.FC = () => {
 
           {!showLogs || user.role !== 'luthier' ? (
             <form onSubmit={handleSave} className="space-y-3.5">
-              <p className="text-xs text-stone-400">
+              <p className="text-xs text-ink-muted">
                 Qualquer alteração em e-mail, telefone ou senha exigirá <strong>reautenticação obrigatória</strong> com identificação e senha atual.
               </p>
 
-              <div>
-                <label className="block text-xs font-bold text-stone-400 uppercase tracking-wider mb-1">
-                  E-mail
-                </label>
-                <div className="relative">
-                  <input
-                    type="email"
-                    value={email}
-                    onChange={(e) => setEmail(e.target.value)}
-                    readOnly={isEmailLocked}
-                    aria-describedby={isEmailLocked ? 'email-locked-hint' : undefined}
-                    className="w-full pl-3.5 pr-10 py-2.5 bg-stone-950 border border-stone-800 rounded-xl text-xs text-white focus:outline-none focus:border-amber-500 read-only:text-stone-400"
-                  />
-                  <Mail className="w-4 h-4 text-stone-500 absolute right-3 top-1/2 -translate-y-1/2" />
-                </div>
-                {isEmailLocked && (
-                  <p id="email-locked-hint" className="mt-1 text-[11px] text-stone-500">
-                    Para trocar o e-mail, fale com a oficina.
-                  </p>
+              <Field
+                label="E-mail"
+                hint={isEmailLocked ? 'Para trocar o e-mail, fale com a oficina.' : undefined}
+              >
+                {(control) => (
+                  <div className="relative">
+                    <input
+                      {...control}
+                      type="email"
+                      autoComplete="email"
+                      value={email}
+                      onChange={(e) => setEmail(e.target.value)}
+                      readOnly={isEmailLocked}
+                      className={`${control.className} pr-10 read-only:text-ink-muted`}
+                    />
+                    <Mail className="w-4 h-4 text-ink-muted absolute right-3 top-1/2 -translate-y-1/2" aria-hidden="true" />
+                  </div>
                 )}
-              </div>
+              </Field>
 
-              <div>
-                <label className="block text-xs font-bold text-stone-400 uppercase tracking-wider mb-1">
-                  Telefone de Contato
-                </label>
-                <div className="relative">
-                  <input
-                    type="tel"
-                    value={phone}
-                    onChange={(e) => setPhone(e.target.value)}
-                    className="w-full pl-3.5 pr-10 py-2.5 bg-stone-950 border border-stone-800 rounded-xl text-xs text-white focus:outline-none focus:border-amber-500"
-                  />
-                  <Phone className="w-4 h-4 text-stone-500 absolute right-3 top-1/2 -translate-y-1/2" />
-                </div>
-              </div>
+              <Field label="Telefone de Contato">
+                {(control) => (
+                  <div className="relative">
+                    <input
+                      {...control}
+                      type="tel"
+                      autoComplete="tel"
+                      value={phone}
+                      onChange={(e) => setPhone(e.target.value)}
+                      className={`${control.className} pr-10`}
+                    />
+                    <Phone className="w-4 h-4 text-ink-muted absolute right-3 top-1/2 -translate-y-1/2" aria-hidden="true" />
+                  </div>
+                )}
+              </Field>
 
-              <div>
-                <label className="block text-xs font-bold text-stone-400 uppercase tracking-wider mb-1">
-                  Nova Senha (deixe em branco se não desejar alterar)
-                </label>
-                <div className="relative">
-                  <input
-                    type="password"
-                    value={newPassword}
-                    onChange={(e) => setNewPassword(e.target.value)}
-                    placeholder="Mínimo de 8 caracteres"
-                    className="w-full pl-3.5 pr-10 py-2.5 bg-stone-950 border border-stone-800 rounded-xl text-xs text-white focus:outline-none focus:border-amber-500"
-                  />
-                  <Key className="w-4 h-4 text-stone-500 absolute right-3 top-1/2 -translate-y-1/2" />
-                </div>
-              </div>
+              <Field label="Nova Senha" hint="Deixe em branco se não quiser alterar.">
+                {(control) => (
+                  <div className="relative">
+                    <input
+                      {...control}
+                      type="password"
+                      autoComplete="new-password"
+                      value={newPassword}
+                      onChange={(e) => setNewPassword(e.target.value)}
+                      placeholder="Mínimo de 8 caracteres"
+                      className={`${control.className} pr-10`}
+                    />
+                    <Key className="w-4 h-4 text-ink-muted absolute right-3 top-1/2 -translate-y-1/2" aria-hidden="true" />
+                  </div>
+                )}
+              </Field>
 
               <div className="pt-2 flex items-center justify-between gap-2">
                 {user.role === 'luthier' && (
                   <button
                     type="button"
                     onClick={loadAuditLogs}
-                    className="py-2.5 px-3 rounded-xl bg-stone-800 hover:bg-stone-700 text-stone-300 text-xs font-semibold flex items-center gap-1.5"
+                    className="min-h-target px-3 rounded-xl bg-surface-2 hover:bg-surface-3 text-ink-soft text-xs font-semibold flex items-center gap-1.5"
                   >
                     <FileText className="w-3.5 h-3.5" />
                     Logs de Auditoria
@@ -245,7 +256,7 @@ export const AccountSettingsModal: React.FC = () => {
                 <button
                   type="submit"
                   disabled={isLoading}
-                  className="flex-1 py-3 px-4 rounded-xl bg-amber-600 hover:bg-amber-500 text-white text-xs font-bold transition-all shadow-md active:scale-95 flex items-center justify-center gap-1.5"
+                  className="flex-1 min-h-target px-4 rounded-xl bg-amber-600 hover:bg-amber-500 text-stone-950 text-xs font-bold transition-all shadow-md active:scale-95 flex items-center justify-center gap-1.5"
                 >
                   <Lock className="w-3.5 h-3.5" />
                   Salvar Dados Sensíveis
@@ -256,13 +267,13 @@ export const AccountSettingsModal: React.FC = () => {
             /* Audit Logs View for Admin */
             <div className="space-y-3">
               <div className="flex items-center justify-between">
-                <span className="text-xs font-bold uppercase text-stone-400">
+                <span className="text-xs font-bold uppercase text-ink-muted">
                   Logs de Auditoria de Segurança
                 </span>
                 <button
                   type="button"
                   onClick={() => setShowLogs(false)}
-                  className="text-xs text-amber-400 hover:underline"
+                  className="text-xs text-amber-700 dark:text-amber-400 hover:underline"
                 >
                   ← Voltar aos dados
                 </button>
@@ -272,21 +283,21 @@ export const AccountSettingsModal: React.FC = () => {
                 {auditLogs.map((log) => (
                   <div
                     key={log.id}
-                    className="p-2.5 rounded-xl bg-stone-950 border border-stone-800 text-[11px]"
+                    className="p-2.5 rounded-xl bg-canvas border border-line-subtle text-[11px]"
                   >
                     <div className="flex justify-between items-center font-mono">
-                      <span className="font-bold text-amber-400">{log.action}</span>
+                      <span className="font-bold text-amber-700 dark:text-amber-400">{log.action}</span>
                       <span
-                        className={log.result === 'SUCCESS' ? 'text-emerald-400' : 'text-rose-400'}
+                        className={log.result === 'SUCCESS' ? 'text-emerald-700 dark:text-emerald-400' : 'text-rose-700 dark:text-rose-400'}
                       >
                         {log.result}
                       </span>
                     </div>
-                    <p className="text-stone-400 mt-0.5">
+                    <p className="text-ink-muted mt-0.5">
                       Id: {log.maskedIdentifier} · IP: {log.ip}
                     </p>
-                    {log.details && <p className="text-stone-300 mt-0.5">{log.details}</p>}
-                    <span className="text-[10px] text-stone-500 block mt-0.5">
+                    {log.details && <p className="text-ink-soft mt-0.5">{log.details}</p>}
+                    <span className="text-[10px] text-ink-muted block mt-0.5">
                       {log.timestamp}
                     </span>
                   </div>
@@ -295,7 +306,6 @@ export const AccountSettingsModal: React.FC = () => {
             </div>
           )}
         </div>
-      </div>
-    </div>
+    </Modal>
   );
 };

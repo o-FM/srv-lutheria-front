@@ -1,18 +1,10 @@
 import type { Order, OrderStatus, Quote } from '../types';
 import { computeOrderTotals } from './totals';
+import { STATUS_FLOW } from './orderStatus';
+
+export { STATUS_FLOW };
 
 export const DEFAULT_PAYMENT_TERMS = '50% entrada + 50% na entrega';
-
-/** Fluxo normal de uma OS, na ordem. `cancelado` fica fora do fluxo. */
-export const STATUS_FLOW: readonly OrderStatus[] = [
-  'recebido',
-  'diagnostico',
-  'orcamento',
-  'aguardando_aprovacao',
-  'em_execucao',
-  'pronto',
-  'entregue',
-];
 
 const FINAL_STATUSES: readonly OrderStatus[] = ['entregue', 'cancelado'];
 

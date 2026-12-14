@@ -1,6 +1,12 @@
+import { IconButton } from '../ui/IconButton';
 import React, { useState, useMemo } from 'react';
-import { useApp } from '../../context/AppContext';
+import { formatBRL } from '../../utils/format';
+import { Modal } from '../ui/Modal';
+import { useUi } from '../../context/UiContext';
+import { useData } from '../../context/DataContext';
+import { triggerHaptic } from '../../utils/haptics';
 import { matchesCpfQuery } from '../../utils/cpfValidator';
+import { useDebouncedValue } from '../../hooks/useDebouncedValue';
 import {
   Search,
   X,
@@ -12,33 +18,23 @@ import {
   ArrowRight,
 } from 'lucide-react';
 
+const SEARCH_DEBOUNCE_MS = 200;
+
 export const GlobalSearchModal: React.FC = () => {
-  const {
-    isSearchOpen,
-    setIsSearchOpen,
-    clients,
-    instruments,
-    orders,
-    stock,
-    currentRole,
-    recentSearches,
-    addRecentSearch,
-    clearRecentSearches,
-    setActiveOrderId,
-    setActiveClientId,
-    setActiveTab,
-    triggerHaptic,
-  } = useApp();
+  const { isSearchOpen, setIsSearchOpen, currentRole, recentSearches, addRecentSearch, clearRecentSearches, setActiveOrderId, setActiveClientId, setActiveTab } = useUi();
+  const { clients, instruments, orders, stock, clientById, instrumentById } = useData();
 
   const [term, setTerm] = useState('');
+  // Filtra só depois de uma pausa na digitação (listas grandes não travam a cada tecla).
+  const debouncedTerm = useDebouncedValue(term, SEARCH_DEBOUNCE_MS);
 
   const searchResults = useMemo(() => {
-    const q = term.trim().toLowerCase();
+    const q = debouncedTerm.trim().toLowerCase();
     if (!q) return null;
 
     const matchedOrders = orders.filter((o) => {
-      const client = clients.find((c) => c.id === o.clientId);
-      const inst = instruments.find((i) => i.id === o.instrumentId);
+      const client = clientById.get(o.clientId);
+      const inst = instrumentById.get(o.instrumentId);
       return (
         o.orderNumber.toString().includes(q) ||
         o.reportedIssue.toLowerCase().includes(q) ||
@@ -85,9 +81,7 @@ export const GlobalSearchModal: React.FC = () => {
         matchedInstruments.length +
         matchedStock.length,
     };
-  }, [term, orders, clients, instruments, stock, currentRole]);
-
-  if (!isSearchOpen) return null;
+  }, [debouncedTerm, orders, clients, instruments, stock, currentRole, clientById, instrumentById]);
 
   const handleSelectOrder = (orderId: string) => {
     triggerHaptic();
@@ -113,33 +107,36 @@ export const GlobalSearchModal: React.FC = () => {
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex flex-col bg-stone-900/95 backdrop-blur-md text-stone-100 animate-in fade-in">
+    <Modal
+      open={isSearchOpen}
+      onClose={() => setIsSearchOpen(false)}
+      title="Busca global"
+      variant="full"
+      hideHeader
+    >
       {/* Top Search Bar */}
-      <div className="p-3 border-b border-stone-800 bg-stone-950 flex items-center gap-2">
-        <div className="flex-1 flex items-center gap-2 px-3 py-2 bg-stone-900 border border-stone-700 rounded-xl focus-within:border-amber-500">
-          <Search className="w-4 h-4 text-amber-500 shrink-0" />
+      <div className="p-3 border-b border-line-subtle bg-canvas flex items-center gap-2">
+        <div className="flex-1 flex items-center gap-2 px-3 py-2 bg-surface border border-line rounded-xl focus-within:border-amber-500">
+          <Search className="w-4 h-4 text-amber-700 dark:text-amber-500 shrink-0" />
           <input
             type="text"
+            // oxlint-disable-next-line jsx-a11y/no-autofocus -- campo principal de um diálogo/formulário aberto por ação do usuário.
             autoFocus
             value={term}
             onChange={(e) => setTerm(e.target.value)}
+            aria-label="Buscar por cliente, OS, instrumento ou peça"
             placeholder="Buscar por cliente, OS, instrumento ou peça..."
-            className="w-full bg-transparent text-sm text-stone-100 placeholder-stone-500 focus:outline-none"
+            className="w-full bg-transparent text-sm text-ink placeholder-ink-muted focus:outline-none"
           />
           {term && (
-            <button
-              type="button"
-              onClick={() => setTerm('')}
-              className="p-0.5 text-stone-400 hover:text-white"
-            >
-              <X className="w-4 h-4" />
-            </button>
+            <IconButton icon={X} label="Limpar busca" onClick={() => setTerm('')} />
+
           )}
         </div>
         <button
           type="button"
           onClick={() => setIsSearchOpen(false)}
-          className="px-3 py-2 text-xs font-semibold text-stone-300 hover:text-white"
+          className="px-3 py-2 text-xs font-semibold text-ink-soft hover:text-ink-strong"
         >
           Cancelar
         </button>
@@ -150,7 +147,7 @@ export const GlobalSearchModal: React.FC = () => {
         {!term ? (
           /* Recent searches */
           <div className="space-y-3">
-            <div className="flex items-center justify-between text-xs text-stone-400 font-semibold uppercase tracking-wider">
+            <div className="flex items-center justify-between text-xs text-ink-muted font-semibold uppercase tracking-wider">
               <span className="flex items-center gap-1.5">
                 <History className="w-3.5 h-3.5" />
                 Buscas Recentes
@@ -159,7 +156,7 @@ export const GlobalSearchModal: React.FC = () => {
                 <button
                   type="button"
                   onClick={clearRecentSearches}
-                  className="text-stone-500 hover:text-stone-300 normal-case"
+                  className="text-ink-muted hover:text-ink-soft normal-case"
                 >
                   Limpar
                 </button>
@@ -172,22 +169,22 @@ export const GlobalSearchModal: React.FC = () => {
                   key={idx}
                   type="button"
                   onClick={() => setTerm(item)}
-                  className="px-3 py-1.5 rounded-lg bg-stone-800 hover:bg-stone-700 text-stone-300 text-xs border border-stone-700/60 transition-colors"
+                  className="px-3 py-1.5 rounded-lg bg-surface-2 hover:bg-surface-3 text-ink-soft text-xs border border-line/60 transition-colors"
                 >
                   {item}
                 </button>
               ))}
             </div>
 
-            <div className="mt-8 p-4 rounded-xl bg-stone-800/40 border border-stone-800 text-xs text-stone-400 space-y-1">
-              <p className="font-semibold text-stone-300">Dicas de busca rápida:</p>
+            <div className="mt-8 p-4 rounded-xl bg-surface-2/40 border border-line-subtle text-xs text-ink-muted space-y-1">
+              <p className="font-semibold text-ink-soft">Dicas de busca rápida:</p>
               <p>• Digite o número da OS para ir direto ao instrumento (ex: "1042")</p>
               <p>• Digite "cavalete" ou "traste" para ver serviços e peças</p>
               <p>• Digite o nome do músico para ver histórico completo</p>
             </div>
           </div>
         ) : searchResults?.totalCount === 0 ? (
-          <div className="text-center py-12 text-stone-400">
+          <div className="text-center py-12 text-ink-muted">
             <p className="text-sm font-semibold">Nenhum resultado encontrado para "{term}"</p>
             <p className="text-xs mt-1">Verifique se digitou o nome ou número correto.</p>
           </div>
@@ -197,35 +194,35 @@ export const GlobalSearchModal: React.FC = () => {
             {/* Orders */}
             {searchResults && searchResults.orders.length > 0 && (
               <div className="space-y-2">
-                <span className="text-[11px] font-bold text-amber-500 uppercase tracking-wider flex items-center gap-1.5">
+                <span className="text-[11px] font-bold text-amber-700 dark:text-amber-500 uppercase tracking-wider flex items-center gap-1.5">
                   <ClipboardList className="w-3.5 h-3.5" />
                   Ordens de Serviço ({searchResults.orders.length})
                 </span>
                 <div className="space-y-1.5">
                   {searchResults.orders.map((order) => {
-                    const inst = instruments.find((i) => i.id === order.instrumentId);
-                    const client = clients.find((c) => c.id === order.clientId);
+                    const inst = instrumentById.get(order.instrumentId);
+                    const client = clientById.get(order.clientId);
                     return (
                       <button
                         key={order.id}
                         type="button"
                         onClick={() => handleSelectOrder(order.id)}
-                        className="w-full flex items-center justify-between p-3 rounded-xl bg-stone-800/80 hover:bg-stone-800 border border-stone-700/60 text-left transition-colors group"
+                        className="w-full flex items-center justify-between p-3 rounded-xl bg-surface-2/80 hover:bg-surface-2 border border-line/60 text-left transition-colors group"
                       >
                         <div className="min-w-0 pr-2">
                           <div className="flex items-center gap-2">
-                            <span className="font-bold text-xs text-white">
+                            <span className="font-bold text-xs text-ink-strong">
                               OS #{order.orderNumber}
                             </span>
-                            <span className="text-xs text-amber-300 font-semibold truncate">
+                            <span className="text-xs text-amber-800 dark:text-amber-300 font-semibold truncate">
                               {inst?.brand} {inst?.model}
                             </span>
                           </div>
-                          <p className="text-xs text-stone-400 truncate mt-0.5">
+                          <p className="text-xs text-ink-muted truncate mt-0.5">
                             {client?.name} · {order.reportedIssue}
                           </p>
                         </div>
-                        <ArrowRight className="w-4 h-4 text-stone-500 group-hover:text-amber-400 transition-colors shrink-0" />
+                        <ArrowRight className="w-4 h-4 text-ink-muted group-hover:text-amber-700 dark:group-hover:text-amber-400 transition-colors shrink-0" />
                       </button>
                     );
                   })}
@@ -236,7 +233,7 @@ export const GlobalSearchModal: React.FC = () => {
             {/* Clients */}
             {searchResults && searchResults.clients.length > 0 && (
               <div className="space-y-2">
-                <span className="text-[11px] font-bold text-amber-500 uppercase tracking-wider flex items-center gap-1.5">
+                <span className="text-[11px] font-bold text-amber-700 dark:text-amber-500 uppercase tracking-wider flex items-center gap-1.5">
                   <Users className="w-3.5 h-3.5" />
                   Clientes ({searchResults.clients.length})
                 </span>
@@ -246,13 +243,13 @@ export const GlobalSearchModal: React.FC = () => {
                       key={c.id}
                       type="button"
                       onClick={() => handleSelectClient(c.id)}
-                      className="w-full flex items-center justify-between p-3 rounded-xl bg-stone-800/80 hover:bg-stone-800 border border-stone-700/60 text-left transition-colors group"
+                      className="w-full flex items-center justify-between p-3 rounded-xl bg-surface-2/80 hover:bg-surface-2 border border-line/60 text-left transition-colors group"
                     >
                       <div>
-                        <p className="text-xs font-bold text-white">{c.name}</p>
-                        <p className="text-[11px] text-stone-400 mt-0.5">{c.phone} · {c.address}</p>
+                        <p className="text-xs font-bold text-ink-strong">{c.name}</p>
+                        <p className="text-[11px] text-ink-muted mt-0.5">{c.phone} · {c.address}</p>
                       </div>
-                      <ArrowRight className="w-4 h-4 text-stone-500 group-hover:text-amber-400 shrink-0" />
+                      <ArrowRight className="w-4 h-4 text-ink-muted group-hover:text-amber-700 dark:group-hover:text-amber-400 shrink-0" />
                     </button>
                   ))}
                 </div>
@@ -262,30 +259,30 @@ export const GlobalSearchModal: React.FC = () => {
             {/* Instruments: o toque abre a ficha do cliente dono */}
             {searchResults && searchResults.instruments.length > 0 && (
               <div className="space-y-2">
-                <span className="text-[11px] font-bold text-amber-500 uppercase tracking-wider flex items-center gap-1.5">
+                <span className="text-[11px] font-bold text-amber-700 dark:text-amber-500 uppercase tracking-wider flex items-center gap-1.5">
                   <Guitar className="w-3.5 h-3.5" />
                   Instrumentos ({searchResults.instruments.length})
                 </span>
                 <div className="space-y-1.5">
                   {searchResults.instruments.map((inst) => {
-                    const owner = clients.find((c) => c.id === inst.clientId);
+                    const owner = clientById.get(inst.clientId);
                     return (
                       <button
                         key={inst.id}
                         type="button"
                         onClick={() => handleSelectClient(inst.clientId)}
-                        className="w-full flex items-center justify-between p-3 rounded-xl bg-stone-800/80 hover:bg-stone-800 border border-stone-700/60 text-left transition-colors group"
+                        className="w-full flex items-center justify-between p-3 rounded-xl bg-surface-2/80 hover:bg-surface-2 border border-line/60 text-left transition-colors group"
                       >
                         <div>
-                          <p className="text-xs font-bold text-white">
+                          <p className="text-xs font-bold text-ink-strong">
                             {inst.brand} {inst.model}
                           </p>
-                          <p className="text-[11px] text-stone-400 mt-0.5">
+                          <p className="text-[11px] text-ink-muted mt-0.5">
                             {owner?.name ?? 'Cliente não encontrado'}
                             {inst.serialNumber ? ` · Série ${inst.serialNumber}` : ''}
                           </p>
                         </div>
-                        <ArrowRight className="w-4 h-4 text-stone-500 group-hover:text-amber-400 shrink-0" />
+                        <ArrowRight className="w-4 h-4 text-ink-muted group-hover:text-amber-700 dark:group-hover:text-amber-400 shrink-0" />
                       </button>
                     );
                   })}
@@ -296,7 +293,7 @@ export const GlobalSearchModal: React.FC = () => {
             {/* Stock */}
             {searchResults && searchResults.stock.length > 0 && (
               <div className="space-y-2">
-                <span className="text-[11px] font-bold text-amber-500 uppercase tracking-wider flex items-center gap-1.5">
+                <span className="text-[11px] font-bold text-amber-700 dark:text-amber-500 uppercase tracking-wider flex items-center gap-1.5">
                   <Package className="w-3.5 h-3.5" />
                   Estoque ({searchResults.stock.length})
                 </span>
@@ -306,15 +303,15 @@ export const GlobalSearchModal: React.FC = () => {
                       key={s.id}
                       type="button"
                       onClick={handleSelectStock}
-                      className="w-full flex items-center justify-between p-3 rounded-xl bg-stone-800/80 hover:bg-stone-800 border border-stone-700/60 text-left transition-colors group"
+                      className="w-full flex items-center justify-between p-3 rounded-xl bg-surface-2/80 hover:bg-surface-2 border border-line/60 text-left transition-colors group"
                     >
                       <div>
-                        <p className="text-xs font-bold text-white">{s.name}</p>
-                        <p className="text-[11px] text-stone-400 mt-0.5">
-                          {s.currentQuantity} {s.unit} disponíveis · R$ {s.salePrice.toFixed(2)}
+                        <p className="text-xs font-bold text-ink-strong">{s.name}</p>
+                        <p className="text-[11px] text-ink-muted mt-0.5">
+                          {s.currentQuantity} {s.unit} disponíveis · {formatBRL(s.salePrice)}
                         </p>
                       </div>
-                      <ArrowRight className="w-4 h-4 text-stone-500 group-hover:text-amber-400 shrink-0" />
+                      <ArrowRight className="w-4 h-4 text-ink-muted group-hover:text-amber-700 dark:group-hover:text-amber-400 shrink-0" />
                     </button>
                   ))}
                 </div>
@@ -323,6 +320,6 @@ export const GlobalSearchModal: React.FC = () => {
           </div>
         )}
       </div>
-    </div>
+    </Modal>
   );
 };

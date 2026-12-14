@@ -1,48 +1,44 @@
-import React from 'react';
-import { useApp } from '../../context/AppContext';
+import React, { useMemo, useState } from 'react';
+import { countByStatus, isActiveOrder } from '../../domain/orderStatus';
+import { formatBRL } from '../../utils/format';
+import { useUi } from '../../context/UiContext';
+import { useData } from '../../context/DataContext';
+import { PriorityOrders } from './PriorityOrders';
+import { triggerHaptic } from '../../utils/haptics';
 import {
   ClipboardList,
   AlertTriangle,
-  Clock,
   CheckCircle2,
   Package,
   Plus,
   Camera,
   Hammer,
-  ArrowRight,
-  TrendingUp,
   ChevronRight,
-  DollarSign,
   Users,
   MessageCircle,
 } from 'lucide-react';
 
 export const HomeModule: React.FC = () => {
-  const {
-    orders,
-    stock,
-    clients,
-    instruments,
-    currentRole,
-    setActiveTab,
-    setActiveOrderId,
-    setIsNewOrderWizardOpen,
-    setIsWorkbenchModeOpen,
-    advanceOrderStatus,
-    deliverOrder,
-    triggerHaptic,
-  } = useApp();
+  // Lido uma vez por montagem: chamar new Date() no render deixa o componente impuro.
+  const [today] = useState(() => new Date());
+  const { currentRole, setActiveTab, openNewOrderWizard, setIsWorkbenchModeOpen } = useUi();
+  const { orders, stock, clients } = useData();
 
   // Metrics
-  const activeOrders = orders.filter((o) => o.status !== 'entregue' && o.status !== 'cancelado');
-  const onBench = orders.filter((o) => o.status === 'em_execucao').length;
-  const pendingApprovals = orders.filter((o) => o.status === 'aguardando_aprovacao').length;
-  const readyForDelivery = orders.filter((o) => o.status === 'pronto').length;
-  const lowStockItems = stock.filter((s) => s.currentQuantity <= s.minQuantity);
+  const activeOrders = useMemo(() => orders.filter(isActiveOrder), [orders]);
+  const statusCounts = useMemo(() => countByStatus(orders), [orders]);
+  const onBench = statusCounts.em_execucao;
+  const pendingApprovals = statusCounts.aguardando_aprovacao;
+  const readyForDelivery = statusCounts.pronto;
+  const lowStockItems = useMemo(() => stock.filter((s) => s.currentQuantity <= s.minQuantity), [stock]);
 
-  const totalMonthlyBilling = orders
-    .filter((o) => o.status === 'pronto' || o.status === 'entregue' || o.paidAmount > 0)
-    .reduce((acc, o) => acc + (o.paidAmount || 0), 0);
+  const totalMonthlyBilling = useMemo(
+    () =>
+      orders
+        .filter((o) => o.status === 'pronto' || o.status === 'entregue' || o.paidAmount > 0)
+        .reduce((acc, o) => acc + (o.paidAmount || 0), 0),
+    [orders]
+  );
 
   // A foto vai para a OS escolhida na bancada (antes ia para a primeira OS ativa da lista).
   const handleQuickPhoto = () => {
@@ -53,108 +49,112 @@ export const HomeModule: React.FC = () => {
   return (
     <div className="space-y-4 pb-24 max-w-4xl mx-auto">
       {/* Top Banner / Greeting */}
-      <div className="p-4 rounded-3xl bg-gradient-to-br from-stone-900 via-stone-900 to-amber-950/60 border border-stone-800 shadow-xl space-y-3">
+      <div className="p-4 rounded-3xl bg-gradient-to-br from-surface via-surface to-amber-950/60 border border-line-subtle shadow-xl space-y-3">
         <div className="flex items-start justify-between">
           <div>
             <div className="flex items-center gap-2">
-              <span className="text-xl">{currentRole === 'luthier' ? '🪵' : '📋'}</span>
-              <h1 className="text-base sm:text-lg font-black text-white tracking-tight">
+              {currentRole === 'luthier' ? (
+                <Hammer className="w-5 h-5 text-amber-700 dark:text-amber-400" aria-hidden="true" />
+              ) : (
+                <ClipboardList className="w-5 h-5 text-amber-700 dark:text-amber-400" aria-hidden="true" />
+              )}
+              <h1 className="text-base sm:text-lg font-black text-ink-strong tracking-tight">
                 {currentRole === 'luthier'
                   ? 'Bancada do Luthier & Gestão (Admin)'
                   : 'Recepção da Oficina & Balcão'}
               </h1>
             </div>
-            <p className="text-xs text-stone-300 mt-0.5">
+            <p className="text-xs text-ink-soft mt-0.5">
               {currentRole === 'luthier'
                 ? `${activeOrders.length} instrumentos em fluxo · Visão completa de bancada, prazos e faturamento`
                 : `${activeOrders.length} instrumentos cadastrados · Foco em entrada rápida e entregas de hoje`}
             </p>
           </div>
-          <span className="text-xs font-mono font-bold text-amber-400 bg-amber-950/80 px-2.5 py-1 rounded-xl border border-amber-800">
-            {new Date().toLocaleDateString('pt-BR', { weekday: 'short', day: 'numeric', month: 'short' })}
+          <span className="text-xs font-mono font-bold text-amber-700 dark:text-amber-400 bg-amber-50 dark:bg-amber-950/80 px-2.5 py-1 rounded-xl border border-amber-300 dark:border-amber-800">
+            {today.toLocaleDateString('pt-BR', { weekday: 'short', day: 'numeric', month: 'short' })}
           </span>
         </div>
 
         {/* 4 Quick Stat Metric Tiles */}
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 pt-1">
-          <div
+          <button type="button"
             onClick={() => setActiveTab('os')}
-            className="p-3 rounded-2xl bg-stone-950/60 border border-stone-800 cursor-pointer hover:border-amber-500/50 transition-colors"
+            className="w-full text-left block p-3 rounded-2xl bg-canvas/60 border border-line-subtle cursor-pointer hover:border-amber-500/50 transition-colors"
           >
-            <span className="text-[10px] text-stone-400 block font-semibold uppercase">Na Bancada</span>
-            <span className="text-xl font-mono font-black text-amber-400">{onBench}</span>
-            <span className="text-[10px] text-stone-500 block">em execução</span>
-          </div>
+            <span className="text-[10px] text-ink-muted block font-semibold uppercase">Na Bancada</span>
+            <span className="text-xl font-mono font-black text-amber-700 dark:text-amber-400">{onBench}</span>
+            <span className="text-[10px] text-ink-muted block">em execução</span>
+          </button>
 
-          <div
+          <button type="button"
             onClick={() => setActiveTab('os')}
-            className="p-3 rounded-2xl bg-stone-950/60 border border-stone-800 cursor-pointer hover:border-amber-500/50 transition-colors"
+            className="w-full text-left block p-3 rounded-2xl bg-canvas/60 border border-line-subtle cursor-pointer hover:border-amber-500/50 transition-colors"
           >
-            <span className="text-[10px] text-stone-400 block font-semibold uppercase">Prontos</span>
-            <span className="text-xl font-mono font-black text-emerald-400">{readyForDelivery}</span>
-            <span className="text-[10px] text-stone-500 block">p/ retirada</span>
-          </div>
+            <span className="text-[10px] text-ink-muted block font-semibold uppercase">Prontos</span>
+            <span className="text-xl font-mono font-black text-emerald-700 dark:text-emerald-400">{readyForDelivery}</span>
+            <span className="text-[10px] text-ink-muted block">p/ retirada</span>
+          </button>
 
-          <div
+          <button type="button"
             onClick={() => setActiveTab('os')}
-            className="p-3 rounded-2xl bg-stone-950/60 border border-stone-800 cursor-pointer hover:border-amber-500/50 transition-colors"
+            className="w-full text-left block p-3 rounded-2xl bg-canvas/60 border border-line-subtle cursor-pointer hover:border-amber-500/50 transition-colors"
           >
-            <span className="text-[10px] text-stone-400 block font-semibold uppercase">Orçamentos</span>
-            <span className="text-xl font-mono font-black text-amber-300">{pendingApprovals}</span>
-            <span className="text-[10px] text-stone-500 block">aguardando</span>
-          </div>
+            <span className="text-[10px] text-ink-muted block font-semibold uppercase">Orçamentos</span>
+            <span className="text-xl font-mono font-black text-amber-800 dark:text-amber-300">{pendingApprovals}</span>
+            <span className="text-[10px] text-ink-muted block">aguardando</span>
+          </button>
 
           {currentRole === 'luthier' ? (
-            <div
+            <button type="button"
               onClick={() => setActiveTab('mais')}
-              className="p-3 rounded-2xl bg-stone-950/60 border border-stone-800 cursor-pointer hover:border-amber-500/50 transition-colors"
+              className="w-full text-left block p-3 rounded-2xl bg-canvas/60 border border-line-subtle cursor-pointer hover:border-amber-500/50 transition-colors"
             >
-              <span className="text-[10px] text-stone-400 block font-semibold uppercase">Faturamento</span>
-              <span className="text-base sm:text-lg font-mono font-black text-stone-200">
-                R$ {totalMonthlyBilling.toFixed(0)}
+              <span className="text-[10px] text-ink-muted block font-semibold uppercase">Faturamento</span>
+              <span className="text-base sm:text-lg font-mono font-black text-ink">
+                {formatBRL(totalMonthlyBilling, { cents: false })}
               </span>
-              <span className="text-[10px] text-emerald-400 block">mês vigente</span>
-            </div>
+              <span className="text-[10px] text-emerald-700 dark:text-emerald-400 block">mês vigente</span>
+            </button>
           ) : (
-            <div
+            <button type="button"
               onClick={() => setActiveTab('clientes')}
-              className="p-3 rounded-2xl bg-stone-950/60 border border-stone-800 cursor-pointer hover:border-amber-500/50 transition-colors"
+              className="w-full text-left block p-3 rounded-2xl bg-canvas/60 border border-line-subtle cursor-pointer hover:border-amber-500/50 transition-colors"
             >
-              <span className="text-[10px] text-stone-400 block font-semibold uppercase">Clientes</span>
-              <span className="text-xl font-mono font-black text-amber-400">
+              <span className="text-[10px] text-ink-muted block font-semibold uppercase">Clientes</span>
+              <span className="text-xl font-mono font-black text-amber-700 dark:text-amber-400">
                 {clients.length}
               </span>
-              <span className="text-[10px] text-stone-500 block">cadastrados</span>
-            </div>
+              <span className="text-[10px] text-ink-muted block">cadastrados</span>
+            </button>
           )}
         </div>
       </div>
 
       {/* Critical Stock Alert Banner (Only for Luthier/Admin) */}
       {currentRole === 'luthier' && lowStockItems.length > 0 && (
-        <div
+        <button type="button"
           onClick={() => setActiveTab('estoque')}
-          className="p-3.5 rounded-2xl bg-rose-950/50 border border-rose-800/80 text-rose-200 flex items-center justify-between cursor-pointer hover:bg-rose-950/70 transition-colors shadow-sm"
+          className="w-full text-left p-3.5 rounded-2xl bg-rose-50 dark:bg-rose-950/50 border border-rose-300 dark:border-rose-800/80 text-rose-900 dark:text-rose-200 flex items-center justify-between cursor-pointer hover:bg-rose-50 dark:hover:bg-rose-950/70 transition-colors shadow-sm"
         >
           <div className="flex items-center gap-2.5 min-w-0">
-            <AlertTriangle className="w-5 h-5 text-rose-400 shrink-0" />
+            <AlertTriangle className="w-5 h-5 text-rose-700 dark:text-rose-400 shrink-0" />
             <div className="min-w-0">
-              <p className="text-xs font-bold text-white truncate">
+              <p className="text-xs font-bold text-ink-strong truncate">
                 {lowStockItems.length} itens abaixo do estoque mínimo
               </p>
-              <p className="text-[11px] text-rose-300 truncate">
+              <p className="text-[11px] text-rose-800 dark:text-rose-300 truncate">
                 {lowStockItems.map((i) => i.name).slice(0, 2).join(', ')}...
               </p>
             </div>
           </div>
-          <ChevronRight className="w-4 h-4 text-rose-400 shrink-0" />
-        </div>
+          <ChevronRight className="w-4 h-4 text-rose-700 dark:text-rose-400 shrink-0" />
+        </button>
       )}
 
       {/* Thumb-Zone Quick Shortcuts Grid */}
       <div className="space-y-2">
-        <span className="text-[11px] font-bold text-stone-400 uppercase tracking-wider block">
-          Ações Rápidas do Dia (Zona do Polegar)
+        <span className="text-[11px] font-bold text-ink-muted uppercase tracking-wider block">
+          Ações Rápidas do Dia
         </span>
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
           {/* Quick Order Button (Both Luthier and Atendente) */}
@@ -162,16 +162,16 @@ export const HomeModule: React.FC = () => {
             type="button"
             onClick={() => {
               triggerHaptic();
-              setIsNewOrderWizardOpen(true);
+              openNewOrderWizard();
             }}
-            className="p-3.5 rounded-2xl bg-gradient-to-br from-amber-600 to-amber-700 hover:from-amber-500 hover:to-amber-600 text-white flex flex-col items-start gap-1.5 shadow-md active:scale-95 transition-all text-left"
+            className="p-3.5 rounded-2xl bg-gradient-to-br from-amber-500 to-amber-600 hover:from-amber-400 hover:to-amber-500 text-stone-950 flex flex-col items-start gap-1.5 shadow-md active:scale-95 transition-all text-left"
           >
             <div className="w-8 h-8 rounded-xl bg-black/20 flex items-center justify-center">
               <Plus className="w-5 h-5 stroke-[3]" />
             </div>
             <div>
               <p className="text-xs font-black tracking-tight">NOVA OS</p>
-              <span className="text-[10px] text-amber-200/90">&lt; 60 seg c/ foto</span>
+              <span className="text-[10px] font-semibold text-stone-900">&lt; 60 seg c/ foto</span>
             </div>
           </button>
 
@@ -181,14 +181,14 @@ export const HomeModule: React.FC = () => {
               <button
                 type="button"
                 onClick={handleQuickPhoto}
-                className="p-3.5 rounded-2xl bg-stone-900 border border-stone-800 hover:border-amber-500/50 text-white flex flex-col items-start gap-1.5 shadow-sm active:scale-95 transition-all text-left"
+                className="p-3.5 rounded-2xl bg-surface border border-line-subtle hover:border-amber-500/50 text-ink-strong flex flex-col items-start gap-1.5 shadow-sm active:scale-95 transition-all text-left"
               >
-                <div className="w-8 h-8 rounded-xl bg-amber-950 text-amber-400 flex items-center justify-center">
+                <div className="w-8 h-8 rounded-xl bg-amber-50 dark:bg-amber-950 text-amber-700 dark:text-amber-400 flex items-center justify-center">
                   <Camera className="w-4 h-4" />
                 </div>
                 <div>
                   <p className="text-xs font-bold">Foto da Bancada</p>
-                  <span className="text-[10px] text-stone-400">Antes / depois rápido</span>
+                  <span className="text-[10px] text-ink-muted">Antes / depois rápido</span>
                 </div>
               </button>
 
@@ -199,14 +199,14 @@ export const HomeModule: React.FC = () => {
                   triggerHaptic();
                   setIsWorkbenchModeOpen(true);
                 }}
-                className="p-3.5 rounded-2xl bg-stone-900 border border-stone-800 hover:border-amber-500/50 text-white flex flex-col items-start gap-1.5 shadow-sm active:scale-95 transition-all text-left"
+                className="p-3.5 rounded-2xl bg-surface border border-line-subtle hover:border-amber-500/50 text-ink-strong flex flex-col items-start gap-1.5 shadow-sm active:scale-95 transition-all text-left"
               >
-                <div className="w-8 h-8 rounded-xl bg-amber-950 text-amber-400 flex items-center justify-center">
+                <div className="w-8 h-8 rounded-xl bg-amber-50 dark:bg-amber-950 text-amber-700 dark:text-amber-400 flex items-center justify-center">
                   <Hammer className="w-4 h-4" />
                 </div>
                 <div>
                   <p className="text-xs font-bold">Modo Bancada</p>
-                  <span className="text-[10px] text-stone-400">Botões gigantes</span>
+                  <span className="text-[10px] text-ink-muted">Botões gigantes</span>
                 </div>
               </button>
 
@@ -217,14 +217,14 @@ export const HomeModule: React.FC = () => {
                   triggerHaptic();
                   setActiveTab('estoque');
                 }}
-                className="p-3.5 rounded-2xl bg-stone-900 border border-stone-800 hover:border-amber-500/50 text-white flex flex-col items-start gap-1.5 shadow-sm active:scale-95 transition-all text-left"
+                className="p-3.5 rounded-2xl bg-surface border border-line-subtle hover:border-amber-500/50 text-ink-strong flex flex-col items-start gap-1.5 shadow-sm active:scale-95 transition-all text-left"
               >
-                <div className="w-8 h-8 rounded-xl bg-amber-950 text-amber-400 flex items-center justify-center">
+                <div className="w-8 h-8 rounded-xl bg-amber-50 dark:bg-amber-950 text-amber-700 dark:text-amber-400 flex items-center justify-center">
                   <Package className="w-4 h-4" />
                 </div>
                 <div>
                   <p className="text-xs font-bold">Peças & Cordas</p>
-                  <span className="text-[10px] text-stone-400">Leitor QR / Estoque</span>
+                  <span className="text-[10px] text-ink-muted">Leitor QR / Estoque</span>
                 </div>
               </button>
             </>
@@ -237,14 +237,14 @@ export const HomeModule: React.FC = () => {
                   triggerHaptic();
                   setActiveTab('clientes');
                 }}
-                className="p-3.5 rounded-2xl bg-stone-900 border border-stone-800 hover:border-amber-500/50 text-white flex flex-col items-start gap-1.5 shadow-sm active:scale-95 transition-all text-left"
+                className="p-3.5 rounded-2xl bg-surface border border-line-subtle hover:border-amber-500/50 text-ink-strong flex flex-col items-start gap-1.5 shadow-sm active:scale-95 transition-all text-left"
               >
-                <div className="w-8 h-8 rounded-xl bg-amber-950 text-amber-400 flex items-center justify-center">
+                <div className="w-8 h-8 rounded-xl bg-amber-50 dark:bg-amber-950 text-amber-700 dark:text-amber-400 flex items-center justify-center">
                   <Users className="w-4 h-4" />
                 </div>
                 <div>
                   <p className="text-xs font-bold">Cadastrar Cliente</p>
-                  <span className="text-[10px] text-stone-400">Balcão de entrada</span>
+                  <span className="text-[10px] text-ink-muted">Balcão de entrada</span>
                 </div>
               </button>
 
@@ -255,14 +255,14 @@ export const HomeModule: React.FC = () => {
                   triggerHaptic();
                   setActiveTab('os');
                 }}
-                className="p-3.5 rounded-2xl bg-stone-900 border border-stone-800 hover:border-amber-500/50 text-white flex flex-col items-start gap-1.5 shadow-sm active:scale-95 transition-all text-left"
+                className="p-3.5 rounded-2xl bg-surface border border-line-subtle hover:border-amber-500/50 text-ink-strong flex flex-col items-start gap-1.5 shadow-sm active:scale-95 transition-all text-left"
               >
-                <div className="w-8 h-8 rounded-xl bg-emerald-950 text-emerald-400 flex items-center justify-center">
+                <div className="w-8 h-8 rounded-xl bg-emerald-50 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-400 flex items-center justify-center">
                   <CheckCircle2 className="w-4 h-4" />
                 </div>
                 <div>
                   <p className="text-xs font-bold">Prontos p/ Retirada</p>
-                  <span className="text-[10px] text-stone-400">{readyForDelivery} aguardando</span>
+                  <span className="text-[10px] text-ink-muted">{readyForDelivery} aguardando</span>
                 </div>
               </button>
 
@@ -273,14 +273,14 @@ export const HomeModule: React.FC = () => {
                   triggerHaptic();
                   setActiveTab('mais');
                 }}
-                className="p-3.5 rounded-2xl bg-stone-900 border border-stone-800 hover:border-amber-500/50 text-white flex flex-col items-start gap-1.5 shadow-sm active:scale-95 transition-all text-left"
+                className="p-3.5 rounded-2xl bg-surface border border-line-subtle hover:border-amber-500/50 text-ink-strong flex flex-col items-start gap-1.5 shadow-sm active:scale-95 transition-all text-left"
               >
-                <div className="w-8 h-8 rounded-xl bg-emerald-950 text-emerald-400 flex items-center justify-center">
+                <div className="w-8 h-8 rounded-xl bg-emerald-50 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-400 flex items-center justify-center">
                   <MessageCircle className="w-4 h-4" />
                 </div>
                 <div>
                   <p className="text-xs font-bold">Avisos no WhatsApp</p>
-                  <span className="text-[10px] text-stone-400">Notificar clientes</span>
+                  <span className="text-[10px] text-ink-muted">Notificar clientes</span>
                 </div>
               </button>
             </>
@@ -288,127 +288,7 @@ export const HomeModule: React.FC = () => {
         </div>
       </div>
 
-      {/* Priority Instruments for Today */}
-      <div className="space-y-2.5">
-        <div className="flex items-center justify-between">
-          <span className="text-[11px] font-bold text-stone-400 uppercase tracking-wider">
-            Prioridades & Prazos da Semana ({activeOrders.length})
-          </span>
-          <button
-            type="button"
-            onClick={() => setActiveTab('os')}
-            className="text-xs text-amber-400 hover:text-amber-300 font-semibold flex items-center gap-1"
-          >
-            Ver Todas
-            <ChevronRight className="w-3.5 h-3.5" />
-          </button>
-        </div>
-
-        <div className="space-y-2.5">
-          {activeOrders.slice(0, 4).map((ord) => {
-            const inst = instruments.find((i) => i.id === ord.instrumentId);
-            const client = clients.find((c) => c.id === ord.clientId);
-            const doneServices = ord.services.filter((s) => s.done).length;
-
-            return (
-              <div
-                key={ord.id}
-                className="p-3.5 rounded-2xl bg-stone-900 border border-stone-800 hover:border-stone-700 transition-all shadow-md space-y-2.5"
-              >
-                <div
-                  onClick={() => {
-                    triggerHaptic();
-                    setActiveOrderId(ord.id);
-                  }}
-                  className="cursor-pointer flex items-center justify-between gap-3"
-                >
-                  <div className="flex items-center gap-3 min-w-0">
-                    <div className="w-12 h-12 rounded-xl bg-stone-950 border border-stone-800 overflow-hidden shrink-0 flex items-center justify-center">
-                      {ord.photos[0] ? (
-                        <img
-                          src={ord.photos[0].url}
-                          alt="Foto"
-                          className="w-full h-full object-cover"
-                        />
-                      ) : (
-                        <span className="text-lg">🎸</span>
-                      )}
-                    </div>
-                    <div className="min-w-0">
-                      <div className="flex items-center gap-1.5">
-                        <span className="font-mono text-xs font-bold text-amber-400">
-                          OS #{ord.orderNumber}
-                        </span>
-                        <span className="text-xs font-bold text-white truncate">
-                          {inst?.brand} {inst?.model}
-                        </span>
-                      </div>
-                      <p className="text-xs text-stone-400 truncate mt-0.5">
-                        {client?.name} · {ord.reportedIssue}
-                      </p>
-                    </div>
-                  </div>
-
-                  <span
-                    className={`shrink-0 px-2.5 py-1 rounded-lg text-[10px] font-bold uppercase ${
-                      ord.status === 'em_execucao'
-                        ? 'bg-amber-950 text-amber-300 border border-amber-800'
-                        : ord.status === 'pronto'
-                        ? 'bg-emerald-950 text-emerald-300 border border-emerald-800'
-                        : 'bg-stone-800 text-stone-300'
-                    }`}
-                  >
-                    {ord.status.replace('_', ' ')}
-                  </span>
-                </div>
-
-                {/* Footer with 1-touch advance */}
-                <div className="pt-2 border-t border-stone-800/80 flex items-center justify-between text-xs">
-                  <span className="text-stone-400 text-[11px] flex items-center gap-1">
-                    <Clock className="w-3.5 h-3.5 text-amber-400" />
-                    Prazo: {ord.estimatedDeliveryDate.substring(5)} · {doneServices}/{ord.services.length} serviços
-                  </span>
-
-                  {currentRole === 'luthier' ? (
-                    <button
-                      type="button"
-                      onClick={() => advanceOrderStatus(ord.id)}
-                      className="px-3 py-1.5 rounded-lg bg-amber-600 hover:bg-amber-500 text-white font-bold text-xs flex items-center gap-1 active:scale-95 transition-all shadow-sm"
-                    >
-                      <span>Avançar</span>
-                      <ChevronRight className="w-3.5 h-3.5" />
-                    </button>
-                  ) : ord.status === 'pronto' ? (
-                    <button
-                      type="button"
-                      onClick={() => {
-                        triggerHaptic();
-                        deliverOrder(ord.id, 'Entregue no balcão de atendimento');
-                      }}
-                      className="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs flex items-center gap-1 active:scale-95 transition-all shadow-sm"
-                    >
-                      <CheckCircle2 className="w-3.5 h-3.5" />
-                      <span>Entregar</span>
-                    </button>
-                  ) : (
-                    <button
-                      type="button"
-                      onClick={() => {
-                        triggerHaptic();
-                        setActiveOrderId(ord.id);
-                      }}
-                      className="px-3 py-1.5 rounded-lg bg-stone-800 hover:bg-stone-700 text-stone-200 font-semibold text-xs flex items-center gap-1 active:scale-95 transition-all"
-                    >
-                      <span>Detalhes</span>
-                      <ChevronRight className="w-3.5 h-3.5" />
-                    </button>
-                  )}
-                </div>
-              </div>
-            );
-          })}
-        </div>
-      </div>
+      <PriorityOrders activeOrders={activeOrders} />
     </div>
   );
 };

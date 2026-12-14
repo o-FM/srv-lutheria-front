@@ -1,5 +1,5 @@
-import React, { useState } from 'react';
-import { useApp } from '../../context/AppContext';
+import React, { useEffect, useRef, useState } from 'react';
+import { useUi } from '../../context/UiContext';
 import { useAuth } from '../../context/AuthContext';
 import {
   Search,
@@ -9,10 +9,12 @@ import {
   Sun,
   Moon,
   Hammer,
+  ClipboardList,
+  Guitar,
+  type LucideIcon,
   UserCheck,
   ChevronDown,
   RotateCcw,
-  Sparkles,
   LogOut,
 } from 'lucide-react';
 import { UserRole } from '../../types';
@@ -20,80 +22,84 @@ import { usePermissions } from '../../hooks/usePermissions';
 import { useConfirmedReset } from '../../hooks/useConfirmedReset';
 
 export const Header: React.FC = () => {
-  const { user, logout, requestReauthentication, setIsAccountSettingsOpen } = useAuth();
-  const {
-    currentRole,
-    syncStatus,
-    toggleSyncStatus,
-    offlineQueueCount,
-    setIsSearchOpen,
-    isDarkMode,
-    toggleDarkMode,
-    setIsWorkbenchModeOpen,
-  } = useApp();
+  const { logout, requestReauthentication, setIsAccountSettingsOpen } = useAuth();
+  const { currentRole, syncStatus, toggleSyncStatus, offlineQueueCount, setIsSearchOpen, isDarkMode, toggleDarkMode, setIsWorkbenchModeOpen } = useUi();
   const permissions = usePermissions();
   const confirmAndReset = useConfirmedReset();
 
   const [isRoleMenuOpen, setIsRoleMenuOpen] = useState(false);
+  const roleMenuButtonRef = useRef<HTMLButtonElement>(null);
 
-  const roleLabels: Record<UserRole, { title: string; subtitle: string; icon: string; badge: string }> = {
+  // Escape fecha o menu de persona e devolve o foco ao botão que o abriu.
+  useEffect(() => {
+    if (!isRoleMenuOpen) return;
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key !== 'Escape') return;
+      setIsRoleMenuOpen(false);
+      roleMenuButtonRef.current?.focus();
+    };
+    document.addEventListener('keydown', onKeyDown);
+    return () => document.removeEventListener('keydown', onKeyDown);
+  }, [isRoleMenuOpen]);
+
+  const roleLabels: Record<UserRole, { title: string; subtitle: string; icon: LucideIcon; badge: string }> = {
     luthier: {
       title: 'Armando (Dono)',
       subtitle: 'Admin · Visão Total',
-      icon: '🪵',
+      icon: Hammer,
       badge: 'ADMIN',
     },
     atendente: {
       title: 'Mariana (Recepção)',
       subtitle: 'Balcão · Entrada & Entrega',
-      icon: '📋',
+      icon: ClipboardList,
       badge: 'BALCÃO',
     },
     cliente: {
       title: 'Lucas Silveira',
       subtitle: 'Músico · Portal do Instrumento',
-      icon: '🎸',
+      icon: Guitar,
       badge: 'CLIENTE',
     },
   };
 
   return (
-    <header className="sticky top-0 z-30 bg-stone-900 text-stone-100 shadow-md border-b border-stone-800 transition-colors">
+    <header className="sticky top-0 z-30 bg-surface text-ink shadow-md border-b border-line-subtle transition-colors">
       <div className="max-w-7xl mx-auto px-3.5 py-2.5 sm:px-6">
         <div className="flex items-center justify-between gap-2">
           {/* Brand */}
-          <div className="flex items-center gap-2.5 min-w-0">
+          <div className="flex items-center gap-2.5 min-w-0 shrink-0 min-[400px]:shrink">
             <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-amber-600 to-amber-800 flex items-center justify-center shadow-inner text-white font-black text-lg shrink-0">
               <span className="leading-none tracking-tighter">OS</span>
             </div>
-            <div className="min-w-0">
+            <div className="min-w-0 hidden min-[400px]:block">
               <div className="flex items-center gap-1.5">
                 <span className="font-bold text-sm tracking-tight text-amber-100 truncate">
                   Oficina Luthier
                 </span>
-                <span className="hidden xs:inline-block text-[10px] uppercase font-bold tracking-wider px-1.5 py-0.5 rounded bg-amber-950 text-amber-300 border border-amber-800/60">
+                <span className="hidden xs:inline-block text-[10px] uppercase font-bold tracking-wider px-1.5 py-0.5 rounded bg-amber-50 dark:bg-amber-950 text-amber-800 dark:text-amber-300 border border-amber-300 dark:border-amber-800/60">
                   Mobile
                 </span>
               </div>
-              <p className="text-[11px] text-stone-400 truncate">
+              <p className="text-[11px] text-ink-muted truncate">
                 Gestão & Bancada Artesanal
               </p>
             </div>
           </div>
 
           {/* Quick Actions & Status */}
-          <div className="flex items-center gap-1.5 sm:gap-2">
+          <div className="flex items-center gap-1 sm:gap-2 shrink-0">
             {/* Global Search Button (Only for staff: luthier and atendente) */}
             {currentRole !== 'cliente' && (
               <button
                 type="button"
                 onClick={() => setIsSearchOpen(true)}
-                className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-stone-800 hover:bg-stone-700 text-stone-200 text-xs font-medium border border-stone-700/60 transition-colors active:scale-95"
+                className="flex items-center gap-1.5 min-h-target px-3 rounded-lg bg-surface-2 hover:bg-surface-3 text-ink text-xs font-medium border border-line/60 transition-colors active:scale-95"
                 title="Buscar (Clientes, Instrumentos, OS)"
                 aria-label="Buscar"
               >
-                <Search className="w-3.5 h-3.5 text-stone-400" />
-                <span className="hidden md:inline text-stone-300">Buscar...</span>
+                <Search className="w-3.5 h-3.5 text-ink-muted" />
+                <span className="hidden md:inline text-ink-soft">Buscar...</span>
               </button>
             )}
 
@@ -102,20 +108,20 @@ export const Header: React.FC = () => {
               <button
                 type="button"
                 onClick={toggleSyncStatus}
-                className={`flex items-center gap-1.5 px-2 py-1.5 rounded-lg text-xs font-medium transition-all active:scale-95 border ${
+                className={`flex items-center gap-1.5 min-h-target min-w-target justify-center px-2 rounded-lg text-xs font-medium transition-all active:scale-95 border ${
                   syncStatus === 'online'
-                    ? 'bg-emerald-950/60 text-emerald-300 border-emerald-800/60 hover:bg-emerald-900/60'
+                    ? 'bg-emerald-50 dark:bg-emerald-950/60 text-emerald-800 dark:text-emerald-300 border-emerald-300 dark:border-emerald-800/60 hover:bg-emerald-100 dark:hover:bg-emerald-900/60'
                     : syncStatus === 'sincronizando'
-                    ? 'bg-blue-950/60 text-blue-300 border-blue-800/60 hover:bg-blue-900/60'
-                    : 'bg-rose-950/60 text-rose-300 border-rose-800/60 hover:bg-rose-900/60 animate-pulse'
+                    ? 'bg-blue-50 dark:bg-blue-950/60 text-blue-800 dark:text-blue-300 border-blue-300 dark:border-blue-800/60 hover:bg-blue-100 dark:hover:bg-blue-900/60'
+                    : 'bg-rose-50 dark:bg-rose-950/60 text-rose-800 dark:text-rose-300 border-rose-300 dark:border-rose-800/60 hover:bg-rose-100 dark:hover:bg-rose-900/60 motion-safe:animate-pulse'
                 }`}
                 title="Clique para alternar o modo online/offline para testes"
               >
-                {syncStatus === 'online' && <Wifi className="w-3.5 h-3.5 text-emerald-400 shrink-0" />}
+                {syncStatus === 'online' && <Wifi className="w-3.5 h-3.5 text-emerald-700 dark:text-emerald-400 shrink-0" />}
                 {syncStatus === 'sincronizando' && (
-                  <RefreshCw className="w-3.5 h-3.5 text-blue-400 animate-spin shrink-0" />
+                  <RefreshCw className="w-3.5 h-3.5 text-blue-700 dark:text-blue-400 motion-safe:animate-spin shrink-0" />
                 )}
-                {syncStatus === 'offline' && <WifiOff className="w-3.5 h-3.5 text-rose-400 shrink-0" />}
+                {syncStatus === 'offline' && <WifiOff className="w-3.5 h-3.5 text-rose-700 dark:text-rose-400 shrink-0" />}
                 <span className="hidden sm:inline capitalize">
                   {syncStatus}
                   {syncStatus === 'offline' && offlineQueueCount > 0 && ` (${offlineQueueCount})`}
@@ -128,10 +134,10 @@ export const Header: React.FC = () => {
               <button
                 type="button"
                 onClick={() => setIsWorkbenchModeOpen(true)}
-                className="flex items-center gap-1 px-2 py-1.5 rounded-lg bg-amber-900/60 hover:bg-amber-800/70 text-amber-200 border border-amber-700/60 text-xs font-semibold active:scale-95 transition-all shadow-sm"
+                className="flex items-center gap-1 min-h-target min-w-target justify-center px-2 rounded-lg bg-amber-100 dark:bg-amber-900/60 hover:bg-amber-800/70 text-amber-900 dark:text-amber-200 border border-amber-300 dark:border-amber-700/60 text-xs font-semibold active:scale-95 transition-all shadow-sm"
                 title="Abrir Modo Bancada (Botões gigantes para mãos de oficina)"
               >
-                <Hammer className="w-3.5 h-3.5 text-amber-400" />
+                <Hammer className="w-3.5 h-3.5 text-amber-700 dark:text-amber-400" />
                 <span className="hidden sm:inline">Bancada</span>
               </button>
             )}
@@ -140,44 +146,53 @@ export const Header: React.FC = () => {
             <button
               type="button"
               onClick={toggleDarkMode}
-              className="p-1.5 rounded-lg text-stone-300 hover:text-white hover:bg-stone-800 transition-colors"
+              className="size-target flex items-center justify-center rounded-lg text-ink-soft hover:text-ink-strong hover:bg-surface-2 transition-colors"
               title="Alternar Tema Claro / Escuro"
               aria-label="Alternar tema"
             >
-              {isDarkMode ? <Sun className="w-4 h-4 text-amber-400" /> : <Moon className="w-4 h-4 text-stone-300" />}
+              {isDarkMode ? <Sun className="w-4 h-4 text-amber-700 dark:text-amber-400" /> : <Moon className="w-4 h-4 text-ink-soft" />}
             </button>
 
             {/* Persona Switcher Dropdown */}
             <div className="relative">
               <button
+                ref={roleMenuButtonRef}
                 type="button"
+                aria-haspopup="true"
+                aria-expanded={isRoleMenuOpen}
+                aria-controls="persona-menu"
+                aria-label={`Perfil: ${roleLabels[currentRole].title}. Abrir menu da conta`}
                 onClick={() => setIsRoleMenuOpen(!isRoleMenuOpen)}
-                className="flex items-center gap-1.5 pl-2 pr-1.5 py-1 rounded-lg bg-stone-800 hover:bg-stone-700/80 border border-stone-700/70 text-xs text-stone-200 transition-colors"
+                className="flex items-center gap-1.5 min-h-target pl-2 pr-1.5 rounded-lg bg-surface-2 hover:bg-surface-3/80 border border-line/70 text-xs text-ink transition-colors"
                 title="Perfil ativo e troca com autenticação"
               >
-                <span className="text-sm leading-none">{roleLabels[currentRole].icon}</span>
+                {React.createElement(roleLabels[currentRole].icon, { className: 'w-4 h-4 text-amber-700 dark:text-amber-400', 'aria-hidden': true })}
                 <span className="hidden md:inline font-semibold">{roleLabels[currentRole].title}</span>
-                <span className={`text-[9px] font-bold px-1.5 py-0.5 rounded uppercase tracking-wider ${
+                <span className={`hidden sm:inline text-[9px] font-bold px-1.5 py-0.5 rounded uppercase tracking-wider ${
                   currentRole === 'luthier'
-                    ? 'bg-amber-950 text-amber-300 border border-amber-700/60'
+                    ? 'bg-amber-50 dark:bg-amber-950 text-amber-800 dark:text-amber-300 border border-amber-300 dark:border-amber-700/60'
                     : currentRole === 'atendente'
-                    ? 'bg-sky-950 text-sky-300 border border-sky-700/60'
-                    : 'bg-emerald-950 text-emerald-300 border border-emerald-700/60'
+                    ? 'bg-sky-50 dark:bg-sky-950 text-sky-800 dark:text-sky-300 border border-sky-300 dark:border-sky-700/60'
+                    : 'bg-emerald-50 dark:bg-emerald-950 text-emerald-800 dark:text-emerald-300 border border-emerald-300 dark:border-emerald-700/60'
                 }`}>
                   {roleLabels[currentRole].badge}
                 </span>
-                <ChevronDown className="w-3 h-3 text-stone-400" />
+                <ChevronDown className="w-3 h-3 text-ink-muted" />
               </button>
 
               {isRoleMenuOpen && (
                 <>
                   <div
                     className="fixed inset-0 z-40"
+                    aria-hidden="true"
                     onClick={() => setIsRoleMenuOpen(false)}
                   />
-                  <div className="absolute right-0 mt-1.5 w-64 bg-stone-900 text-stone-100 rounded-xl shadow-2xl border border-stone-700 p-2 z-50 animate-in fade-in zoom-in-95">
-                    <div className="px-2 py-1.5 mb-1 border-b border-stone-800">
-                      <p className="text-[11px] font-bold text-stone-400 uppercase tracking-wider">
+                  <div id="persona-menu" className="absolute right-0 mt-1.5 w-64 bg-surface text-ink rounded-xl shadow-2xl border border-line p-2 z-50 animate-in fade-in zoom-in-95">
+                    {/* Troca de persona é coisa da equipe; o cliente vê só Conta e Sair. */}
+                    {currentRole !== 'cliente' && (
+                      <>
+                    <div className="px-2 py-1.5 mb-1 border-b border-line-subtle">
+                      <p className="text-[11px] font-bold text-ink-muted uppercase tracking-wider">
                         Alternar Persona de Teste
                       </p>
                     </div>
@@ -203,30 +218,33 @@ export const Header: React.FC = () => {
                             // Canceled by user
                           }
                         }}
-                        className={`w-full flex items-center gap-2.5 px-2.5 py-2 rounded-lg text-left text-xs transition-colors ${
+                        className={`w-full flex items-center gap-2.5 min-h-target px-2.5 py-1 rounded-lg text-left text-xs transition-colors ${
                           currentRole === role
-                            ? 'bg-amber-900/50 text-amber-200 font-semibold border border-amber-700/50'
-                            : 'text-stone-300 hover:bg-stone-800 hover:text-white'
+                            ? 'bg-amber-100 dark:bg-amber-900/50 text-amber-900 dark:text-amber-200 font-semibold border border-amber-300 dark:border-amber-700/50'
+                            : 'text-ink-soft hover:bg-surface-2 hover:text-white'
                         }`}
                       >
-                        <span className="text-base">{roleLabels[role].icon}</span>
+                        {React.createElement(roleLabels[role].icon, { className: 'w-5 h-5 shrink-0 text-amber-700 dark:text-amber-400', 'aria-hidden': true })}
                         <div className="min-w-0">
-                          <p className="font-semibold text-stone-100">{roleLabels[role].title}</p>
-                          <p className="text-[10px] text-stone-400">{roleLabels[role].subtitle}</p>
+                          <p className="font-semibold text-ink">{roleLabels[role].title}</p>
+                          <p className="text-[10px] text-ink-muted">{roleLabels[role].subtitle}</p>
                         </div>
                       </button>
                     ))}
 
-                    <div className="mt-2 pt-2 border-t border-stone-800 space-y-1">
+                      </>
+                    )}
+
+                    <div className="mt-2 pt-2 border-t border-line-subtle space-y-1">
                       <button
                         type="button"
                         onClick={() => {
                           setIsRoleMenuOpen(false);
                           setIsAccountSettingsOpen(true);
                         }}
-                        className="w-full flex items-center gap-2 px-2.5 py-1.5 rounded-lg text-left text-xs text-stone-300 hover:bg-stone-800 hover:text-white transition-colors"
+                        className="w-full flex items-center gap-2 min-h-target px-2.5 rounded-lg text-left text-xs text-ink-soft hover:bg-surface-2 hover:text-ink-strong transition-colors"
                       >
-                        <UserCheck className="w-3.5 h-3.5 text-amber-400" />
+                        <UserCheck className="w-3.5 h-3.5 text-amber-700 dark:text-amber-400" />
                         <span>Minha Conta & Segurança</span>
                       </button>
                       <button
@@ -235,22 +253,22 @@ export const Header: React.FC = () => {
                           setIsRoleMenuOpen(false);
                           logout();
                         }}
-                        className="w-full flex items-center gap-2 px-2.5 py-1.5 rounded-lg text-left text-xs text-rose-300 hover:bg-rose-950/60 transition-colors"
+                        className="w-full flex items-center gap-2 min-h-target px-2.5 rounded-lg text-left text-xs text-rose-800 dark:text-rose-300 hover:bg-rose-50 dark:hover:bg-rose-950/60 transition-colors"
                       >
-                        <LogOut className="w-3.5 h-3.5 text-rose-400" />
+                        <LogOut className="w-3.5 h-3.5 text-rose-700 dark:text-rose-400" />
                         <span>Sair / Encerrar Sessão</span>
                       </button>
                     </div>
 
                     {permissions.canResetDemoData && (
-                      <div className="mt-1 pt-1 border-t border-stone-800/60 flex items-center justify-between px-1">
+                      <div className="mt-1 pt-1 border-t border-line-subtle/60 flex items-center justify-between px-1">
                         <button
                           type="button"
                           onClick={() => {
                             setIsRoleMenuOpen(false);
                             void confirmAndReset();
                           }}
-                          className="flex items-center gap-1.5 text-[11px] text-stone-400 hover:text-amber-400 transition-colors py-1"
+                          className="flex items-center gap-1.5 min-h-target px-1 text-[11px] text-ink-muted hover:text-amber-700 dark:hover:text-amber-400 transition-colors"
                         >
                           <RotateCcw className="w-3 h-3" />
                           Restaurar Dados Demo

@@ -1,24 +1,25 @@
 import React, { useState } from 'react';
-import { useApp } from '../../context/AppContext';
-import { QrCode, X, Sparkles, Volume2 } from 'lucide-react';
+import { useToast } from '../../context/ToastContext';
+import { useCamera } from '../../context/CameraContext';
+import { useData } from '../../context/DataContext';
+import { triggerHaptic } from '../../utils/haptics';
+import { QrCode } from 'lucide-react';
+import { TextField } from '../ui/Field';
+import { Modal } from '../ui/Modal';
+import { getAudioContext } from '../../utils/browserApis';
 
 export const BarcodeScannerModal: React.FC = () => {
-  const {
-    isBarcodeModalOpen,
-    closeBarcodeScanner,
-    barcodeCallback,
-    stock,
-    triggerHaptic,
-    showToast,
-  } = useApp();
+  const { showToast } = useToast();
+  const { isBarcodeModalOpen, closeBarcodeScanner, barcodeCallback } = useCamera();
+  const { stock } = useData();
 
   const [manualCode, setManualCode] = useState('');
 
-  if (!isBarcodeModalOpen) return null;
-
   const playBeep = () => {
     try {
-      const audioCtx = new (window.AudioContext || (window as any).webkitAudioContext)();
+      const AudioCtx = getAudioContext();
+      if (!AudioCtx) return;
+      const audioCtx = new AudioCtx();
       const osc = audioCtx.createOscillator();
       const gain = audioCtx.createGain();
       osc.type = 'sine';
@@ -49,43 +50,38 @@ export const BarcodeScannerModal: React.FC = () => {
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/85 backdrop-blur-sm p-4 animate-in fade-in">
-      <div className="w-full max-w-sm bg-stone-900 border border-stone-800 rounded-2xl overflow-hidden shadow-2xl text-stone-100">
-        {/* Header */}
-        <div className="flex items-center justify-between px-4 py-3 border-b border-stone-800 bg-stone-950/70">
-          <div className="flex items-center gap-2">
-            <QrCode className="w-5 h-5 text-amber-500" />
-            <span className="font-bold text-sm">Leitor de Código de Barras / QR</span>
-          </div>
-          <button
-            type="button"
-            onClick={closeBarcodeScanner}
-            className="p-1 text-stone-400 hover:text-white"
-          >
-            <X className="w-5 h-5" />
-          </button>
-        </div>
-
+    <Modal
+      open={isBarcodeModalOpen}
+      onClose={closeBarcodeScanner}
+      title={
+        <span className="flex items-center gap-2">
+          <QrCode className="w-5 h-5 text-amber-700 dark:text-amber-500" aria-hidden="true" />
+          Leitor de Código de Barras / QR
+        </span>
+      }
+      widthClassName="max-w-sm"
+    >
         {/* Viewfinder simulator */}
         <div className="p-4 space-y-4">
-          <div className="relative aspect-square max-w-[240px] mx-auto bg-stone-950 rounded-2xl overflow-hidden border-2 border-stone-800 flex items-center justify-center">
+          <div className="relative aspect-square max-w-[240px] mx-auto bg-canvas rounded-2xl overflow-hidden border-2 border-line-subtle flex items-center justify-center">
             {/* Viewfinder brackets */}
             <div className="absolute inset-4 border-2 border-dashed border-amber-500/50 rounded-xl pointer-events-none" />
             
             {/* Laser scanning beam animation */}
-            <div className="absolute left-0 right-0 h-0.5 bg-gradient-to-r from-transparent via-red-500 to-transparent shadow-[0_0_8px_rgba(239,68,68,0.8)] animate-bounce duration-1000" />
+            <div className="absolute left-0 right-0 h-0.5 bg-gradient-to-r from-transparent via-red-500 to-transparent shadow-[0_0_8px_rgba(239,68,68,0.8)] motion-safe:animate-bounce duration-1000" />
 
             <div className="text-center p-4">
               <QrCode className="w-16 h-16 text-stone-700 mx-auto stroke-1" />
-              <p className="text-[11px] text-stone-400 mt-2">
+              <p className="text-[11px] text-ink-muted mt-2">
                 Aponte a câmera da bancada para a etiqueta do produto
               </p>
             </div>
           </div>
 
           {/* Quick simulation buttons of existing stock items */}
+          {import.meta.env.DEV && (
           <div className="space-y-1.5">
-            <p className="text-[11px] font-bold text-stone-400 uppercase tracking-wider">
+            <p className="text-[11px] font-bold text-ink-muted uppercase tracking-wider">
               Simular Leitura Instantânea (1 toque):
             </p>
             <div className="space-y-1 max-h-36 overflow-y-auto pr-1">
@@ -94,37 +90,45 @@ export const BarcodeScannerModal: React.FC = () => {
                   key={item.id}
                   type="button"
                   onClick={() => handleScanCode(item.barcode)}
-                  className="w-full flex items-center justify-between px-2.5 py-1.5 rounded-lg bg-stone-800 hover:bg-stone-700 border border-stone-700/60 text-xs text-left transition-colors"
+                  className="w-full flex items-center justify-between min-h-target px-3 rounded-lg bg-surface-2 hover:bg-surface-3 border border-line/60 text-xs text-left transition-colors"
                 >
-                  <span className="truncate text-stone-200">{item.name}</span>
-                  <span className="text-[10px] font-mono text-amber-400 font-semibold shrink-0 ml-2">
+                  <span className="truncate text-ink">{item.name}</span>
+                  <span className="text-[10px] font-mono text-amber-700 dark:text-amber-400 font-semibold shrink-0 ml-2">
                     {item.barcode.slice(-5)}
                   </span>
                 </button>
               ))}
             </div>
           </div>
+          )}
 
           {/* Manual input fallback */}
-          <div className="pt-2 border-t border-stone-800 flex gap-2">
-            <input
+          {/* <form>: Enter envia o código digitado. */}
+          <form
+            className="pt-2 border-t border-line-subtle flex items-end gap-2"
+            onSubmit={(e) => {
+              e.preventDefault();
+              if (manualCode.trim()) handleScanCode(manualCode.trim());
+            }}
+          >
+            <TextField
+              label="Código manual"
+              className="flex-1"
               type="text"
+              autoComplete="off"
               value={manualCode}
               onChange={(e) => setManualCode(e.target.value)}
-              placeholder="Digitar código manualmente..."
-              className="flex-1 px-3 py-2 bg-stone-950 border border-stone-700 rounded-xl text-xs text-stone-100 focus:outline-none focus:border-amber-500"
+              placeholder="Código de barras ou SKU"
             />
             <button
-              type="button"
+              type="submit"
               disabled={!manualCode.trim()}
-              onClick={() => handleScanCode(manualCode.trim())}
-              className="px-3 py-2 bg-amber-600 hover:bg-amber-500 disabled:opacity-50 text-white text-xs font-semibold rounded-xl"
+              className="min-h-target px-4 bg-amber-600 hover:bg-amber-500 disabled:opacity-50 text-stone-950 text-sm font-bold rounded-xl"
             >
               OK
             </button>
-          </div>
+          </form>
         </div>
-      </div>
-    </div>
+    </Modal>
   );
 };

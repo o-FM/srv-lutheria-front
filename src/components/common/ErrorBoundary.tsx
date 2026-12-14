@@ -27,11 +27,11 @@ export class ErrorBoundary extends React.Component<ErrorBoundaryProps, ErrorBoun
     return (
       <div
         role="alert"
-        className="min-h-screen bg-stone-950 text-stone-100 flex flex-col items-center justify-center gap-4 p-6 text-center"
+        className="min-h-screen bg-canvas text-ink flex flex-col items-center justify-center gap-4 p-6 text-center"
       >
-        <AlertTriangle className="w-10 h-10 text-amber-400" aria-hidden="true" />
+        <AlertTriangle className="w-10 h-10 text-amber-700 dark:text-amber-400" aria-hidden="true" />
         <h1 className="text-lg font-black text-amber-100">Algo deu errado</h1>
-        <p className="text-sm text-stone-300 max-w-sm">
+        <p className="text-sm text-ink-soft max-w-sm">
           O aplicativo encontrou um erro inesperado. Seus dados salvos neste aparelho
           continuam aqui. Recarregue para tentar de novo.
         </p>

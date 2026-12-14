@@ -152,30 +152,6 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
     };
   }, [token]);
 
-  // Inactivity tracking
-  useEffect(() => {
-    if (!token) return;
-
-    let timer: NodeJS.Timeout;
-
-    const resetInactivity = () => {
-      clearTimeout(timer);
-      timer = setTimeout(() => {
-        // Logout due to inactivity
-        logout();
-      }, INACTIVITY_TIMEOUT_MS);
-    };
-
-    const events = ['mousedown', 'keydown', 'touchstart', 'scroll'];
-    events.forEach((ev) => window.addEventListener(ev, resetInactivity));
-    resetInactivity();
-
-    return () => {
-      clearTimeout(timer);
-      events.forEach((ev) => window.removeEventListener(ev, resetInactivity));
-    };
-  }, [token]);
-
   const login = useCallback(
     async (identifier: string, pass: string, remember: boolean): Promise<AuthUser> => {
       const res = await authApi.login(identifier, pass, remember);
@@ -203,6 +179,29 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
     setUser(null);
     setIsAccountSettingsOpen(false);
   }, [token]);
+
+  // Logout por inatividade. Fica depois de `logout` para não ler a variável antes de ela existir.
+  useEffect(() => {
+    if (!token) return;
+
+    let timer: ReturnType<typeof setTimeout> | undefined;
+
+    const resetInactivity = () => {
+      clearTimeout(timer);
+      timer = setTimeout(() => {
+        logout();
+      }, INACTIVITY_TIMEOUT_MS);
+    };
+
+    const events = ['mousedown', 'keydown', 'touchstart', 'scroll'];
+    events.forEach((ev) => window.addEventListener(ev, resetInactivity, { passive: true }));
+    resetInactivity();
+
+    return () => {
+      clearTimeout(timer);
+      events.forEach((ev) => window.removeEventListener(ev, resetInactivity));
+    };
+  }, [token, logout]);
 
   // Opens the Reauthentication Bottom Sheet and returns a Promise resolving with the single-use ticket
   const requestReauthentication = useCallback(
