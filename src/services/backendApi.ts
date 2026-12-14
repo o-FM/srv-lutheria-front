@@ -79,8 +79,8 @@ export async function backendRequest<T>(path: string, options: BackendRequestOpt
       signal: options.signal,
     });
   } catch (err) {
-    // Cancelamento é decisão do chamador, não falha de rede.
-    if (err instanceof DOMException && err.name === 'AbortError') throw err;
+    // Cancelamento (abort com qualquer motivo, timeout do chamador) é decisão do chamador, não falha de rede.
+    if (options.signal?.aborted) throw err;
     throw new BackendApiError(0, { title: NETWORK_ERROR });
   }
 

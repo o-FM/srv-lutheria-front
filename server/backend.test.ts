@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import {
   buildTargetUrl,
   classifyHealth,
+  pathForLog,
   proxyRequestHeaders,
   proxyResponseHeaders,
   readBackendConfig,
@@ -107,6 +108,37 @@ describe('proxyRequestHeaders', () => {
     for (const removed of ['connection', 'keep-alive', 'x-custom-hop', 'proxy-authorization', 'te', 'upgrade', 'cookie']) {
       expect(headers).not.toHaveProperty(removed);
     }
+  });
+
+  it('ST-00.01 (revisão #2): descarta cabeçalhos de encaminhamento vindos do navegador', () => {
+    const headers = proxyRequestHeaders(
+      {
+        host: '127.0.0.1:3000',
+        'x-forwarded-port': '443',
+        'x-forwarded-prefix': '/admin',
+        'x-forwarded-server': 'evil',
+        forwarded: 'for=6.6.6.6;proto=https',
+        'x-real-ip': '6.6.6.6',
+      },
+      { target, clientIp: '10.0.0.7', protocol: 'http' }
+    );
+    for (const removed of ['x-forwarded-port', 'x-forwarded-prefix', 'x-forwarded-server', 'forwarded', 'x-real-ip']) {
+      expect(headers).not.toHaveProperty(removed);
+    }
+    expect(headers['x-forwarded-for']).toBe('10.0.0.7');
+  });
+});
+
+describe('pathForLog', () => {
+  it('ST-00.01 (revisão #3): mascara o token do portal do cliente', () => {
+    expect(pathForLog('/portal/orders/FNDR-1042-LS')).toBe('/portal/orders/***');
+    expect(pathForLog('/portal/orders/FNDR-1042-LS/quote/approve')).toBe('/portal/orders/***/quote/approve');
+    expect(pathForLog('/api/portal/orders/abc')).toBe('/api/portal/orders/***');
+  });
+
+  it('ST-00.01 (revisão #3): mantém os demais caminhos', () => {
+    expect(pathForLog('/customers/123/instruments')).toBe('/customers/123/instruments');
+    expect(pathForLog('/portal/orders')).toBe('/portal/orders');
   });
 });
 

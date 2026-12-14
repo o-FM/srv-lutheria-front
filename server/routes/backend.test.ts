@@ -165,6 +165,48 @@ describe('proxy /backend', () => {
     expect(res.status).toBe(504);
     expect(await res.json()).toMatchObject({ status: 504, title: 'O backend não respondeu a tempo' });
   });
+
+  it('ST-00.01 AC-3 (revisão #1): backend caindo no meio do corpo encerra a resposta ao navegador', async () => {
+    const dying = await fakeBackend((_req, res) => {
+      res.writeHead(200, { 'content-type': 'application/json', 'content-length': '1000' });
+      res.write('{"parcial":');
+      setTimeout(() => res.socket?.destroy(), 20);
+    });
+    servers.push(dying.server);
+    const front = await start({ config: readBackendConfig({ BACKEND_URL: dying.url }) });
+
+    const outcome = await Promise.race([
+      fetch(`${front}/backend/x`).then(
+        (res) => res.text().then(() => 'completa', () => 'encerrada'),
+        () => 'encerrada'
+      ),
+      new Promise((resolve) => setTimeout(() => resolve('pendurada'), 2000)),
+    ]);
+
+    expect(outcome).toBe('encerrada');
+  });
+
+  it('ST-00.01 (revisão #5): cliente cancelando cancela a requisição ao backend', async () => {
+    let backendSawClose!: () => void;
+    const closed = new Promise<void>((resolve) => {
+      backendSawClose = resolve;
+    });
+    const hanging = await fakeBackend((_req, res) => {
+      res.on('close', () => backendSawClose());
+    });
+    servers.push(hanging.server);
+    const front = await start({ config: readBackendConfig({ BACKEND_URL: hanging.url }) });
+
+    const controller = new AbortController();
+    const request = fetch(`${front}/backend/x`, { signal: controller.signal }).catch(() => undefined);
+    await new Promise((resolve) => setTimeout(resolve, 100));
+    controller.abort();
+    await request;
+
+    await expect(
+      Promise.race([closed.then(() => 'cancelada'), new Promise((r) => setTimeout(() => r('pendurada'), 2000))])
+    ).resolves.toBe('cancelada');
+  });
 });
 
 describe('GET /api/backend-health', () => {

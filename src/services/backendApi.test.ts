@@ -99,9 +99,26 @@ describe('backendRequest', () => {
   });
 
   it('ST-00.01: cancelamento pelo chamador não vira erro de rede', async () => {
-    const abort = new DOMException('Aborted', 'AbortError');
+    const controller = new AbortController();
+    controller.abort();
+    const abort = controller.signal.reason as DOMException;
     stubFetch(() => Promise.reject(abort));
-    await expect(backendRequest('/customers')).rejects.toBe(abort);
+    await expect(backendRequest('/customers', { signal: controller.signal })).rejects.toBe(abort);
+  });
+
+  it('ST-00.01 (revisão #4): abort com motivo próprio é relançado como está', async () => {
+    const controller = new AbortController();
+    controller.abort('usuário saiu da tela');
+    stubFetch(() => Promise.reject(controller.signal.reason));
+    await expect(backendRequest('/customers', { signal: controller.signal })).rejects.toBe('usuário saiu da tela');
+  });
+
+  it('ST-00.01 (revisão #4): AbortSignal.timeout do chamador não vira erro de rede', async () => {
+    const signal = AbortSignal.abort(new DOMException('Tempo esgotado', 'TimeoutError'));
+    stubFetch(() => Promise.reject(signal.reason));
+    const err = await backendRequest('/customers', { signal }).catch((e: unknown) => e);
+    expect(err).not.toBeInstanceOf(BackendApiError);
+    expect(err).toMatchObject({ name: 'TimeoutError' });
   });
 
   it('ST-00.01: 2xx com corpo que não é JSON vira BackendApiError', async () => {

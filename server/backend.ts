@@ -88,11 +88,19 @@ export interface ProxyRequestContext {
   protocol: string;
 }
 
+/** Cabeçalhos de encaminhamento que só o proxy pode definir (o backend confia neles vindo de localhost). */
+function isForwardingHeader(name: string): boolean {
+  return name.startsWith('x-forwarded-') || name === 'forwarded' || name === 'x-real-ip';
+}
+
 /** Cabeçalhos repassados ao backend. Cookies são do front e não seguem. */
 export function proxyRequestHeaders(headers: IncomingHttpHeaders, ctx: ProxyRequestContext): OutgoingHttpHeaders {
   const result = withoutHopByHop(headers);
   delete result.cookie;
-  // Sobrescreve (não acrescenta): um X-Forwarded-For vindo do navegador seria forjável.
+  // Descarta os do navegador e define os próprios: senão seriam forjáveis (IP, porta, prefixo).
+  for (const name of Object.keys(result)) {
+    if (isForwardingHeader(name.toLowerCase())) delete result[name];
+  }
   result['x-forwarded-for'] = ctx.clientIp;
   result['x-forwarded-proto'] = ctx.protocol;
   if (headers.host) result['x-forwarded-host'] = headers.host;
@@ -103,6 +111,11 @@ export function proxyRequestHeaders(headers: IncomingHttpHeaders, ctx: ProxyRequ
 /** Cabeçalhos da resposta do backend devolvidos ao navegador. */
 export function proxyResponseHeaders(headers: IncomingHttpHeaders): OutgoingHttpHeaders {
   return withoutHopByHop(headers);
+}
+
+/** Caminho seguro para log: o token do portal do cliente é a credencial de acesso e vira `***`. */
+export function pathForLog(pathname: string): string {
+  return pathname.replace(/(\/portal\/orders\/)[^/]+/, '$1***');
 }
 
 /** Lê a resposta de `/actuator/health`: só 200 com `status: "UP"` conta como no ar. */

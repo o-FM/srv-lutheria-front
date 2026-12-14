@@ -2,10 +2,12 @@
 // Montar ANTES do express.json: o corpo precisa chegar intacto (fotos passam de 10 kb).
 import http from 'http';
 import https from 'https';
+import { pipeline } from 'stream';
 import type { Express, Request, RequestHandler, Response } from 'express';
 import {
   buildTargetUrl,
   classifyHealth,
+  pathForLog,
   proxyRequestHeaders,
   proxyResponseHeaders,
   type BackendConfig,
@@ -63,18 +65,23 @@ function createProxy(backendUrl: URL | null, timeoutMs: number): RequestHandler 
       upstream.destroy();
     });
 
+    // Só método, caminho (token do portal mascarado) e causa: sem corpo, cabeçalhos nem a URL do backend.
+    const logFailure = (cause: string): void => {
+      console.warn(`[Luthieria OS] Proxy /backend falhou: ${req.method} ${pathForLog(target.pathname)} → ${cause}`);
+    };
+
     upstream.on('response', (backendRes) => {
       res.writeHead(backendRes.statusCode ?? 502, proxyResponseHeaders(backendRes.headers));
-      backendRes.pipe(res);
+      // pipeline (e não pipe): se o backend cair no meio do corpo, encerra a resposta ao navegador.
+      pipeline(backendRes, res, (err) => {
+        if (err) logFailure('resposta interrompida');
+      });
     });
 
     upstream.on('error', (err: NodeJS.ErrnoException) => {
       // Cliente desistiu: nada a responder.
       if (res.destroyed) return;
-      // Só método, caminho e causa: sem corpo, cabeçalhos nem a URL do backend.
-      console.warn(
-        `[Luthieria OS] Proxy /backend falhou: ${req.method} ${target.pathname} → ${timedOut ? 'timeout' : err.code ?? 'erro'}`
-      );
+      logFailure(timedOut ? 'timeout' : err.code ?? 'erro');
       if (res.headersSent) {
         res.destroy();
       } else if (timedOut) {
